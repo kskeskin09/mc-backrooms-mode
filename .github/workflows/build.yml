@@ -59,3 +59,11 @@ jobs:
         with:
           files: dist/*.jar
           generate_release_notes: true
+      - name: dump API signatures (debug)
+        if: always()
+        run: |
+          JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-clientonly*.jar" | grep -v sources | head -1)
+          COMMON=$(find ~/.gradle/caches/fabric-loom -name "minecraft-common*.jar" | grep -v sources | head -1)
+          unzip -l "$JAR" | grep -iE "renderer/entity/player/|ItemInHandRenderer" | head -20
+          for c in net.minecraft.client.renderer.ItemInHandRenderer; do javap -cp "$JAR:$COMMON" -p $c 2>&1 | head -80; done
+          for c in $(unzip -l "$JAR" | grep -oE "net/minecraft/client/renderer/entity/player/[A-Za-z]+Renderer.class" | sed 's/\.class//; s#/#.#g'); do javap -cp "$JAR:$COMMON" -p $c 2>&1 | grep -iE "class|Hand|Arm|skin" | head -30; done

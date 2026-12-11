@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -30,6 +31,7 @@ import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModAttachments;
 import com.kskeskin.backrooms.net.GlitchPayload;
 import com.kskeskin.backrooms.world.LayoutHolder;
+import com.kskeskin.backrooms.world.MeetingPoint;
 
 /**
  * The "reality collapse" event: 2-5 minutes into a new world, reality cracks.
@@ -58,7 +60,7 @@ public final class RealityCollapse {
 	/** Respawned players who are not in Level 0 yet: uuid -> ticks left to keep trying. */
 	private static final Map<UUID, Integer> PENDING_TELEPORT = new HashMap<>();
 	/** Where each player of a collapse wakes up (near the shared meeting room). */
-	private static final Map<UUID, Vec3> ASSIGNED_SPOT = new HashMap<>();
+	private static final Map<UUID, MeetingPoint.Spot> ASSIGNED_SPOT = new HashMap<>();
 
 	private RealityCollapse() {
 	}
@@ -74,6 +76,14 @@ public final class RealityCollapse {
 			ASSIGNED_SPOT.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(RealityCollapse::tick);
+		// Players who belong to the Backrooms never really die: the fatal moment is where they
+		// slip through reality (no death screen, no trip through the overworld respawn).
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			if (!(entity instanceof ServerPlayer player) || !Backrooms.isBound(player)) return true;
+			player.setHealth(player.getMaxHealth());
+			PENDING_TELEPORT.put(player.getUUID(), 60);
+			return false;
+		});
 		// Nothing can be broken in the Backrooms, not even the supply barrel (creative included).
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> level.dimension() != Backrooms.LEVEL_0);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
@@ -169,12 +179,16 @@ public final class RealityCollapse {
 			for (Iterator<Map.Entry<UUID, Integer>> it = PENDING_TELEPORT.entrySet().iterator(); it.hasNext(); ) {
 				Map.Entry<UUID, Integer> e = it.next();
 				ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-				if (p == null || Backrooms.isInLevel0(p) || e.getValue() <= 0) {
+				if (p == null || e.getValue() <= 0) {
 					it.remove();
 					continue;
 				}
-				e.setValue(e.getValue() - 1);
-				if (p.isAlive()) Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(e.getKey()));
+				if (p.isAlive()) {
+					Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(e.getKey()));
+					it.remove();
+				} else {
+					e.setValue(e.getValue() - 1);
+				}
 			}
 		}
 
@@ -210,7 +224,8 @@ public final class RealityCollapse {
 				} else if (t == DURATION) {
 					fall(server, level, p);
 				} else if (t == DURATION + FALL_TIMEOUT && fallen.get(id) == p) {
-					SilentCommands.run(server, "kill " + p.getStringUUID());
+					// still falling (e.g. void damage off): take them across anyway
+					Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(id));
 				}
 			}
 			return t >= DURATION + FALL_TIMEOUT;
@@ -218,13 +233,17 @@ public final class RealityCollapse {
 
 		/** Everyone in this collapse wakes up near the same meeting room. */
 		private void assignSpots(MinecraftServer server) {
-			List<UUID> ids = new ArrayList<>(players);
-			List<Vec3> spots = Backrooms.gatherSpots(server, ids.size());
-			for (int i = 0; i < ids.size() && i < spots.size(); i++) {
-				ASSIGNED_SPOT.put(ids.get(i), spots.get(i));
-				ServerPlayer p = server.getPlayerList().getPlayer(ids.get(i));
-				// respawn straight into Level 0 at the assigned spot
-				if (p != null) Backrooms.setRespawn(server, p, spots.get(i));
+			List<ServerPlayer> online = new ArrayList<>();
+			for (UUID id : players) {
+				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				if (p != null) online.add(p);
+			}
+			List<MeetingPoint.Spot> spots = Backrooms.gatherSpots(server, online);
+			for (int i = 0; i < online.size() && i < spots.size(); i++) {
+				ServerPlayer p = online.get(i);
+				ASSIGNED_SPOT.put(p.getUUID(), spots.get(i));
+				// (backup) respawn point inside Level 0, in case a death slips through
+				Backrooms.setRespawn(server, p, spots.get(i).pos());
 			}
 		}
 

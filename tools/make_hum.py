@@ -1,7 +1,7 @@
 """Synthesises the fluorescent light hum (seamless 12 s loop) -> fluorescent_hum.ogg.
 
 Fluorescent tubes on magnetic ballasts hum at twice the mains frequency (100 Hz on 50 Hz mains)
-with strong low harmonics, a little 50 Hz rumble, a thin quiet buzz, a bit of hiss and two short stutters.
+with strong low harmonics, a little 50 Hz rumble, a thin quiet buzz, a bit of hiss (stutters are added live by the game).
 Every component uses a whole number of cycles over the loop so it repeats without a click.
 Run: python3 tools/make_hum.py   (needs numpy and ffmpeg with libvorbis)
 """
@@ -9,7 +9,7 @@ import os, subprocess, wave
 import numpy as np
 
 SR = 44100
-LEN = 12.0
+LEN = 24.0
 n = int(SR * LEN)
 t = np.arange(n) / SR
 rng = np.random.default_rng(7)
@@ -45,12 +45,8 @@ hiss = np.fft.irfft(spec, n)
 hiss /= np.abs(hiss).max()
 sig += 0.008 * hiss
 
-# a tired tube: two short stutters per loop (the hum chokes for a moment)
-for start, length in ((3.7, 0.09), (8.15, 0.16)):
-    i0, i1 = int(start * SR), int((start + length) * SR)
-    env = np.ones(i1 - i0)
-    env[: (i1 - i0)] = 0.35 + 0.25 * np.abs(np.sin(np.linspace(0, 9 * np.pi, i1 - i0)))
-    sig[i0:i1] *= env
+# (stutters are not baked into the file any more: a fixed stutter repeating every loop makes the
+#  loop point obvious. The game adds random stutters while playing, see HumSoundInstance.)
 
 # warm it up: gentle low-pass (circular, so the loop stays seamless)
 spec = np.fft.rfft(sig)

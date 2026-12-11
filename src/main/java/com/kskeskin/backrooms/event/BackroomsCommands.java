@@ -31,7 +31,7 @@ public final class BackroomsCommands {
 						}))
 						.then(Commands.literal("enter").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
-							var spots = Backrooms.gatherSpots(ctx.getSource().getServer(), 1);
+							var spots = Backrooms.gatherSpots(ctx.getSource().getServer(), java.util.List.of(player));
 							Backrooms.sendToLevel0(ctx.getSource().getServer(), player, spots.isEmpty() ? null : spots.get(0));
 							return 1;
 						}))
@@ -39,7 +39,7 @@ public final class BackroomsCommands {
 								.then(Commands.argument("players", IntegerArgumentType.integer(1, 16)).executes(ctx -> {
 									var server = ctx.getSource().getServer();
 									int n = IntegerArgumentType.getInteger(ctx, "players");
-									var spots = Backrooms.gatherSpots(server, n);
+									var spots = Backrooms.gatherSpots(server, n, n);
 									var barrel = server.overworld().getAttached(ModAttachments.MEETING_BARREL);
 									var level0 = server.getLevel(Backrooms.LEVEL_0);
 									int items = barrel == null || level0 == null ? -1 : MeetingPoint.countItems(level0, barrel);

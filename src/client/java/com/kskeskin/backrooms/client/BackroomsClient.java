@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.event.Backrooms;
 import com.kskeskin.backrooms.net.GlitchPayload;
+import com.kskeskin.backrooms.net.WakeUpPayload;
 
 public class BackroomsClient implements ClientModInitializer {
 	private static ResourceKey<Level> lastDimension;
@@ -20,6 +21,7 @@ public class BackroomsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.TYPE, (payload, context) -> GlitchEffect.start(payload.durationTicks()));
+		ClientPlayNetworking.registerGlobalReceiver(WakeUpPayload.TYPE, (payload, context) -> WakeUpOverlay.start());
 
 		// Backrooms: the hunger bar becomes a sanity bar
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, original -> (graphics, deltaTracker) -> {
@@ -46,11 +48,11 @@ public class BackroomsClient implements ClientModInitializer {
 		ResourceKey<Level> dim = client.level.dimension();
 		boolean inLevel0 = dim == Backrooms.LEVEL_0;
 
-		// Dead after the collapse: keep the eyes shut until we arrive in Level 0.
-		if (!client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
-
-		if (inLevel0 && lastDimension != null && lastDimension != dim) WakeUpOverlay.start();
-		if (inLevel0 && lastDimension == null) WakeUpOverlay.start();
+		// Falling through the void after the collapse: everything goes black until we wake up in Level 0.
+		if (!inLevel0 && GlitchEffect.recentlyCollapsed()
+				&& (!client.player.isAlive() || client.player.getY() < client.level.getMinY())) {
+			WakeUpOverlay.holdClosed();
+		}
 		lastDimension = dim;
 
 		GlitchEffect.tick(client);

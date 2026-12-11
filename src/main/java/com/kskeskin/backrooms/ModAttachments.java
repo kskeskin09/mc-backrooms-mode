@@ -33,6 +33,10 @@ public final class ModAttachments {
 			.initializer(() -> 20.0F)
 			.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()));
 
+	/** On players: already got a hazmat suit put in the barrel (so nobody gets two). */
+	public static final AttachmentType<Boolean> GOT_SUIT = AttachmentRegistry.create(
+			BackroomsMod.id("got_suit"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
 	/** On players: the player has "noclipped out of reality" and now belongs to the Backrooms. */
 	public static final AttachmentType<Boolean> BOUND_TO_BACKROOMS = AttachmentRegistry.create(
 			BackroomsMod.id("bound_to_backrooms"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());

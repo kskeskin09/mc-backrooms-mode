@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import com.kskeskin.backrooms.event.BackroomsCommands;
 import com.kskeskin.backrooms.event.RealityCollapse;
 import com.kskeskin.backrooms.net.GlitchPayload;
+import com.kskeskin.backrooms.net.WakeUpPayload;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
 
 public class BackroomsMod implements ModInitializer {
@@ -33,6 +34,7 @@ public class BackroomsMod implements ModInitializer {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level0"), Level0ChunkGenerator.CODEC);
 
 		PayloadTypeRegistry.clientboundPlay().register(GlitchPayload.TYPE, GlitchPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);
 
 		RealityCollapse.init();
 		BackroomsCommands.init();

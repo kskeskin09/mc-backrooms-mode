@@ -32,6 +32,10 @@ import com.kskeskin.backrooms.block.WallDecalBlock;
  * hazmat suit per player (pieces scattered randomly in the barrel).
  */
 public final class MeetingPoint {
+	/** Where a player wakes up and which way they look (yaw). */
+	public record Spot(Vec3 pos, float yaw) {
+	}
+
 	private static final int Y_TEXT = 3;
 	private static final int Y_ARROW = 4;
 	private static final int MAX_SEARCH = 14;
@@ -49,7 +53,7 @@ public final class MeetingPoint {
 	 * Prepares spawn spots for {@code players} players around the meeting room at {@code barrel},
 	 * paints the arrows along their routes and puts their suits in the barrel.
 	 */
-	public static List<Vec3> gather(ServerLevel level, Level0Layout layout, BlockPos barrel, int players, Random rnd) {
+	public static List<Spot> gather(ServerLevel level, Level0Layout layout, BlockPos barrel, int players, int newSuits, Random rnd) {
 		int mx = Math.floorDiv(barrel.getX(), Level0Layout.CELL), mz = Math.floorDiv(barrel.getZ(), Level0Layout.CELL);
 
 		// BFS over cells from the meeting room
@@ -61,8 +65,8 @@ public final class MeetingPoint {
 		while (!queue.isEmpty()) {
 			int[] c = queue.poll();
 			long dist = parent.get(key(c[0], c[1]))[1];
-			if (dist >= 3 && dist <= 6) candidates.add(c);
-			if (dist >= 7) continue;
+			if (dist >= 3 && dist <= 5) candidates.add(c);
+			if (dist >= 6) continue;
 			for (int d = 0; d < 4; d++) {
 				int nx = c[0] + Level0Layout.DIRS[d][0], nz = c[1] + Level0Layout.DIRS[d][1];
 				if (Math.abs(nx - mx) > MAX_SEARCH || Math.abs(nz - mz) > MAX_SEARCH) continue;
@@ -74,48 +78,81 @@ public final class MeetingPoint {
 		if (candidates.isEmpty()) candidates.add(new int[]{mx, mz});
 		Collections.shuffle(candidates, rnd);
 
-		Set<Long> painted = new HashSet<>();
-		List<Vec3> spawns = new ArrayList<>();
+		Map<Long, Direction> painted = new HashMap<>(); // cell -> face of the painted wall
+		List<Spot> spawns = new ArrayList<>();
 		for (int i = 0; i < players; i++) {
 			int[] start = candidates.get(i % candidates.size());
-			spawns.add(new Vec3(start[0] * Level0Layout.CELL + Level0Layout.CENTER + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, start[1] * Level0Layout.CELL + Level0Layout.CENTER + 0.5));
 
 			// walk the route to the meeting room and paint arrows in each room on the way
 			long cur = key(start[0], start[1]);
+			Direction incoming = null;
 			while (true) {
 				long[] info = parent.get(cur);
 				if (info == null || info[0] == Long.MIN_VALUE) break;
 				long next = info[0];
 				int cx = unkeyX(cur), cz = unkeyZ(cur), nx = unkeyX(next), nz = unkeyZ(next);
-				if (painted.add(cur)) paintRoute(level, layout, cx, cz, nx - cx, nz - cz);
+				Direction out = dir(nx - cx, nz - cz);
+				if (!painted.containsKey(cur)) {
+					Direction face = paintRoute(level, layout, cx, cz, incoming, out);
+					if (face != null) painted.put(cur, face);
+				}
+				incoming = out;
 				cur = next;
 			}
+
+			// wake up looking at the first painted wall (or along the route)
+			long sk = key(start[0], start[1]);
+			Direction look = painted.containsKey(sk) ? painted.get(sk).getOpposite() : routeDir(parent, sk);
+			Vec3 pos = new Vec3(start[0] * Level0Layout.CELL + Level0Layout.CENTER + 0.5, Level0ChunkGenerator.FLOOR_Y + 1,
+					start[1] * Level0Layout.CELL + Level0Layout.CENTER + 0.5);
+			spawns.add(new Spot(pos, look == null ? 0 : look.toYRot()));
 		}
 
-		// the meeting room itself: "STAY TOGETHER" on a wall, and the supply barrel
+		// the meeting room itself: "STAY TOGETHER" on every solid wall, and the supply barrel
 		paintText(level, layout, mx, mz);
-		fillBarrels(level, barrel, players, rnd);
+		fillBarrels(level, barrel, newSuits, rnd);
 		return spawns;
 	}
 
-	private static void paintRoute(ServerLevel level, Level0Layout layout, int gx, int gz, int dx, int dz) {
-		Direction travel = dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
-		// the two side walls of the room, relative to the direction of travel
-		Direction[] faces = travel.getAxis() == Direction.Axis.X
-				? new Direction[]{Direction.SOUTH, Direction.NORTH}
-				: new Direction[]{Direction.EAST, Direction.WEST};
+	private static Direction routeDir(Map<Long, long[]> parent, long cell) {
+		long[] info = parent.get(cell);
+		if (info == null || info[0] == Long.MIN_VALUE) return null;
+		return dir(unkeyX(info[0]) - unkeyX(cell), unkeyZ(info[0]) - unkeyZ(cell));
+	}
+
+	private static Direction dir(int dx, int dz) {
+		return dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
+	}
+
+	/**
+	 * Paints arrows + text in room (gx, gz). On a turn the wall straight ahead of someone walking in is
+	 * used (the arrow points into the turn); otherwise a side wall. Returns the painted face or null.
+	 */
+	private static Direction paintRoute(ServerLevel level, Level0Layout layout, int gx, int gz, Direction incoming, Direction out) {
+		List<Direction> faces = new ArrayList<>();
+		if (incoming != null && incoming != out) faces.add(incoming.getOpposite()); // wall in front, facing the walker
+		if (out.getAxis() == Direction.Axis.X) {
+			faces.add(Direction.SOUTH);
+			faces.add(Direction.NORTH);
+		} else {
+			faces.add(Direction.EAST);
+			faces.add(Direction.WEST);
+		}
 		for (Direction face : faces) {
+			if (face.getAxis() == out.getAxis() && face != (incoming == null ? null : incoming.getOpposite())) continue;
 			List<BlockPos> wall = wallPositions(layout, gx, gz, face);
 			if (wall == null) continue;
 			Direction right = face.getCounterClockWise();
-			int arrow = right == travel ? WallDecalBlock.ARROW_RIGHT : WallDecalBlock.ARROW_LEFT;
+			int arrow = right == out ? WallDecalBlock.ARROW_RIGHT : WallDecalBlock.ARROW_LEFT;
 			for (int i = 0; i < 4; i++) {
 				set(level, wall.get(i).atY(Y_TEXT), face, WallDecalBlock.TEXT_FIRST + i);
 			}
-			set(level, wall.get(1).atY(Y_ARROW), face, arrow);
-			set(level, wall.get(2).atY(Y_ARROW), face, arrow);
-			return;
+			for (int i = 0; i < 4; i++) {
+				set(level, wall.get(i).atY(Y_ARROW), face, arrow);
+			}
+			return face;
 		}
+		return null;
 	}
 
 	private static void paintText(ServerLevel level, Level0Layout layout, int gx, int gz) {
@@ -125,7 +162,6 @@ public final class MeetingPoint {
 			for (int i = 0; i < 4; i++) {
 				set(level, wall.get(i).atY(Y_TEXT), face, WallDecalBlock.TEXT_FIRST + i);
 			}
-			return;
 		}
 	}
 
@@ -166,9 +202,12 @@ public final class MeetingPoint {
 	}
 
 	/** One suit per player, pieces scattered over random slots; extra barrels next to it when full. */
-	private static void fillBarrels(ServerLevel level, BlockPos barrel, int players, Random rnd) {
+	private static void fillBarrels(ServerLevel level, BlockPos barrel, int suits, Random rnd) {
 		List<ItemStack> items = new ArrayList<>();
-		for (int i = 0; i < players; i++) items.addAll(ModItems.suit());
+		for (int i = 0; i < suits; i++) items.addAll(ModItems.suit());
+		if (!level.getBlockState(barrel).is(Blocks.BARREL)) {
+			level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		}
 		BlockPos[] spots = {barrel, barrel.east(), barrel.west(), barrel.north(), barrel.south()};
 		int s = 0;
 		while (!items.isEmpty() && s < spots.length) {

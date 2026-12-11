@@ -21,6 +21,9 @@ import com.kskeskin.backrooms.ModAttachments;
 import com.kskeskin.backrooms.world.LayoutHolder;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
 import com.kskeskin.backrooms.world.MeetingPoint;
+import com.kskeskin.backrooms.net.WakeUpPayload;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /** Helpers for moving players into Level 0. */
 public final class Backrooms {
@@ -55,7 +58,18 @@ public final class Backrooms {
 	 * Spawn spots for {@code count} players waking up together: a few rooms away from the shared
 	 * meeting room, with painted arrows leading there and a suit per player in the barrel.
 	 */
-	public static List<Vec3> gatherSpots(MinecraftServer server, int count) {
+	public static List<MeetingPoint.Spot> gatherSpots(MinecraftServer server, List<ServerPlayer> players) {
+		int newSuits = 0;
+		for (ServerPlayer p : players) {
+			if (!Boolean.TRUE.equals(p.getAttached(ModAttachments.GOT_SUIT))) {
+				p.setAttached(ModAttachments.GOT_SUIT, true);
+				newSuits++;
+			}
+		}
+		return gatherSpots(server, players.size(), newSuits);
+	}
+
+	public static List<MeetingPoint.Spot> gatherSpots(MinecraftServer server, int count, int newSuits) {
 		ServerLevel level0 = server.getLevel(LEVEL_0);
 		if (level0 == null || count <= 0) return List.of();
 		ServerLevel overworld = server.overworld();
@@ -64,25 +78,33 @@ public final class Backrooms {
 			barrel = MeetingPoint.chooseBarrel(RANDOM);
 			overworld.setAttached(ModAttachments.MEETING_BARREL, barrel);
 		}
-		return MeetingPoint.gather(level0, LayoutHolder.get(), barrel, count, RANDOM);
+		return MeetingPoint.gather(level0, LayoutHolder.get(), barrel, count, newSuits, RANDOM);
 	}
 
 	/** Puts the player at {@code spot} in Level 0, or on a random spot near the centre if null. */
-	public static void sendToLevel0(MinecraftServer server, ServerPlayer player, @Nullable Vec3 spot) {
+	public static void sendToLevel0(MinecraftServer server, ServerPlayer player, MeetingPoint.@Nullable Spot spot) {
 		ServerLevel level0 = server.getLevel(LEVEL_0);
 		if (level0 == null) {
 			BackroomsMod.LOGGER.error("Level 0 dimension is missing! Is the data pack loaded?");
 			return;
 		}
 		bind(player);
-		Vec3 pos = spot;
-		if (pos == null) {
+		Vec3 pos;
+		float yaw;
+		if (spot != null) {
+			pos = spot.pos();
+			yaw = spot.yaw();
+		} else {
 			int[] r = LayoutHolder.get().randomSpawn(RANDOM, 2);
 			pos = new Vec3(r[0] + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, r[1] + 0.5);
+			yaw = RANDOM.nextInt(4) * 90.0F;
 		}
-		float yaw = RANDOM.nextInt(4) * 90.0F;
 		player.teleport(new TeleportTransition(level0, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.setHealth(player.getMaxHealth());
+		player.clearFire();
+		player.setAirSupply(player.getMaxAirSupply());
+		ServerPlayNetworking.send(player, new WakeUpPayload());
 		onArrive(server, player);
 	}
 
