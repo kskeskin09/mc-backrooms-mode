@@ -114,5 +114,5 @@ def exit_door():
     save(img, "exit_door")
 
 
-wallpaper(); carpet(); ceiling(); light(True); light(False); exit_door()
+wallpaper(); carpet(); ceiling(); light(True); light(False)
 print("textures written to", os.path.abspath(OUT))

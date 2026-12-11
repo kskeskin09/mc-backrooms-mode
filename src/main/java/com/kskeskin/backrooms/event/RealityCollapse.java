@@ -20,6 +20,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.world.damagesource.DamageTypes;
 import com.kskeskin.backrooms.net.BlackoutPayload;
@@ -90,7 +91,11 @@ public final class RealityCollapse {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
 				!(entity instanceof ServerPlayer player && Backrooms.isBound(player) && !Backrooms.isInLevel0(player)
 						&& source.is(DamageTypes.FELL_OUT_OF_WORLD)));
-		// Exit doors are locked until the next level exists.
+		// Nothing in the Backrooms can even be hit/mined (no break animation, no client-side ghost break),
+		// survival and creative alike. Everything is unbreakable unless stated otherwise.
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
+				level.dimension() == Backrooms.LEVEL_0 ? InteractionResult.FAIL : InteractionResult.PASS);
+		// Any (vanilla) door in Level 0 is locked too.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.dimension() != Backrooms.LEVEL_0 || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof DoorBlock)) {
 				return InteractionResult.PASS;

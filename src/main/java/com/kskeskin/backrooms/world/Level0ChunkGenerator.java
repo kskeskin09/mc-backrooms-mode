@@ -22,7 +22,6 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -95,7 +94,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 					case EXIT -> {
 						// a plain dark oak door in the wall (locked until the next level exists)
 						Direction facing = Math.floorMod(x, Level0Layout.CELL) == 0 ? Direction.EAST : Direction.SOUTH;
-						BlockState door = Blocks.DARK_OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing);
+						BlockState door = ModBlocks.EXIT_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing);
 						section.setBlockState(lx, 2, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), false);
 						section.setBlockState(lx, 3, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
 						section.setBlockState(lx, 4, lz, wall, false);

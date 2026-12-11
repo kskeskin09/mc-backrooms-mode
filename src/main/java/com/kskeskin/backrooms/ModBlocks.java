@@ -34,7 +34,7 @@ public final class ModBlocks {
 					.lightLevel(state -> state.getValue(FlickeringLightBlock.LIT) ? 15 : 3));
 	public static final Block BROKEN_FLUORESCENT_LIGHT = register("broken_fluorescent_light", Block::new,
 			props(MapColor.COLOR_LIGHT_GRAY, SoundType.GLASS));
-	public static final Block EXIT_DOOR = register("exit_door", ExitDoorBlock::new, props(MapColor.COLOR_GRAY, SoundType.METAL));
+	public static final Block EXIT_DOOR = register("exit_door", ExitDoorBlock::new, props(MapColor.COLOR_BROWN, SoundType.WOOD).noOcclusion());
 	/** Spray painted arrows and "STAY TOGETHER" on the wallpaper. */
 	public static final Block WALL_DECAL = register("wall_decal", WallDecalBlock::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
 
