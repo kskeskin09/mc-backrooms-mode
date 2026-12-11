@@ -52,7 +52,7 @@ public final class Level0Layout {
 
 	public enum Column { FLOOR, WALL, DOORWAY, EXIT }
 
-	public enum Ceiling { TILE, LIGHT, BROKEN_LIGHT }
+	public enum Ceiling { TILE, LIGHT, BROKEN_LIGHT, FLICKERING_LIGHT }
 
 	/** Generated data for one region. */
 	public static final class Region {
@@ -319,6 +319,8 @@ public final class Level0Layout {
 		int cx = (x - rx * REGION) / CELL, cz = (z - rz * REGION) / CELL;
 		// one light of the cell may be broken
 		if (r.light[cx][cz] == Ceiling.BROKEN_LIGHT && ox == 2 && oz == 6) return Ceiling.BROKEN_LIGHT;
+		// roughly 1 light in 30 is a flickering one
+		if (Math.floorMod(hash(x, z, 77), 30) == 0) return Ceiling.FLICKERING_LIGHT;
 		return Ceiling.LIGHT;
 	}
 

@@ -70,6 +70,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 		BlockState tile = ModBlocks.CEILING_TILE.defaultBlockState();
 		BlockState light = ModBlocks.FLUORESCENT_LIGHT.defaultBlockState();
 		BlockState broken = ModBlocks.BROKEN_FLUORESCENT_LIGHT.defaultBlockState();
+		BlockState flickering = ModBlocks.FLICKERING_LIGHT.defaultBlockState();
 		BlockState exit = ModBlocks.EXIT_DOOR.defaultBlockState();
 
 		int baseX = chunk.getPos().getMinBlockX();
@@ -100,6 +101,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 				BlockState ceiling = switch (layout.ceiling(x, z)) {
 					case LIGHT -> light;
 					case BROKEN_LIGHT -> broken;
+					case FLICKERING_LIGHT -> flickering;
 					case TILE -> tile;
 				};
 				section.setBlockState(lx, CEILING_Y, lz, ceiling, false);

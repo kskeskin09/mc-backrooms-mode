@@ -11,5 +11,7 @@
   "item.backrooms.hazmat_chestplate": "Hazmat Suit Jacket",
   "item.backrooms.hazmat_leggings": "Hazmat Suit Pants",
   "item.backrooms.hazmat_boots": "Yellow Rubber Boots",
-  "block.backrooms.wall_decal": "Spray Painted Wallpaper"
+  "block.backrooms.wall_decal": "Spray Painted Wallpaper",
+  "block.backrooms.flickering_light": "Flickering Fluorescent Light",
+  "subtitles.backrooms.light_flicker": "Light flickers"
 }

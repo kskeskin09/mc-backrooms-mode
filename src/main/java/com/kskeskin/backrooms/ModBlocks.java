@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import com.kskeskin.backrooms.block.ExitDoorBlock;
+import com.kskeskin.backrooms.block.FlickeringLightBlock;
 import com.kskeskin.backrooms.block.WallDecalBlock;
 
 /**
@@ -25,6 +26,9 @@ public final class ModBlocks {
 	public static final Block CEILING_TILE = register("ceiling_tile", Block::new, props(MapColor.SAND, SoundType.STONE));
 	public static final Block FLUORESCENT_LIGHT = register("fluorescent_light", Block::new,
 			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> 15));
+	public static final Block FLICKERING_LIGHT = register("flickering_light", FlickeringLightBlock::new,
+			props(MapColor.SNOW, SoundType.GLASS).randomTicks()
+					.lightLevel(state -> state.getValue(FlickeringLightBlock.LIT) ? 15 : 3));
 	public static final Block BROKEN_FLUORESCENT_LIGHT = register("broken_fluorescent_light", Block::new,
 			props(MapColor.COLOR_LIGHT_GRAY, SoundType.GLASS));
 	public static final Block EXIT_DOOR = register("exit_door", ExitDoorBlock::new, props(MapColor.COLOR_GRAY, SoundType.METAL));

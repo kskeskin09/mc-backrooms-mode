@@ -8,6 +8,8 @@ import net.minecraft.sounds.SoundEvent;
 public final class ModSounds {
 	/** Procedurally synthesised fluorescent ballast hum (see tools/make_hum.py). */
 	public static final SoundEvent FLUORESCENT_HUM = register("fluorescent_hum");
+	/** Buzz-click of a flickering tube (see tools/make_flicker.py). */
+	public static final SoundEvent LIGHT_FLICKER = register("light_flicker");
 
 	private ModSounds() {
 	}

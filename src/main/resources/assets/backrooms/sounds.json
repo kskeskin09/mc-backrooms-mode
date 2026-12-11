@@ -7,5 +7,13 @@
       }
     ],
     "subtitle": "subtitles.backrooms.fluorescent_hum"
+  },
+  "light_flicker": {
+    "sounds": [
+      "backrooms:light_flicker_1",
+      "backrooms:light_flicker_2",
+      "backrooms:light_flicker_3"
+    ],
+    "subtitle": "subtitles.backrooms.light_flicker"
   }
 }
