@@ -1,8 +1,13 @@
 name: build
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -14,9 +19,10 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build --stacktrace
+        run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: upload jar
         uses: actions/upload-artifact@v7
         with:
@@ -39,3 +45,12 @@ jobs:
           ) | timeout 420 ./gradlew runServer --no-daemon --console=plain | tee server.log || true
           grep -E "SMOKE_|ERROR|Exception|Failed to" server.log | head -60
           grep -q SMOKE_CARPET_OK server.log && grep -q SMOKE_CEILING_OK server.log && grep -q SMOKE_AIR_OK server.log
+      - name: collect release jar
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: mkdir -p dist && cp $(ls build/libs/*.jar | grep -v -- -sources) dist/
+      - name: publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.jar
+          generate_release_notes: true
