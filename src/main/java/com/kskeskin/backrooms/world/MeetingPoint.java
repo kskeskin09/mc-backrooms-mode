@@ -65,7 +65,7 @@ public final class MeetingPoint {
 		while (!queue.isEmpty()) {
 			int[] c = queue.poll();
 			long dist = parent.get(key(c[0], c[1]))[1];
-			if (dist >= 3 && dist <= 5) candidates.add(c);
+			if (dist >= 4 && dist <= 5) candidates.add(c); // everyone walks roughly the same distance
 			if (dist >= 6) continue;
 			for (int d = 0; d < 4; d++) {
 				int nx = c[0] + Level0Layout.DIRS[d][0], nz = c[1] + Level0Layout.DIRS[d][1];
@@ -73,6 +73,12 @@ public final class MeetingPoint {
 				if (parent.containsKey(key(nx, nz)) || !layout.passable(c[0], c[1], d)) continue;
 				parent.put(key(nx, nz), new long[]{key(c[0], c[1]), dist + 1});
 				queue.add(new int[]{nx, nz});
+			}
+		}
+		if (candidates.isEmpty()) {
+			// tiny pocket around the meeting room: fall back to anything reachable
+			for (Map.Entry<Long, long[]> e : parent.entrySet()) {
+				if (e.getValue()[1] >= 2) candidates.add(new int[]{unkeyX(e.getKey()), unkeyZ(e.getKey())});
 			}
 		}
 		if (candidates.isEmpty()) candidates.add(new int[]{mx, mz});
