@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -235,9 +236,8 @@ public final class RealityCollapse {
 			SilentCommands.run(server, "playsound minecraft:entity.warden.sonic_boom master " + p.getStringUUID() + " ~ ~ ~ 1 0.5");
 			// drop them into the void below the world: void damage does the rest
 			Vec3 pos = p.position();
-			Backrooms.snap(p, new Vec3(pos.x, level.getMinY() - 20, pos.z));
-			p.setDeltaMovement(0, -1.5, 0);
-			p.hurtMarked = true;
+			p.teleport(new TeleportTransition(level, new Vec3(pos.x, level.getMinY() - 20, pos.z), new Vec3(0, -1.5, 0),
+					p.getYRot(), p.getXRot(), TeleportTransition.DO_NOTHING));
 		}
 	}
 }

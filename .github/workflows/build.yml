@@ -22,3 +22,13 @@ jobs:
         with:
           name: backrooms-mod-jar
           path: build/libs/
+      - name: dump API signatures (debug)
+        if: always()
+        run: |
+          JAR=$(find ~/.gradle/caches -name "minecraft-*merged*.jar" -o -name "minecraft-client*.jar" | grep -v sources | head -1)
+          [ -z "$JAR" ] && JAR=$(find ~/.gradle/caches/fabric-loom -name "*.jar" | grep -i minecraft | grep -v sources | head -1)
+          echo "JAR=$JAR"
+          find ~/.gradle/caches/fabric-loom -maxdepth 4 -name "*.jar" | head -20
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.resources.sounds.AbstractSoundInstance net.minecraft.client.resources.sounds.AbstractTickableSoundInstance net.minecraft.client.sounds.SoundManager net.minecraft.world.entity.player.Player net.minecraft.world.level.material.PushReaction; do
+            javap -cp "$JAR" -p $c 2>&1 | head -150
+          done

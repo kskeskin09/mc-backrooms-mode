@@ -12,12 +12,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 
 import com.kskeskin.backrooms.block.ExitDoorBlock;
 
 /**
- * Level 0 blocks. All of them are unbreakable (like bedrock) and cannot be pushed by pistons.
+ * Level 0 blocks. All of them are unbreakable like bedrock (which also makes them immovable for pistons).
  */
 public final class ModBlocks {
 	public static final Block WALLPAPER = register("yellow_wallpaper", Block::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
@@ -38,7 +37,6 @@ public final class ModBlocks {
 				.sound(sound)
 				.strength(-1.0F, 3600000.0F)
 				.noLootTable()
-				.pushReaction(PushReaction.BLOCK)
 				.isValidSpawn((state, level, pos, type) -> false);
 	}
 
