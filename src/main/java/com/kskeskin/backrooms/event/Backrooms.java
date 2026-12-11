@@ -91,13 +91,23 @@ public final class Backrooms {
 		bind(player);
 		Vec3 pos;
 		float yaw;
+		BlockPos saved = player.getAttached(ModAttachments.LEVEL0_SPAWN);
 		if (spot != null) {
 			pos = spot.pos();
 			yaw = spot.yaw();
+		} else if (saved != null) {
+			// died in Level 0 (or came back): wake up where you first landed
+			pos = Vec3.atBottomCenterOf(saved);
+			Float savedYaw = player.getAttached(ModAttachments.LEVEL0_SPAWN_YAW);
+			yaw = savedYaw == null ? 0 : savedYaw;
 		} else {
 			int[] r = LayoutHolder.get().randomSpawn(RANDOM, 2);
 			pos = new Vec3(r[0] + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, r[1] + 0.5);
 			yaw = RANDOM.nextInt(4) * 90.0F;
+		}
+		if (saved == null) {
+			player.setAttached(ModAttachments.LEVEL0_SPAWN, BlockPos.containing(pos));
+			player.setAttached(ModAttachments.LEVEL0_SPAWN_YAW, yaw);
 		}
 		player.teleport(new TeleportTransition(level0, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
@@ -114,9 +124,9 @@ public final class Backrooms {
 		// groggy after waking up
 		SilentCommands.run(server, "effect give " + id + " minecraft:slowness 8 2 true");
 		SilentCommands.run(server, "effect give " + id + " minecraft:mining_fatigue 8 2 true");
-		// next death: wake up somewhere else in Level 0, directly (no trip through the overworld)
-		int[] r = LayoutHolder.get().randomSpawn(RANDOM, 2);
-		setRespawn(server, player, new Vec3(r[0] + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, r[1] + 0.5));
+		// backup for a real respawn: the Level 0 spawn point (where you first landed)
+		BlockPos saved = player.getAttached(ModAttachments.LEVEL0_SPAWN);
+		if (saved != null) setRespawn(server, player, Vec3.atBottomCenterOf(saved));
 	}
 
 	/** Makes the player respawn at {@code pos} in Level 0 (a forced spawn point, like /spawnpoint). */

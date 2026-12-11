@@ -33,6 +33,15 @@ public final class ModAttachments {
 			.initializer(() -> 20.0F)
 			.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * On players: their spawn point in Level 0 = where they first landed (block position + yaw).
+	 * Dying in Level 0 brings you back here. Later levels will have their own (the room the entry door leads to).
+	 */
+	public static final AttachmentType<BlockPos> LEVEL0_SPAWN = AttachmentRegistry.create(
+			BackroomsMod.id("level0_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
+	public static final AttachmentType<Float> LEVEL0_SPAWN_YAW = AttachmentRegistry.create(
+			BackroomsMod.id("level0_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
+
 	/** On players: already got a hazmat suit put in the barrel (so nobody gets two). */
 	public static final AttachmentType<Boolean> GOT_SUIT = AttachmentRegistry.create(
 			BackroomsMod.id("got_suit"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());

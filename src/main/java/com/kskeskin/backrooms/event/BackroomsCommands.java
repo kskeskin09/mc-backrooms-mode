@@ -48,6 +48,8 @@ public final class BackroomsCommands {
 								}))))
 						.then(Commands.literal("release").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
+							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN);
+							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN_YAW);
 							Backrooms.release(ctx.getSource().getServer(), player);
 							return 1;
 						}))

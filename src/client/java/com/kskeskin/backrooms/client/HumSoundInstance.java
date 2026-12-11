@@ -37,22 +37,12 @@ public class HumSoundInstance extends AbstractTickableSoundInstance {
 		stop();
 	}
 
-	private int stutter;
-
 	@Override
 	public void tick() {
 		age++;
-		// now and then the ballast chokes for a moment (random, so it never repeats with the loop)
-		if (stutter <= 0 && random.nextInt(500) == 0) stutter = 4 + random.nextInt(8);
-		float target = 0.55F + 0.04F * (float) Math.sin(age * 0.031) + 0.02F * (float) Math.sin(age * 0.173);
-		if (stutter > 0) {
-			stutter--;
-			target *= random.nextBoolean() ? 0.25F : 0.8F;
-			pitch = 0.97F + random.nextFloat() * 0.04F;
-		} else {
-			pitch = 1.0F;
-		}
+		// steady hum (like real tubes); only a very slow, barely audible swell
+		float target = 0.55F + 0.03F * (float) Math.sin(age * 0.031);
 		float fadeIn = Math.min(1.0F, age / 60.0F);
-		volume += (target * fadeIn - volume) * (stutter > 0 ? 0.8F : 0.2F);
+		volume += (target * fadeIn - volume) * 0.2F;
 	}
 }
