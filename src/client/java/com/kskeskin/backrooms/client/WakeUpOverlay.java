@@ -10,13 +10,24 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public final class WakeUpOverlay {
 	/** time (ms) -> eye openness (0 closed .. 1 fully open). */
 	private static final float[][] KEYS = {
-			{0, 0}, {2200, 0},
-			{3000, 0.22F}, {3500, 0.18F}, {3650, 0}, {4300, 0},
-			{5000, 0.42F}, {5500, 0.38F}, {5620, 0.03F}, {5800, 0.02F},
-			{6300, 0.5F}, {6700, 0.47F}, {6800, 0.1F}, {6950, 0.45F},
-			{8400, 0.92F}, {9200, 1.0F}
+			{0, 0},
+			{1467, 0F},
+			{2000, 0.22F},
+			{2333, 0.18F},
+			{2433, 0F},
+			{2867, 0F},
+			{3333, 0.42F},
+			{3667, 0.38F},
+			{3747, 0.03F},
+			{3867, 0.02F},
+			{4200, 0.5F},
+			{4467, 0.47F},
+			{4533, 0.1F},
+			{4633, 0.45F},
+			{5600, 0.92F},
+			{6133, 1.0F}
 	};
-	private static final long DURATION = 10_500;
+	private static final long DURATION = 7_000;
 
 	private static long startMillis = -1;
 	private static long holdUntil = -1;

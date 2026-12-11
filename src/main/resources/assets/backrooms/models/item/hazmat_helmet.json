@@ -1,6 +1,236 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/block",
   "textures": {
-    "layer0": "backrooms:item/hazmat_helmet"
-  }
+    "hood": "backrooms:item/gas_mask_hood",
+    "rubber": "backrooms:item/gas_mask_rubber",
+    "lens": "backrooms:item/gas_mask_lens",
+    "filter": "backrooms:item/gas_mask_filter",
+    "particle": "backrooms:item/gas_mask_hood"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hood"
+        },
+        "south": {
+          "texture": "#hood"
+        },
+        "east": {
+          "texture": "#hood"
+        },
+        "west": {
+          "texture": "#hood"
+        },
+        "up": {
+          "texture": "#hood"
+        },
+        "down": {
+          "texture": "#hood"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        -1
+      ],
+      "to": [
+        14,
+        11,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rubber"
+        },
+        "south": {
+          "texture": "#rubber"
+        },
+        "east": {
+          "texture": "#rubber"
+        },
+        "west": {
+          "texture": "#rubber"
+        },
+        "up": {
+          "texture": "#rubber"
+        },
+        "down": {
+          "texture": "#rubber"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        7,
+        -2
+      ],
+      "to": [
+        7,
+        10,
+        -1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lens"
+        },
+        "south": {
+          "texture": "#lens"
+        },
+        "east": {
+          "texture": "#lens"
+        },
+        "west": {
+          "texture": "#lens"
+        },
+        "up": {
+          "texture": "#lens"
+        },
+        "down": {
+          "texture": "#lens"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        7,
+        -2
+      ],
+      "to": [
+        13,
+        10,
+        -1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lens"
+        },
+        "south": {
+          "texture": "#lens"
+        },
+        "east": {
+          "texture": "#lens"
+        },
+        "west": {
+          "texture": "#lens"
+        },
+        "up": {
+          "texture": "#lens"
+        },
+        "down": {
+          "texture": "#lens"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        -3
+      ],
+      "to": [
+        11,
+        6,
+        -1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rubber"
+        },
+        "south": {
+          "texture": "#rubber"
+        },
+        "east": {
+          "texture": "#rubber"
+        },
+        "west": {
+          "texture": "#rubber"
+        },
+        "up": {
+          "texture": "#rubber"
+        },
+        "down": {
+          "texture": "#rubber"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2.5,
+        -6
+      ],
+      "to": [
+        10,
+        5.5,
+        -3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#filter"
+        },
+        "south": {
+          "texture": "#filter"
+        },
+        "east": {
+          "texture": "#filter"
+        },
+        "west": {
+          "texture": "#filter"
+        },
+        "up": {
+          "texture": "#filter"
+        },
+        "down": {
+          "texture": "#filter"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.25,
+        8,
+        -0.25
+      ],
+      "to": [
+        16.25,
+        9,
+        16.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rubber"
+        },
+        "south": {
+          "texture": "#rubber"
+        },
+        "east": {
+          "texture": "#rubber"
+        },
+        "west": {
+          "texture": "#rubber"
+        },
+        "up": {
+          "texture": "#rubber"
+        },
+        "down": {
+          "texture": "#rubber"
+        }
+      }
+    }
+  ]
 }
