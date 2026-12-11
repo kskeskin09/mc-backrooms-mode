@@ -83,9 +83,24 @@ public final class Backrooms {
 		float yaw = RANDOM.nextInt(4) * 90.0F;
 		player.teleport(new TeleportTransition(level0, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		onArrive(server, player);
+	}
+
+	/** Called whenever a player (re)appears in Level 0. */
+	public static void onArrive(MinecraftServer server, ServerPlayer player) {
+		String id = player.getStringUUID();
 		// groggy after waking up
-		SilentCommands.run(server, "effect give " + player.getStringUUID() + " minecraft:slowness 8 2 true");
-		SilentCommands.run(server, "effect give " + player.getStringUUID() + " minecraft:mining_fatigue 8 2 true");
+		SilentCommands.run(server, "effect give " + id + " minecraft:slowness 8 2 true");
+		SilentCommands.run(server, "effect give " + id + " minecraft:mining_fatigue 8 2 true");
+		// next death: wake up somewhere else in Level 0, directly (no trip through the overworld)
+		int[] r = LayoutHolder.get().randomSpawn(RANDOM, 2);
+		setRespawn(server, player, new Vec3(r[0] + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, r[1] + 0.5));
+	}
+
+	/** Makes the player respawn at {@code pos} in Level 0 (a forced spawn point, like /spawnpoint). */
+	public static void setRespawn(MinecraftServer server, ServerPlayer player, Vec3 pos) {
+		SilentCommands.run(server, "execute in backrooms:level0 run spawnpoint " + player.getStringUUID()
+				+ " " + (int) Math.floor(pos.x) + " " + (int) Math.floor(pos.y) + " " + (int) Math.floor(pos.z));
 	}
 
 	/** Teleports an entity inside its current level, keeping its rotation. */

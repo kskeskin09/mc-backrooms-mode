@@ -20,7 +20,7 @@ def save(img, name):
 
 def wallpaper():
     r = random.Random(1)
-    base = (196, 178, 92)
+    base = (206, 190, 104)
     img = Image.new("RGB", (16, 16))
     for x in range(16):
         for y in range(16):
@@ -43,7 +43,7 @@ def wallpaper():
 
 def carpet():
     r = random.Random(2)
-    base = (143, 124, 66)
+    base = (176, 154, 86)
     img = Image.new("RGB", (16, 16))
     for x in range(16):
         for y in range(16):
@@ -60,7 +60,7 @@ def carpet():
 
 def ceiling():
     r = random.Random(3)
-    base = (214, 206, 176)
+    base = (226, 220, 190)
     img = Image.new("RGB", (16, 16))
     for x in range(16):
         for y in range(16):

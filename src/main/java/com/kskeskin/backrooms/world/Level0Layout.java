@@ -10,9 +10,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Pure (Minecraft-independent) layout generator for Level 0.
  *
  * <h2>How it works</h2>
- * The infinite floor is cut into <b>regions</b> of 8x8 <b>cells</b>; a cell is 6 blocks wide
- * (5 blocks of floor plus a 1 block wall line it shares with its neighbour), so a region is 48x48
- * blocks = exactly 3x3 chunks. Every region is generated on its own from (world seed, region x, region z),
+ * The infinite floor is cut into <b>regions</b> of 8x8 <b>cells</b>; a cell is 8 blocks wide
+ * (7 blocks of floor plus a 1 block wall line it shares with its neighbour), so a region is 64x64
+ * blocks = exactly 4x4 chunks. Every region is generated on its own from (world seed, region x, region z),
  * so the world is infinite, seamless and identical for every player in multiplayer.
  *
  * <ol>
@@ -25,8 +25,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Rooms: rectangles of cells get their inner walls removed.</li>
  *   <li>Each region always opens <b>at least two</b> passages through its west and its north border,
  *       so neighbouring regions are always connected, with more than one route.</li>
- *   <li>Wall line crossings become pillars; open halls also get free-standing pillars.</li>
- *   <li>Every cell has a fluorescent light in the middle of the ceiling (some are broken/dark).</li>
+ *   <li>Wall line crossings become pillars; open areas also get thick 2x2 free-standing pillars.</li>
+ *   <li>Every cell has four fluorescent ceiling lights, 4 blocks apart (a few are broken/dark).</li>
  *   <li>About one region in nine hides an <b>exit door</b> in one of its walls.</li>
  * </ol>
  * Because each region is internally connected and every region border has 2+ openings, the whole
@@ -34,9 +34,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * different paths to every exit.
  */
 public final class Level0Layout {
-	public static final int CELL = 6;
+	public static final int CELL = 8;
 	public static final int CELLS = 8;
-	public static final int REGION = CELL * CELLS; // 48 blocks = 3 chunks
+	public static final int REGION = CELL * CELLS; // 64 blocks = 4 chunks
+	public static final int CENTER = CELL / 2;
 
 	public enum Zone { MAZE, ROOMS, HALL }
 
@@ -113,8 +114,8 @@ public final class Level0Layout {
 		long own = hash(rx, rz, 12);
 		int roll = (int) Math.floorMod(d, 100);
 		if (Math.floorMod(own, 100) < 25) roll = (int) Math.floorMod(own >>> 8, 100);
-		if (roll < 40) return Zone.MAZE;
-		if (roll < 75) return Zone.ROOMS;
+		if (roll < 45) return Zone.MAZE;
+		if (roll < 90) return Zone.ROOMS;
 		return Zone.HALL;
 	}
 
@@ -153,15 +154,16 @@ public final class Level0Layout {
 			}
 		}
 
+		// doorways keep wall pieces on both sides, so they break up long sightlines
 		double doorChance = switch (zone) {
-			case MAZE -> 0.25;
-			case ROOMS -> 0.75;
-			case HALL -> 0.1;
+			case MAZE -> 0.55;
+			case ROOMS -> 0.8;
+			case HALL -> 0.25;
 		};
 		double braid = switch (zone) {
-			case MAZE -> 0.12;
-			case ROOMS -> 0.22;
-			case HALL -> 0.88;
+			case MAZE -> 0.08;
+			case ROOMS -> 0.12;
+			case HALL -> 0.55;
 		};
 
 		for (int i = 0; i < edges.size(); i++) {
@@ -178,11 +180,11 @@ public final class Level0Layout {
 		// 2) rooms: carve rectangles of cells (only ever removes walls -> connectivity preserved)
 		int rooms = switch (zone) {
 			case MAZE -> rnd.nextInt(2);
-			case ROOMS -> 3 + rnd.nextInt(3);
-			case HALL -> 1;
+			case ROOMS -> 2 + rnd.nextInt(2);
+			case HALL -> 2;
 		};
 		for (int i = 0; i < rooms; i++) {
-			int w = 2 + rnd.nextInt(3), d = 2 + rnd.nextInt(3);
+			int w = 2 + rnd.nextInt(zone == Zone.HALL ? 3 : 2), d = 2 + rnd.nextInt(zone == Zone.HALL ? 3 : 2);
 			int x0 = rnd.nextInt(CELLS - w + 1), z0 = rnd.nextInt(CELLS - d + 1);
 			for (int cx = x0; cx < x0 + w; cx++) {
 				for (int cz = z0; cz < z0 + d; cz++) {
@@ -198,15 +200,15 @@ public final class Level0Layout {
 
 		// 4) free standing pillars and lights
 		double pillar = switch (zone) {
-			case MAZE -> 0.15;
-			case ROOMS -> 0.2;
-			case HALL -> 0.55;
+			case MAZE -> 0.4;
+			case ROOMS -> 0.55;
+			case HALL -> 0.7;
 		};
 		for (int a = 0; a < CELLS; a++) {
 			for (int b = 0; b < CELLS; b++) {
 				r.freePillar[a][b] = rnd.nextDouble() < pillar;
 				double l = rnd.nextDouble();
-				r.light[a][b] = l < 0.84 ? Ceiling.LIGHT : l < 0.95 ? Ceiling.BROKEN_LIGHT : Ceiling.TILE;
+				r.light[a][b] = l < 0.93 ? Ceiling.LIGHT : Ceiling.BROKEN_LIGHT;
 			}
 		}
 
@@ -229,7 +231,7 @@ public final class Level0Layout {
 	}
 
 	private static void openBorder(Random rnd, Edge[][] arr, boolean vertical, Zone zone) {
-		double extra = zone == Zone.HALL ? 0.75 : zone == Zone.ROOMS ? 0.2 : 0.12;
+		double extra = zone == Zone.HALL ? 0.4 : zone == Zone.ROOMS ? 0.15 : 0.08;
 		List<Integer> idx = new ArrayList<>();
 		for (int i = 0; i < CELLS; i++) idx.add(i);
 		Collections.shuffle(idx, rnd);
@@ -271,29 +273,35 @@ public final class Level0Layout {
 		return region(rx, rz).h[lx / CELL][lz / CELL];
 	}
 
+	/** Is the node (wall line crossing) at world (nx, nz) free of walls and marked for a thick pillar? */
+	private boolean freePillarAt(int nx, int nz) {
+		if (verticalEdgeAt(nx, nz + 1) != Edge.OPEN || verticalEdgeAt(nx, nz - 1) != Edge.OPEN
+				|| horizontalEdgeAt(nx + 1, nz) != Edge.OPEN || horizontalEdgeAt(nx - 1, nz) != Edge.OPEN) return false;
+		int rx = Math.floorDiv(nx, REGION), rz = Math.floorDiv(nz, REGION);
+		return region(rx, rz).freePillar[(nx - rx * REGION) / CELL][(nz - rz * REGION) / CELL];
+	}
+
 	/** What occupies the column at world (x, z) between floor and ceiling. */
 	public Column column(int x, int z) {
 		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);
+		// thick 2x2 pillars standing on free wall crossings
+		if (ox <= 1 && oz <= 1 && freePillarAt(x - ox, z - oz)) return Column.WALL;
 		if (ox == 0 && oz == 0) {
-			// node where wall lines cross: solid if any adjoining wall stands, else maybe a free pillar
-			// (doorways keep wall blocks next to the node, so only fully open edges leave it free)
+			// a crossing is solid if any adjoining wall stands (doorways keep wall blocks next to it)
 			boolean wall = verticalEdgeAt(x, z + 1) != Edge.OPEN || verticalEdgeAt(x, z - 1) != Edge.OPEN
 					|| horizontalEdgeAt(x + 1, z) != Edge.OPEN || horizontalEdgeAt(x - 1, z) != Edge.OPEN;
-			if (wall) return Column.WALL;
-			int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
-			Region r = region(rx, rz);
-			return r.freePillar[(x - rx * REGION) / CELL][(z - rz * REGION) / CELL] ? Column.WALL : Column.FLOOR;
+			return wall ? Column.WALL : Column.FLOOR;
 		}
 		if (ox == 0 || oz == 0) {
 			boolean vertical = ox == 0;
 			Edge e = vertical ? verticalEdgeAt(x, z) : horizontalEdgeAt(x, z);
-			int along = vertical ? oz : ox; // 1..5
+			int along = vertical ? oz : ox; // 1..CELL-1
 			if (e == Edge.OPEN) return Column.FLOOR;
-			if (e == Edge.DOOR) return (along == 2 || along == 3) ? Column.DOORWAY : Column.WALL;
+			if (e == Edge.DOOR) return (along >= CENTER - 1 && along <= CENTER + 1) ? Column.DOORWAY : Column.WALL;
 			// solid wall: maybe the exit door of this region
 			int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
 			Region r = region(rx, rz);
-			if (r.exitCx >= 0 && r.exitVertical == vertical && along == 3) {
+			if (r.exitCx >= 0 && r.exitVertical == vertical && along == CENTER) {
 				int cx = (x - rx * REGION) / CELL, cz = (z - rz * REGION) / CELL;
 				if (cx == r.exitCx && cz == r.exitCz) return Column.EXIT;
 			}
@@ -302,11 +310,16 @@ public final class Level0Layout {
 		return Column.FLOOR;
 	}
 
+	/** Four lights per cell (4 blocks apart, at offsets 2 and 6), like the dense grid of the original. */
 	public Ceiling ceiling(int x, int z) {
 		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);
-		if (ox != 3 || oz != 3) return Ceiling.TILE;
+		if ((ox != 2 && ox != 6) || (oz != 2 && oz != 6)) return Ceiling.TILE;
 		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
-		return region(rx, rz).light[(x - rx * REGION) / CELL][(z - rz * REGION) / CELL];
+		Region r = region(rx, rz);
+		int cx = (x - rx * REGION) / CELL, cz = (z - rz * REGION) / CELL;
+		// one light of the cell may be broken
+		if (r.light[cx][cz] == Ceiling.BROKEN_LIGHT && ox == 2 && oz == 6) return Ceiling.BROKEN_LIGHT;
+		return Ceiling.LIGHT;
 	}
 
 	// ---------------------------------------------------------------- cell level queries (global cell coords)
@@ -317,10 +330,10 @@ public final class Level0Layout {
 	/** Can you walk from cell (gx, gz) to its neighbour in direction {@code dir}? */
 	public boolean passable(int gx, int gz, int dir) {
 		return switch (dir) {
-			case 0 -> verticalEdgeAt((gx + 1) * CELL, gz * CELL + 3).passable();
-			case 1 -> verticalEdgeAt(gx * CELL, gz * CELL + 3).passable();
-			case 2 -> horizontalEdgeAt(gx * CELL + 3, (gz + 1) * CELL).passable();
-			default -> horizontalEdgeAt(gx * CELL + 3, gz * CELL).passable();
+			case 0 -> verticalEdgeAt((gx + 1) * CELL, gz * CELL + CENTER).passable();
+			case 1 -> verticalEdgeAt(gx * CELL, gz * CELL + CENTER).passable();
+			case 2 -> horizontalEdgeAt(gx * CELL + CENTER, (gz + 1) * CELL).passable();
+			default -> horizontalEdgeAt(gx * CELL + CENTER, gz * CELL).passable();
 		};
 	}
 
@@ -329,6 +342,6 @@ public final class Level0Layout {
 		int rx = rnd.nextInt(radiusRegions * 2 + 1) - radiusRegions;
 		int rz = rnd.nextInt(radiusRegions * 2 + 1) - radiusRegions;
 		int cx = rnd.nextInt(CELLS), cz = rnd.nextInt(CELLS);
-		return new int[]{rx * REGION + cx * CELL + 3, rz * REGION + cz * CELL + 3};
+		return new int[]{rx * REGION + cx * CELL + CENTER, rz * REGION + cz * CELL + CENTER};
 	}
 }

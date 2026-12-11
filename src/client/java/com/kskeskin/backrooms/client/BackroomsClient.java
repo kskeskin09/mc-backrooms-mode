@@ -8,6 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.event.Backrooms;
@@ -20,6 +21,17 @@ public class BackroomsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.TYPE, (payload, context) -> GlitchEffect.start(payload.durationTicks()));
 
+		// Backrooms: the hunger bar becomes a sanity bar
+		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, original -> (graphics, deltaTracker) -> {
+			Minecraft client = Minecraft.getInstance();
+			if (client.level != null && client.level.dimension() == Backrooms.LEVEL_0) {
+				if (client.player != null && !client.player.isCreative() && !client.player.isSpectator()) {
+					SanityHud.extractRenderState(graphics, deltaTracker);
+				}
+			} else {
+				original.extractRenderState(graphics, deltaTracker);
+			}
+		});
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("wake_up"), WakeUpOverlay::extractRenderState);
 

@@ -42,7 +42,7 @@ public final class MeetingPoint {
 	/** Picks the meeting room (a cell near the origin). Returns the barrel position. */
 	public static BlockPos chooseBarrel(Random rnd) {
 		int gx = rnd.nextInt(9) - 4, gz = rnd.nextInt(9) - 4;
-		return new BlockPos(gx * Level0Layout.CELL + 3, Level0ChunkGenerator.FLOOR_Y + 1, gz * Level0Layout.CELL + 3);
+		return new BlockPos(gx * Level0Layout.CELL + Level0Layout.CENTER, Level0ChunkGenerator.FLOOR_Y + 1, gz * Level0Layout.CELL + Level0Layout.CENTER);
 	}
 
 	/**
@@ -78,7 +78,7 @@ public final class MeetingPoint {
 		List<Vec3> spawns = new ArrayList<>();
 		for (int i = 0; i < players; i++) {
 			int[] start = candidates.get(i % candidates.size());
-			spawns.add(new Vec3(start[0] * Level0Layout.CELL + 3.5, Level0ChunkGenerator.FLOOR_Y + 1, start[1] * Level0Layout.CELL + 3.5));
+			spawns.add(new Vec3(start[0] * Level0Layout.CELL + Level0Layout.CENTER + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, start[1] * Level0Layout.CELL + Level0Layout.CENTER + 0.5));
 
 			// walk the route to the meeting room and paint arrows in each room on the way
 			long cur = key(start[0], start[1]);
@@ -136,7 +136,7 @@ public final class MeetingPoint {
 	private static List<BlockPos> wallPositions(Level0Layout layout, int gx, int gz, Direction face) {
 		int c = Level0Layout.CELL;
 		List<BlockPos> list = new ArrayList<>();
-		for (int a = 1; a <= 5; a++) {
+		for (int a = 1; a < c; a++) {
 			int x, z;
 			switch (face) {
 				case SOUTH -> { x = gx * c + a; z = gz * c; }          // north wall, painted side faces south
@@ -150,7 +150,8 @@ public final class MeetingPoint {
 		list.sort((p, q) -> Integer.compare(
 				p.getX() * right.getStepX() + p.getZ() * right.getStepZ(),
 				q.getX() * right.getStepX() + q.getZ() * right.getStepZ()));
-		List<BlockPos> four = list.subList(0, 4);
+		int first = (list.size() - 4) / 2; // centre the 4 blocks on the wall
+		List<BlockPos> four = list.subList(first, first + 4);
 		for (BlockPos p : four) {
 			if (layout.column(p.getX(), p.getZ()) != Level0Layout.Column.WALL) return null;
 		}

@@ -3,8 +3,10 @@ package com.kskeskin.backrooms;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 
 @SuppressWarnings("UnstableApiUsage")
@@ -20,6 +22,16 @@ public final class ModAttachments {
 	/** On the overworld: where the supply barrel of the first wake-up in Level 0 stands. */
 	public static final AttachmentType<BlockPos> MEETING_BARREL =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("meeting_barrel"), BlockPos.CODEC);
+
+	/**
+	 * On players: sanity, 0..20 (shown instead of the hunger bar in the Backrooms). Synced to the owner.
+	 * Level 0 never drains it; deeper levels will.
+	 */
+	public static final AttachmentType<Float> SANITY = AttachmentRegistry.create(BackroomsMod.id("sanity"), builder -> builder
+			.persistent(Codec.FLOAT)
+			.copyOnDeath()
+			.initializer(() -> 20.0F)
+			.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()));
 
 	/** On players: the player has "noclipped out of reality" and now belongs to the Backrooms. */
 	public static final AttachmentType<Boolean> BOUND_TO_BACKROOMS = AttachmentRegistry.create(

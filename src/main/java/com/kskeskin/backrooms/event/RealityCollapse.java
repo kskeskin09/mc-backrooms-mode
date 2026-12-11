@@ -55,8 +55,8 @@ public final class RealityCollapse {
 	private static final List<Collapse> ACTIVE = new ArrayList<>();
 	/** Players (late joiners) waiting for their own collapse: uuid -> ticks left. */
 	private static final Map<UUID, Integer> LATE = new HashMap<>();
-	/** Players who must be moved to Level 0 on the next tick (after respawning). */
-	private static final Set<UUID> PENDING_TELEPORT = new HashSet<>();
+	/** Respawned players who are not in Level 0 yet: uuid -> ticks left to keep trying. */
+	private static final Map<UUID, Integer> PENDING_TELEPORT = new HashMap<>();
 	/** Where each player of a collapse wakes up (near the shared meeting room). */
 	private static final Map<UUID, Vec3> ASSIGNED_SPOT = new HashMap<>();
 
@@ -77,7 +77,13 @@ public final class RealityCollapse {
 		// Nothing can be broken in the Backrooms, not even the supply barrel (creative included).
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> level.dimension() != Backrooms.LEVEL_0);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
-			if (Backrooms.isBound(newPlayer)) PENDING_TELEPORT.add(newPlayer.getUUID());
+			if (!Backrooms.isBound(newPlayer)) return;
+			if (Backrooms.isInLevel0(newPlayer)) {
+				ASSIGNED_SPOT.remove(newPlayer.getUUID());
+				Backrooms.onArrive(newPlayer.level().getServer(), newPlayer);
+			} else {
+				PENDING_TELEPORT.put(newPlayer.getUUID(), 60);
+			}
 		});
 		ServerPlayerEvents.JOIN.register(player -> {
 			MinecraftServer server = player.level().getServer();
@@ -158,18 +164,35 @@ public final class RealityCollapse {
 		}
 
 		// 4) respawned players go (back) to Level 0
+		// (normally they respawn there directly; this is the safety net, retried for a few seconds)
 		if (!PENDING_TELEPORT.isEmpty()) {
-			for (UUID id : PENDING_TELEPORT) {
-				ServerPlayer p = server.getPlayerList().getPlayer(id);
-				if (p != null && p.isAlive()) Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(id));
+			for (Iterator<Map.Entry<UUID, Integer>> it = PENDING_TELEPORT.entrySet().iterator(); it.hasNext(); ) {
+				Map.Entry<UUID, Integer> e = it.next();
+				ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+				if (p == null || Backrooms.isInLevel0(p) || e.getValue() <= 0) {
+					it.remove();
+					continue;
+				}
+				e.setValue(e.getValue() - 1);
+				if (p.isAlive()) Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(e.getKey()));
 			}
-			PENDING_TELEPORT.clear();
+		}
+
+		// 5) Level 0: no hunger (the bar shows sanity instead); sanity does not drain here
+		if (server.getTickCount() % 20 == 0) {
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				if (!Backrooms.isInLevel0(p)) continue;
+				p.getFoodData().setFoodLevel(20);
+				p.getFoodData().setSaturation(5.0F);
+			}
 		}
 	}
 
 	private static final class Collapse {
 		final Set<UUID> players = new HashSet<>();
 		final Map<UUID, Vec3> noclipReturn = new HashMap<>();
+		/** The player entity that fell; if it is still the same entity (not respawned) at the timeout, it is killed. */
+		final Map<UUID, ServerPlayer> fallen = new HashMap<>();
 		int t = 0;
 
 		/** @return true when finished */
@@ -186,7 +209,7 @@ public final class RealityCollapse {
 					noclip(server, p);
 				} else if (t == DURATION) {
 					fall(server, level, p);
-				} else if (t == DURATION + FALL_TIMEOUT) {
+				} else if (t == DURATION + FALL_TIMEOUT && fallen.get(id) == p) {
 					SilentCommands.run(server, "kill " + p.getStringUUID());
 				}
 			}
@@ -197,7 +220,12 @@ public final class RealityCollapse {
 		private void assignSpots(MinecraftServer server) {
 			List<UUID> ids = new ArrayList<>(players);
 			List<Vec3> spots = Backrooms.gatherSpots(server, ids.size());
-			for (int i = 0; i < ids.size() && i < spots.size(); i++) ASSIGNED_SPOT.put(ids.get(i), spots.get(i));
+			for (int i = 0; i < ids.size() && i < spots.size(); i++) {
+				ASSIGNED_SPOT.put(ids.get(i), spots.get(i));
+				ServerPlayer p = server.getPlayerList().getPlayer(ids.get(i));
+				// respawn straight into Level 0 at the assigned spot
+				if (p != null) Backrooms.setRespawn(server, p, spots.get(i));
+			}
 		}
 
 		/** Blocks around the player blink out of existence, more and more each tick. */
@@ -249,6 +277,7 @@ public final class RealityCollapse {
 			}
 			SilentCommands.run(server, "playsound minecraft:entity.warden.sonic_boom master " + p.getStringUUID() + " ~ ~ ~ 1 0.5");
 			// drop them into the void below the world: void damage does the rest
+			fallen.put(p.getUUID(), p);
 			Vec3 pos = p.position();
 			p.teleport(new TeleportTransition(level, new Vec3(pos.x, level.getMinY() - 20, pos.z), new Vec3(0, -1.5, 0),
 					p.getYRot(), p.getXRot(), TeleportTransition.DO_NOTHING));
