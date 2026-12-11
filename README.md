@@ -9,12 +9,17 @@ into the void) and every player wakes up somewhere in **Level 0**.
 * Infinite procedural layout: tight mazes, room clusters and huge pillared halls, with dead ends,
   but the whole floor is always connected with several routes between any two places.
   See `Level0Layout.java` for the algorithm.
+* **Stay together:** everyone of a collapse wakes up a few rooms apart; spray painted arrows with
+  "STAY TOGETHER" lead to one room where a barrel holds a yellow **hazmat suit** for every player
+  (gas mask, jacket with a radiation symbol, pants, rubber boots; unbreakable).
+* Nothing can be broken in Level 0.
 * Rare **exit doors** are hidden in the walls (locked for now; they will lead to Level 1).
 
 ## Commands (op)
 * `/backrooms collapse` - trigger the collapse now
 * `/backrooms enter` - go straight to Level 0
 * `/backrooms release` - go back to the overworld
+* `/backrooms debug meeting <players>` - build the meeting room / add suits (testing)
 
 ## Building
 Java 25 is required. `./gradlew build` -> `build/libs/backrooms-<version>.jar`.
