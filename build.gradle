@@ -62,3 +62,8 @@ jar {
 	}
 }
 
+
+// Lets CI pipe console commands into the dev server (see .github/workflows/build.yml)
+tasks.named('runServer') {
+	standardInput = System.in
+}
