@@ -20,7 +20,7 @@ def save(img, name):
 
 def wallpaper():
     r = random.Random(1)
-    base = (206, 190, 104)
+    base = (215, 200, 118)
     img = Image.new("RGB", (16, 16))
     for x in range(16):
         for y in range(16):
