@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *       so neighbouring regions are always connected, with more than one route.</li>
  *   <li>Wall line crossings become pillars; open areas also get thick 2x2 free-standing pillars.</li>
  *   <li>Every cell has four fluorescent ceiling lights, 4 blocks apart (a few are broken/dark).</li>
- *   <li>About one region in nine hides an <b>exit door</b> in one of its walls.</li>
+ *   <li>About one region in three has an <b>exit door</b> in one of its walls.</li>
  * </ol>
  * Because each region is internally connected and every region border has 2+ openings, the whole
  * infinite level is a single connected graph with loops: from any spot there are always several
@@ -212,8 +212,9 @@ public final class Level0Layout {
 			}
 		}
 
-		// 5) exit door in roughly one region of nine (never in the spawn region)
-		if (Math.floorMod(hash(rx, rz, 99), 9) == 0 && !(rx == 0 && rz == 0)) {
+		// 5) exit door in roughly one region of three (64x64 blocks each; never in the spawn region).
+		// Exploring a maze you uncover about 1000 m2 a minute, i.e. a door every ~10-15 minutes.
+		if (Math.floorMod(hash(rx, rz, 99), 3) == 0 && !(rx == 0 && rz == 0)) {
 			for (int tries = 0; tries < 40; tries++) {
 				boolean vertical = rnd.nextBoolean();
 				int a = 1 + rnd.nextInt(CELLS - 1), b = rnd.nextInt(CELLS);

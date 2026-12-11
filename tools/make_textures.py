@@ -48,10 +48,6 @@ def carpet():
     for x in range(16):
         for y in range(16):
             f = 1 + r.uniform(-0.09, 0.09)
-            # damp darker blotch
-            dx, dy = x - 10.5, y - 5.5
-            if dx * dx + dy * dy < 9 + r.uniform(-2, 2):
-                f *= 0.82
             if (x + y * 3) % 7 == 0:
                 f *= 0.94  # fibre texture
             img.putpixel((x, y), shade(base, f))
