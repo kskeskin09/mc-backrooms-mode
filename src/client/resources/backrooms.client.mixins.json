@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.kskeskin.backrooms.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

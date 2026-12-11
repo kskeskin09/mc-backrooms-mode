@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "Backrooms",
   "description": "Noclip out of reality into the Backrooms. Multiplayer focused. Level 0: yellow wallpaper, damp carpet, endless humming lights.",
-  "authors": ["kskeskin09"],
+  "authors": [
+    "kskeskin09"
+  ],
   "contact": {
     "sources": "https://github.com/kskeskin09/mc-backrooms-mode"
   },
@@ -12,9 +14,19 @@
   "icon": "assets/backrooms/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.kskeskin.backrooms.BackroomsMod"],
-    "client": ["com.kskeskin.backrooms.client.BackroomsClient"]
+    "main": [
+      "com.kskeskin.backrooms.BackroomsMod"
+    ],
+    "client": [
+      "com.kskeskin.backrooms.client.BackroomsClient"
+    ]
   },
+  "mixins": [
+    {
+      "config": "backrooms.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
