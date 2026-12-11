@@ -325,15 +325,15 @@ public final class Level0Layout {
 		return Ceiling.LIGHT;
 	}
 
-	/** The two ceiling lights right next to the region's exit door (one on each side) flicker a lot. */
+	/** The ceiling light right in front of the region's exit door (on its visible, framed side) flickers a lot. */
 	private static boolean isNearExit(Region r, int rx, int rz, int x, int z) {
 		if (r.exitCx < 0) return false;
 		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
 		if (r.exitVertical) {
 			// door at x = ex, z = ez + CENTER; lights at x = ex +/- 2, z = ez + 2
-			return (x == ex + 2 || x == ex - 2) && z == ez + 2;
+			return x == ex + 2 && z == ez + 2;
 		}
-		return (z == ez + 2 || z == ez - 2) && x == ex + 2;
+		return z == ez + 2 && x == ex + 2;
 	}
 
 	// ---------------------------------------------------------------- cell level queries (global cell coords)

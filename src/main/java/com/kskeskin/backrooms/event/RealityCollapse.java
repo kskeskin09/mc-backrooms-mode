@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.world.damagesource.DamageTypes;
+import com.kskeskin.backrooms.net.BlackoutPayload;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.DoorBlock;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -51,10 +53,14 @@ public final class RealityCollapse {
 	public static final int MAX_DELAY = 5 * 60 * 20;
 
 	/** Length of the shaking/vanishing phase before the fall. */
-	static final int DURATION = 240;
-	/** After the fall, anyone not dead yet (e.g. spectators, mods) is killed. */
-	static final int FALL_TIMEOUT = 140;
-	private static final int[] NOCLIP_TICKS = {70, 125, 170, 205};
+	static final int DURATION = 360;
+	/** Safety net: after the fall, anyone still not across is taken across. */
+	static final int FALL_TIMEOUT = 400;
+	private static final int[] NOCLIP_TICKS = {100, 180, 250, 310};
+	/** In the void, health drains slowly; at this many health points (4 hearts) the screen goes black. */
+	private static final float BLACKOUT_HEALTH = 8.0F;
+	/** Ticks of black screen before waking up in Level 0. */
+	private static final int BLACKOUT_TICKS = 30;
 
 	private static final Random RANDOM = new Random();
 	private static final List<Collapse> ACTIVE = new ArrayList<>();
@@ -79,6 +85,11 @@ public final class RealityCollapse {
 			ASSIGNED_SPOT.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(RealityCollapse::tick);
+		ServerTickEvents.END_SERVER_TICK.register(FlickerDriver::tick);
+		// During the collapse the void hurts slowly (see Collapse.drain) instead of the vanilla 4 per hit.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+				!(entity instanceof ServerPlayer player && Backrooms.isBound(player) && !Backrooms.isInLevel0(player)
+						&& source.is(DamageTypes.FELL_OUT_OF_WORLD)));
 		// Exit doors are locked until the next level exists.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.dimension() != Backrooms.LEVEL_0 || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof DoorBlock)) {
@@ -223,6 +234,8 @@ public final class RealityCollapse {
 		final Map<UUID, Vec3> noclipReturn = new HashMap<>();
 		/** The player entity that fell; if it is still the same entity (not respawned) at the timeout, it is killed. */
 		final Map<UUID, ServerPlayer> fallen = new HashMap<>();
+		/** uuid -> tick at which the screen went black */
+		final Map<UUID, Integer> blackout = new HashMap<>();
 		int t = 0;
 
 		/** @return true when finished */
@@ -239,12 +252,11 @@ public final class RealityCollapse {
 					noclip(server, p);
 				} else if (t == DURATION) {
 					fall(server, level, p);
-				} else if (t == DURATION + FALL_TIMEOUT && fallen.get(id) == p) {
-					// still falling (e.g. void damage off): take them across anyway
-					Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(id));
+				} else if (fallen.get(id) == p) {
+					drain(server, level, p);
 				}
 			}
-			return t >= DURATION + FALL_TIMEOUT;
+			return t >= DURATION + FALL_TIMEOUT + 5;
 		}
 
 		/** Everyone in this collapse wakes up near the same meeting room. */
@@ -265,8 +277,8 @@ public final class RealityCollapse {
 
 		/** Blocks around the player blink out of existence, more and more each tick. */
 		private void vanishBlocks(ServerLevel level, ServerPlayer p) {
-			int count = 1 + t / 18;
-			int radius = 3 + t / 20;
+			int count = 1 + t / 27;
+			int radius = 3 + t / 30;
 			BlockPos base = p.blockPosition();
 			for (int i = 0; i < count; i++) {
 				BlockPos pos = base.offset(
@@ -279,7 +291,7 @@ public final class RealityCollapse {
 				if (state.isAir()) continue;
 				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			}
-			if (t % 40 == 0) {
+			if (t % 60 == 0) {
 				SilentCommands.run(level.getServer(), "playsound minecraft:block.respawn_anchor.deplete master " + p.getStringUUID()
 						+ " ~ ~ ~ 1 " + (0.5F + RANDOM.nextFloat() * 0.3F));
 			}
@@ -297,6 +309,27 @@ public final class RealityCollapse {
 					Vec3 back = noclipReturn.remove(p.getUUID());
 					if (back != null) Backrooms.snap(p, back);
 				}
+			}
+		}
+
+		/** Falling through the void: health drains slowly; at 4 hearts the screen goes black, then Level 0. */
+		private void drain(MinecraftServer server, ServerLevel level, ServerPlayer p) {
+			UUID id = p.getUUID();
+			Integer black = blackout.get(id);
+			if (black == null) {
+				boolean belowWorld = p.getY() < level.getMinY() - 30;
+				if (belowWorld && t % 10 == 0 && p.getHealth() > BLACKOUT_HEALTH) {
+					SilentCommands.run(server, "damage " + p.getStringUUID() + " 1 minecraft:generic");
+				}
+				// creative players can't be hurt: they black out after a few seconds of falling
+				boolean timeUp = t >= DURATION + 160;
+				if ((belowWorld && p.getHealth() <= BLACKOUT_HEALTH) || timeUp) {
+					blackout.put(id, t);
+					ServerPlayNetworking.send(p, new BlackoutPayload());
+				}
+			} else if (t - black >= BLACKOUT_TICKS || t >= DURATION + FALL_TIMEOUT) {
+				fallen.remove(id);
+				Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(id));
 			}
 		}
 

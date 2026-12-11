@@ -6,6 +6,8 @@ import java.util.Random;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -89,6 +91,7 @@ public final class Backrooms {
 			return;
 		}
 		bind(player);
+		if (!isInLevel0(player)) stripItems(player);
 		Vec3 pos;
 		float yaw;
 		BlockPos saved = player.getAttached(ModAttachments.LEVEL0_SPAWN);
@@ -116,6 +119,13 @@ public final class Backrooms {
 		player.setAirSupply(player.getMaxAirSupply());
 		ServerPlayNetworking.send(player, new WakeUpPayload());
 		onArrive(server, player);
+	}
+
+	/** Nothing from the outside world comes along: hands, armour, inventory, everything is gone. */
+	public static void stripItems(ServerPlayer player) {
+		player.getInventory().clearContent();
+		for (EquipmentSlot slot : EquipmentSlot.values()) player.setItemSlot(slot, ItemStack.EMPTY);
+		player.inventoryMenu.slotsChanged(player.getInventory());
 	}
 
 	/** Called whenever a player (re)appears in Level 0. */

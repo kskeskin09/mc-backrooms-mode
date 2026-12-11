@@ -14,6 +14,7 @@ import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.event.Backrooms;
 import com.kskeskin.backrooms.net.GlitchPayload;
 import com.kskeskin.backrooms.net.WakeUpPayload;
+import com.kskeskin.backrooms.net.BlackoutPayload;
 
 public class BackroomsClient implements ClientModInitializer {
 	private static ResourceKey<Level> lastDimension;
@@ -22,6 +23,11 @@ public class BackroomsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.TYPE, (payload, context) -> GlitchEffect.start(payload.durationTicks()));
 		ClientPlayNetworking.registerGlobalReceiver(WakeUpPayload.TYPE, (payload, context) -> WakeUpOverlay.start());
+		ClientPlayNetworking.registerGlobalReceiver(BlackoutPayload.TYPE, (payload, context) -> {
+			WakeUpOverlay.holdClosed();
+			// screen black: every sound goes with it
+			Minecraft.getInstance().getSoundManager().stop();
+		});
 
 		// Backrooms: the hunger bar becomes a sanity bar
 		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, original -> (graphics, deltaTracker) -> {
@@ -48,11 +54,9 @@ public class BackroomsClient implements ClientModInitializer {
 		ResourceKey<Level> dim = client.level.dimension();
 		boolean inLevel0 = dim == Backrooms.LEVEL_0;
 
-		// Falling through the void after the collapse: everything goes black until we wake up in Level 0.
-		if (!inLevel0 && GlitchEffect.recentlyCollapsed()
-				&& (!client.player.isAlive() || client.player.getY() < client.level.getMinY())) {
-			WakeUpOverlay.holdClosed();
-		}
+		// No music during the collapse (it cuts the moment reality cracks) and none in the Backrooms.
+		if (GlitchEffect.isActive() || inLevel0 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
+		if (!inLevel0 && !client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
 		lastDimension = dim;
 
 		GlitchEffect.tick(client);

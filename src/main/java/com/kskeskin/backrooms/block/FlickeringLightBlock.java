@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import com.kskeskin.backrooms.ModSounds;
 
 /**
- * A tired fluorescent tube (about 1 in 30 lights). Mostly on, but now and then (on random ticks)
- * it stutters: a few quick off/on blinks with the classic buzz-click.
+ * A tired fluorescent tube (about 1 in 30 lights). Mostly on, but when a player is near it now and
+ * then stutters: a few quick off/on blinks with the classic buzz-click (driven by FlickerDriver).
  */
 public class FlickeringLightBlock extends Block {
 	public static final BooleanProperty LIT = BooleanProperty.create("lit");
@@ -39,9 +39,14 @@ public class FlickeringLightBlock extends Block {
 		builder.add(LIT, FLICKER);
 	}
 
-	@Override
-	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		if (state.getValue(FLICKER) > 0 || (!nervous && random.nextInt(2) != 0)) return;
+	/** Lamps next to exit doors flicker more often (see FlickerDriver). */
+	public boolean isNervous() {
+		return nervous;
+	}
+
+	/** Starts a burst of 2-6 quick blinks (called by FlickerDriver when a player is near). */
+	public void startFlicker(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		if (state.getValue(FLICKER) > 0 || !state.getValue(LIT)) return;
 		int blinks = 2 + random.nextInt(5);
 		level.setBlockAndUpdate(pos, state.setValue(LIT, false).setValue(FLICKER, blinks));
 		buzz(level, pos, random);
@@ -52,24 +57,13 @@ public class FlickeringLightBlock extends Block {
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		int left = state.getValue(FLICKER);
 		if (left <= 0) {
-			if (!state.getValue(LIT)) {
-				level.setBlockAndUpdate(pos, state.setValue(LIT, true));
-			} else if (nervous) {
-				// scheduled follow-up burst of a nervous lamp
-				randomTick(state, level, pos, random);
-			}
+			if (!state.getValue(LIT)) level.setBlockAndUpdate(pos, state.setValue(LIT, true));
 			return;
 		}
 		boolean lit = !state.getValue(LIT);
 		// the last step always turns it back on
 		if (left == 1) lit = true;
 		level.setBlockAndUpdate(pos, state.setValue(LIT, lit).setValue(FLICKER, left - 1));
-		if (left == 1 && nervous) {
-			// burst done: a nervous lamp will act up again soon (on average ~3x as often as a normal one)
-			level.scheduleTick(pos, this, 500 + random.nextInt(900));
-			if (!lit || random.nextInt(3) == 0) buzz(level, pos, random);
-			return;
-		}
 		if (!lit || random.nextInt(3) == 0) buzz(level, pos, random);
 		level.scheduleTick(pos, this, lit ? 1 + random.nextInt(4) : 1 + random.nextInt(2));
 	}

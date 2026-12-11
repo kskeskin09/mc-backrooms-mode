@@ -14,6 +14,7 @@ import com.kskeskin.backrooms.event.BackroomsCommands;
 import com.kskeskin.backrooms.event.RealityCollapse;
 import com.kskeskin.backrooms.net.GlitchPayload;
 import com.kskeskin.backrooms.net.WakeUpPayload;
+import com.kskeskin.backrooms.net.BlackoutPayload;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
 
 public class BackroomsMod implements ModInitializer {
@@ -35,6 +36,7 @@ public class BackroomsMod implements ModInitializer {
 
 		PayloadTypeRegistry.clientboundPlay().register(GlitchPayload.TYPE, GlitchPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(BlackoutPayload.TYPE, BlackoutPayload.CODEC);
 
 		RealityCollapse.init();
 		BackroomsCommands.init();

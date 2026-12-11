@@ -40,6 +40,11 @@ public final class WakeUpOverlay {
 		holdUntil = -1;
 	}
 
+	/** The screen is (still) black. */
+	public static boolean isClosed() {
+		return holdUntil > System.currentTimeMillis();
+	}
+
 	/** Keep the screen black (used while dead / respawning after the collapse). */
 	public static void holdClosed() {
 		holdUntil = System.currentTimeMillis() + 4000;

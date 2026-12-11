@@ -24,6 +24,12 @@ public final class GlitchEffect {
 		duration = Math.max(1, durationTicks);
 		age = 0;
 		lastCollapseMillis = System.currentTimeMillis();
+		Minecraft.getInstance().getMusicManager().stopPlaying();
+	}
+
+	/** The collapse is running (or the player is still falling after it). */
+	public static boolean isActive() {
+		return active() || System.currentTimeMillis() - lastCollapseMillis < 40_000;
 	}
 
 	public static boolean recentlyCollapsed() {
