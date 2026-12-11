@@ -52,7 +52,7 @@ public final class Level0Layout {
 
 	public enum Column { FLOOR, WALL, DOORWAY, EXIT }
 
-	public enum Ceiling { TILE, LIGHT, BROKEN_LIGHT, FLICKERING_LIGHT }
+	public enum Ceiling { TILE, LIGHT, BROKEN_LIGHT, FLICKERING_LIGHT, NERVOUS_LIGHT }
 
 	/** Generated data for one region. */
 	public static final class Region {
@@ -318,10 +318,22 @@ public final class Level0Layout {
 		Region r = region(rx, rz);
 		int cx = (x - rx * REGION) / CELL, cz = (z - rz * REGION) / CELL;
 		// one light of the cell may be broken
+		if (isNearExit(r, rx, rz, x, z)) return Ceiling.NERVOUS_LIGHT;
 		if (r.light[cx][cz] == Ceiling.BROKEN_LIGHT && ox == 2 && oz == 6) return Ceiling.BROKEN_LIGHT;
 		// roughly 1 light in 30 is a flickering one
 		if (Math.floorMod(hash(x, z, 77), 30) == 0) return Ceiling.FLICKERING_LIGHT;
 		return Ceiling.LIGHT;
+	}
+
+	/** The two ceiling lights right next to the region's exit door (one on each side) flicker a lot. */
+	private static boolean isNearExit(Region r, int rx, int rz, int x, int z) {
+		if (r.exitCx < 0) return false;
+		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
+		if (r.exitVertical) {
+			// door at x = ex, z = ez + CENTER; lights at x = ex +/- 2, z = ez + 2
+			return (x == ex + 2 || x == ex - 2) && z == ez + 2;
+		}
+		return (z == ez + 2 || z == ez - 2) && x == ex + 2;
 	}
 
 	// ---------------------------------------------------------------- cell level queries (global cell coords)

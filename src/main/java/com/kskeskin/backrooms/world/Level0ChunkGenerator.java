@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
@@ -21,7 +22,10 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -71,7 +75,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 		BlockState light = ModBlocks.FLUORESCENT_LIGHT.defaultBlockState();
 		BlockState broken = ModBlocks.BROKEN_FLUORESCENT_LIGHT.defaultBlockState();
 		BlockState flickering = ModBlocks.FLICKERING_LIGHT.defaultBlockState();
-		BlockState exit = ModBlocks.EXIT_DOOR.defaultBlockState();
+		BlockState nervous = ModBlocks.NERVOUS_FLICKERING_LIGHT.defaultBlockState();
 
 		int baseX = chunk.getPos().getMinBlockX();
 		int baseZ = chunk.getPos().getMinBlockZ();
@@ -89,8 +93,11 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 					}
 					case DOORWAY -> section.setBlockState(lx, 5, lz, wall, false);
 					case EXIT -> {
-						section.setBlockState(lx, 2, lz, exit, false);
-						section.setBlockState(lx, 3, lz, exit, false);
+						// a plain dark oak door in the wall (locked until the next level exists)
+						Direction facing = Math.floorMod(x, Level0Layout.CELL) == 0 ? Direction.EAST : Direction.SOUTH;
+						BlockState door = Blocks.DARK_OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing);
+						section.setBlockState(lx, 2, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), false);
+						section.setBlockState(lx, 3, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
 						section.setBlockState(lx, 4, lz, wall, false);
 						section.setBlockState(lx, 5, lz, wall, false);
 					}
@@ -102,6 +109,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 					case LIGHT -> light;
 					case BROKEN_LIGHT -> broken;
 					case FLICKERING_LIGHT -> flickering;
+					case NERVOUS_LIGHT -> nervous;
 					case TILE -> tile;
 				};
 				section.setBlockState(lx, CEILING_Y, lz, ceiling, false);

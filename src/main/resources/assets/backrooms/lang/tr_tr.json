@@ -13,5 +13,6 @@
   "item.backrooms.hazmat_boots": "Sarı Lastik Çizme",
   "block.backrooms.wall_decal": "Sprey Boyalı Duvar Kağıdı",
   "block.backrooms.flickering_light": "Yanıp Sönen Floresan Lamba",
-  "subtitles.backrooms.light_flicker": "Lamba titriyor"
+  "subtitles.backrooms.light_flicker": "Lamba titriyor",
+  "block.backrooms.nervous_flickering_light": "Huzursuz Floresan Lamba"
 }

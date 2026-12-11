@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "flicker=0,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=1,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=2,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=3,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=4,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=5,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=6,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=7,lit=true": {
+      "model": "backrooms:block/fluorescent_light"
+    },
+    "flicker=0,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=1,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=2,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=3,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=4,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=5,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=6,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    },
+    "flicker=7,lit=false": {
+      "model": "backrooms:block/flickering_light_off"
+    }
+  }
+}

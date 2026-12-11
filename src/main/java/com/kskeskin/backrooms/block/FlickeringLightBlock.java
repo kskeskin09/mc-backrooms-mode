@@ -21,8 +21,16 @@ public class FlickeringLightBlock extends Block {
 	/** Remaining blinks of the current flicker burst. */
 	public static final IntegerProperty FLICKER = IntegerProperty.create("flicker", 0, 7);
 
+	/** Lamps next to an exit door are "nervous": they flicker about three times as often. */
+	private final boolean nervous;
+
 	public FlickeringLightBlock(Properties properties) {
+		this(properties, false);
+	}
+
+	public FlickeringLightBlock(Properties properties, boolean nervous) {
 		super(properties);
+		this.nervous = nervous;
 		registerDefaultState(stateDefinition.any().setValue(LIT, true).setValue(FLICKER, 0));
 	}
 
@@ -33,7 +41,7 @@ public class FlickeringLightBlock extends Block {
 
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		if (state.getValue(FLICKER) > 0 || random.nextInt(2) != 0) return;
+		if (state.getValue(FLICKER) > 0 || (!nervous && random.nextInt(2) != 0)) return;
 		int blinks = 2 + random.nextInt(5);
 		level.setBlockAndUpdate(pos, state.setValue(LIT, false).setValue(FLICKER, blinks));
 		buzz(level, pos, random);
@@ -44,13 +52,24 @@ public class FlickeringLightBlock extends Block {
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		int left = state.getValue(FLICKER);
 		if (left <= 0) {
-			if (!state.getValue(LIT)) level.setBlockAndUpdate(pos, state.setValue(LIT, true));
+			if (!state.getValue(LIT)) {
+				level.setBlockAndUpdate(pos, state.setValue(LIT, true));
+			} else if (nervous) {
+				// scheduled follow-up burst of a nervous lamp
+				randomTick(state, level, pos, random);
+			}
 			return;
 		}
 		boolean lit = !state.getValue(LIT);
 		// the last step always turns it back on
 		if (left == 1) lit = true;
 		level.setBlockAndUpdate(pos, state.setValue(LIT, lit).setValue(FLICKER, left - 1));
+		if (left == 1 && nervous) {
+			// burst done: a nervous lamp will act up again soon (on average ~3x as often as a normal one)
+			level.scheduleTick(pos, this, 500 + random.nextInt(900));
+			if (!lit || random.nextInt(3) == 0) buzz(level, pos, random);
+			return;
+		}
 		if (!lit || random.nextInt(3) == 0) buzz(level, pos, random);
 		level.scheduleTick(pos, this, lit ? 1 + random.nextInt(4) : 1 + random.nextInt(2));
 	}

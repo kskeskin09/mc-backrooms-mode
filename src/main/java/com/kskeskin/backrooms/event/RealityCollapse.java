@@ -20,6 +20,9 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.DoorBlock;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -76,6 +79,19 @@ public final class RealityCollapse {
 			ASSIGNED_SPOT.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(RealityCollapse::tick);
+		// Exit doors are locked until the next level exists.
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.dimension() != Backrooms.LEVEL_0 || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof DoorBlock)) {
+				return InteractionResult.PASS;
+			}
+			if (!level.isClientSide() && level.getServer() != null) {
+				SilentCommands.run(level.getServer(), "title " + player.getStringUUID()
+						+ " actionbar {\"translate\":\"block.backrooms.exit_door.locked\"}");
+				SilentCommands.run(level.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
+						+ " " + hit.getBlockPos().getX() + " " + hit.getBlockPos().getY() + " " + hit.getBlockPos().getZ() + " 0.6 1.6");
+			}
+			return InteractionResult.FAIL;
+		});
 		// Players who belong to the Backrooms never really die: the fatal moment is where they
 		// slip through reality (no death screen, no trip through the overworld respawn).
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
