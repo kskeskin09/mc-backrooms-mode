@@ -1,0 +1,10 @@
+{
+  "block.backrooms.yellow_wallpaper": "Yellow Wallpaper",
+  "block.backrooms.damp_carpet": "Damp Carpet",
+  "block.backrooms.ceiling_tile": "Ceiling Tile",
+  "block.backrooms.fluorescent_light": "Fluorescent Light",
+  "block.backrooms.broken_fluorescent_light": "Broken Fluorescent Light",
+  "block.backrooms.exit_door": "Exit Door",
+  "block.backrooms.exit_door.locked": "The door is locked... for now.",
+  "subtitles.backrooms.fluorescent_hum": "Fluorescent lights hum"
+}

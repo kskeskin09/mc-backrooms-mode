@@ -1,0 +1,11 @@
+{
+  "fluorescent_hum": {
+    "sounds": [
+      {
+        "name": "backrooms:fluorescent_hum",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.fluorescent_hum"
+  }
+}

@@ -1,0 +1,243 @@
+package com.kskeskin.backrooms.event;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+import com.kskeskin.backrooms.BackroomsMod;
+import com.kskeskin.backrooms.ModAttachments;
+import com.kskeskin.backrooms.net.GlitchPayload;
+import com.kskeskin.backrooms.world.LayoutHolder;
+
+/**
+ * The "reality collapse" event: 2-5 minutes into a new world, reality cracks.
+ * <ul>
+ *   <li>The world shakes and the screen glitches (client side, see GlitchPayload).</li>
+ *   <li>Blocks around every player vanish one by one, faster and faster.</li>
+ *   <li>Noclip glitches: players are suddenly pushed into the blocks below them and snapped back.</li>
+ *   <li>Finally the ground under everyone cracks open at the same moment and they fall into the void.</li>
+ * </ul>
+ * Everyone dies and wakes up in Level 0. Players who join later get their own short collapse.
+ */
+public final class RealityCollapse {
+	public static final int MIN_DELAY = 2 * 60 * 20;
+	public static final int MAX_DELAY = 5 * 60 * 20;
+
+	/** Length of the shaking/vanishing phase before the fall. */
+	static final int DURATION = 240;
+	/** After the fall, anyone not dead yet (e.g. spectators, mods) is killed. */
+	static final int FALL_TIMEOUT = 140;
+	private static final int[] NOCLIP_TICKS = {70, 125, 170, 205};
+
+	private static final Random RANDOM = new Random();
+	private static final List<Collapse> ACTIVE = new ArrayList<>();
+	/** Players (late joiners) waiting for their own collapse: uuid -> ticks left. */
+	private static final Map<UUID, Integer> LATE = new HashMap<>();
+	/** Players who must be moved to Level 0 on the next tick (after respawning). */
+	private static final Set<UUID> PENDING_TELEPORT = new HashSet<>();
+
+	private RealityCollapse() {
+	}
+
+	public static void init() {
+		ServerLevelEvents.LOAD.register((server, level) -> {
+			if (level.dimension() == Backrooms.LEVEL_0) LayoutHolder.setSeed(level.getSeed());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ACTIVE.clear();
+			LATE.clear();
+			PENDING_TELEPORT.clear();
+		});
+		ServerTickEvents.END_SERVER_TICK.register(RealityCollapse::tick);
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			if (Backrooms.isBound(newPlayer)) PENDING_TELEPORT.add(newPlayer.getUUID());
+		});
+		ServerPlayerEvents.JOIN.register(player -> {
+			MinecraftServer server = player.level().getServer();
+			if (server != null && isDone(server) && !Backrooms.isBound(player)) {
+				LATE.put(player.getUUID(), 200 + RANDOM.nextInt(200));
+			}
+		});
+	}
+
+	public static boolean isDone(MinecraftServer server) {
+		return Boolean.TRUE.equals(server.overworld().getAttached(ModAttachments.COLLAPSE_DONE));
+	}
+
+	/** Starts the collapse now for everyone who is not in the Backrooms yet. */
+	public static void triggerNow(MinecraftServer server) {
+		List<ServerPlayer> targets = new ArrayList<>();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (!Backrooms.isInLevel0(p) && !p.isSpectator()) targets.add(p);
+		}
+		server.overworld().setAttached(ModAttachments.COLLAPSE_DONE, true);
+		server.overworld().removeAttached(ModAttachments.COLLAPSE_COUNTDOWN);
+		if (!targets.isEmpty()) start(server, targets);
+	}
+
+	private static void start(MinecraftServer server, List<ServerPlayer> players) {
+		Collapse c = new Collapse();
+		for (ServerPlayer p : players) {
+			c.players.add(p.getUUID());
+			// from now on, whatever happens, this player belongs to the Backrooms
+			Backrooms.bind(p);
+			ServerPlayNetworking.send(p, new GlitchPayload(DURATION));
+			String id = p.getStringUUID();
+			SilentCommands.run(server, "effect give " + id + " minecraft:nausea 16 0 true");
+			SilentCommands.run(server, "playsound minecraft:ambient.basalt_deltas.mood master " + id + " ~ ~ ~ 1 0.5");
+		}
+		ACTIVE.add(c);
+		BackroomsMod.LOGGER.info("Reality collapse started for {} player(s)", players.size());
+	}
+
+	private static void tick(MinecraftServer server) {
+		ServerLevel overworld = server.overworld();
+
+		// 1) global countdown
+		if (!isDone(server) && !server.getPlayerList().getPlayers().isEmpty()) {
+			Integer left = overworld.getAttached(ModAttachments.COLLAPSE_COUNTDOWN);
+			if (left == null) left = MIN_DELAY + RANDOM.nextInt(MAX_DELAY - MIN_DELAY + 1);
+			left--;
+			if (left <= 0) {
+				triggerNow(server);
+			} else {
+				overworld.setAttached(ModAttachments.COLLAPSE_COUNTDOWN, left);
+			}
+		}
+
+		// 2) late joiners
+		if (!LATE.isEmpty()) {
+			Iterator<Map.Entry<UUID, Integer>> it = LATE.entrySet().iterator();
+			List<ServerPlayer> now = new ArrayList<>();
+			while (it.hasNext()) {
+				Map.Entry<UUID, Integer> e = it.next();
+				ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+				if (p == null || Backrooms.isBound(p)) {
+					it.remove();
+				} else if (e.getValue() <= 1) {
+					it.remove();
+					now.add(p);
+				} else {
+					e.setValue(e.getValue() - 1);
+				}
+			}
+			if (!now.isEmpty()) start(server, now);
+		}
+
+		// 3) running collapses
+		for (Iterator<Collapse> it = ACTIVE.iterator(); it.hasNext(); ) {
+			Collapse c = it.next();
+			if (c.tick(server)) it.remove();
+		}
+
+		// 4) respawned players go (back) to Level 0
+		if (!PENDING_TELEPORT.isEmpty()) {
+			for (UUID id : PENDING_TELEPORT) {
+				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				if (p != null && p.isAlive()) Backrooms.sendToLevel0(server, p);
+			}
+			PENDING_TELEPORT.clear();
+		}
+	}
+
+	private static final class Collapse {
+		final Set<UUID> players = new HashSet<>();
+		final Map<UUID, Vec3> noclipReturn = new HashMap<>();
+		int t = 0;
+
+		/** @return true when finished */
+		boolean tick(MinecraftServer server) {
+			t++;
+			for (UUID id : players) {
+				ServerPlayer p = server.getPlayerList().getPlayer(id);
+				if (p == null || !p.isAlive() || Backrooms.isInLevel0(p)) continue;
+				ServerLevel level = (ServerLevel) p.level();
+
+				if (t < DURATION) {
+					vanishBlocks(level, p);
+					noclip(server, p);
+				} else if (t == DURATION) {
+					fall(server, level, p);
+				} else if (t == DURATION + FALL_TIMEOUT) {
+					SilentCommands.run(server, "kill " + p.getStringUUID());
+				}
+			}
+			return t >= DURATION + FALL_TIMEOUT;
+		}
+
+		/** Blocks around the player blink out of existence, more and more each tick. */
+		private void vanishBlocks(ServerLevel level, ServerPlayer p) {
+			int count = 1 + t / 18;
+			int radius = 3 + t / 20;
+			BlockPos base = p.blockPosition();
+			for (int i = 0; i < count; i++) {
+				BlockPos pos = base.offset(
+						RANDOM.nextInt(radius * 2 + 1) - radius,
+						RANDOM.nextInt(9) - 5,
+						RANDOM.nextInt(radius * 2 + 1) - radius);
+				// keep the block the player stands on until the final crack
+				if (Math.abs(pos.getX() - base.getX()) <= 1 && Math.abs(pos.getZ() - base.getZ()) <= 1 && pos.getY() < base.getY()) continue;
+				BlockState state = level.getBlockState(pos);
+				if (state.isAir()) continue;
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			}
+			if (t % 40 == 0) {
+				SilentCommands.run(level.getServer(), "playsound minecraft:block.respawn_anchor.deplete master " + p.getStringUUID()
+						+ " ~ ~ ~ 1 " + (0.5F + RANDOM.nextFloat() * 0.3F));
+			}
+		}
+
+		/** Glitch: the player is pushed into the ground (suffocating, screen full of block texture) then snapped back. */
+		private void noclip(MinecraftServer server, ServerPlayer p) {
+			for (int n : NOCLIP_TICKS) {
+				if (t == n) {
+					Vec3 pos = p.position();
+					noclipReturn.put(p.getUUID(), pos);
+					Backrooms.snap(p, pos.add(0, -1.7, 0));
+					SilentCommands.run(server, "playsound minecraft:entity.enderman.teleport master " + p.getStringUUID() + " ~ ~ ~ 1 0.5");
+				} else if (t == n + 6 + n / 40) {
+					Vec3 back = noclipReturn.remove(p.getUUID());
+					if (back != null) Backrooms.snap(p, back);
+				}
+			}
+		}
+
+		/** The ground cracks open under everyone at once and they fall out of the world. */
+		private void fall(MinecraftServer server, ServerLevel level, ServerPlayer p) {
+			BlockPos base = p.blockPosition();
+			for (int dx = -2; dx <= 2; dx++) {
+				for (int dz = -2; dz <= 2; dz++) {
+					for (int dy = -8; dy <= 1; dy++) {
+						level.setBlockAndUpdate(base.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
+					}
+				}
+			}
+			SilentCommands.run(server, "playsound minecraft:entity.warden.sonic_boom master " + p.getStringUUID() + " ~ ~ ~ 1 0.5");
+			// drop them into the void below the world: void damage does the rest
+			Vec3 pos = p.position();
+			Backrooms.snap(p, new Vec3(pos.x, level.getMinY() - 20, pos.z));
+			p.setDeltaMovement(0, -1.5, 0);
+			p.hurtMarked = true;
+		}
+	}
+}

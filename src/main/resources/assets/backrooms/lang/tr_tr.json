@@ -1,0 +1,10 @@
+{
+  "block.backrooms.yellow_wallpaper": "Sarı Duvar Kağıdı",
+  "block.backrooms.damp_carpet": "Nemli Halı",
+  "block.backrooms.ceiling_tile": "Tavan Plakası",
+  "block.backrooms.fluorescent_light": "Floresan Lamba",
+  "block.backrooms.broken_fluorescent_light": "Bozuk Floresan Lamba",
+  "block.backrooms.exit_door": "Çıkış Kapısı",
+  "block.backrooms.exit_door.locked": "Kapı kilitli... şimdilik.",
+  "subtitles.backrooms.fluorescent_hum": "Floresan lambalar vızıldıyor"
+}
