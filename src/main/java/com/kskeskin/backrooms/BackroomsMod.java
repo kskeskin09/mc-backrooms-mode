@@ -26,6 +26,7 @@ public class BackroomsMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ModBlocks.init();
+		ModItems.init();
 		ModSounds.init();
 		ModAttachments.init();
 

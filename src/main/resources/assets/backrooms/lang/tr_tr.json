@@ -6,5 +6,10 @@
   "block.backrooms.broken_fluorescent_light": "Bozuk Floresan Lamba",
   "block.backrooms.exit_door": "Çıkış Kapısı",
   "block.backrooms.exit_door.locked": "Kapı kilitli... şimdilik.",
-  "subtitles.backrooms.fluorescent_hum": "Floresan lambalar vızıldıyor"
+  "subtitles.backrooms.fluorescent_hum": "Floresan lambalar vızıldıyor",
+  "item.backrooms.hazmat_helmet": "Gaz Maskesi",
+  "item.backrooms.hazmat_chestplate": "Hazmat Ceketi",
+  "item.backrooms.hazmat_leggings": "Hazmat Pantolonu",
+  "item.backrooms.hazmat_boots": "Sarı Lastik Çizme",
+  "block.backrooms.wall_decal": "Sprey Boyalı Duvar Kağıdı"
 }

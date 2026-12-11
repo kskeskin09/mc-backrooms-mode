@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "backrooms:hazmat"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "backrooms:hazmat"
+      }
+    ]
+  }
+}

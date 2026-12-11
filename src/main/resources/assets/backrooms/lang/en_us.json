@@ -6,5 +6,10 @@
   "block.backrooms.broken_fluorescent_light": "Broken Fluorescent Light",
   "block.backrooms.exit_door": "Exit Door",
   "block.backrooms.exit_door.locked": "The door is locked... for now.",
-  "subtitles.backrooms.fluorescent_hum": "Fluorescent lights hum"
+  "subtitles.backrooms.fluorescent_hum": "Fluorescent lights hum",
+  "item.backrooms.hazmat_helmet": "Gas Mask",
+  "item.backrooms.hazmat_chestplate": "Hazmat Suit Jacket",
+  "item.backrooms.hazmat_leggings": "Hazmat Suit Pants",
+  "item.backrooms.hazmat_boots": "Yellow Rubber Boots",
+  "block.backrooms.wall_decal": "Spray Painted Wallpaper"
 }

@@ -1,6 +1,11 @@
 package com.kskeskin.backrooms.event;
 
+import java.util.List;
 import java.util.Random;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -15,6 +20,7 @@ import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModAttachments;
 import com.kskeskin.backrooms.world.LayoutHolder;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
+import com.kskeskin.backrooms.world.MeetingPoint;
 
 /** Helpers for moving players into Level 0. */
 public final class Backrooms {
@@ -42,14 +48,38 @@ public final class Backrooms {
 
 	/** Puts the player on a random spot near the centre of Level 0 (players are scattered on purpose). */
 	public static void sendToLevel0(MinecraftServer server, ServerPlayer player) {
+		sendToLevel0(server, player, null);
+	}
+
+	/**
+	 * Spawn spots for {@code count} players waking up together: a few rooms away from the shared
+	 * meeting room, with painted arrows leading there and a suit per player in the barrel.
+	 */
+	public static List<Vec3> gatherSpots(MinecraftServer server, int count) {
+		ServerLevel level0 = server.getLevel(LEVEL_0);
+		if (level0 == null || count <= 0) return List.of();
+		ServerLevel overworld = server.overworld();
+		BlockPos barrel = overworld.getAttached(ModAttachments.MEETING_BARREL);
+		if (barrel == null) {
+			barrel = MeetingPoint.chooseBarrel(RANDOM);
+			overworld.setAttached(ModAttachments.MEETING_BARREL, barrel);
+		}
+		return MeetingPoint.gather(level0, LayoutHolder.get(), barrel, count, RANDOM);
+	}
+
+	/** Puts the player at {@code spot} in Level 0, or on a random spot near the centre if null. */
+	public static void sendToLevel0(MinecraftServer server, ServerPlayer player, @Nullable Vec3 spot) {
 		ServerLevel level0 = server.getLevel(LEVEL_0);
 		if (level0 == null) {
 			BackroomsMod.LOGGER.error("Level 0 dimension is missing! Is the data pack loaded?");
 			return;
 		}
 		bind(player);
-		int[] spot = LayoutHolder.get().randomSpawn(RANDOM, 2);
-		Vec3 pos = new Vec3(spot[0] + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, spot[1] + 0.5);
+		Vec3 pos = spot;
+		if (pos == null) {
+			int[] r = LayoutHolder.get().randomSpawn(RANDOM, 2);
+			pos = new Vec3(r[0] + 0.5, Level0ChunkGenerator.FLOOR_Y + 1, r[1] + 0.5);
+		}
 		float yaw = RANDOM.nextInt(4) * 90.0F;
 		player.teleport(new TeleportTransition(level0, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);

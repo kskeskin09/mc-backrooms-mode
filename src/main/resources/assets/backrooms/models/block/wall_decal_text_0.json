@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "backrooms:block/wall_decal_text_0",
+    "side": "backrooms:block/yellow_wallpaper",
+    "top": "backrooms:block/yellow_wallpaper",
+    "particle": "backrooms:block/yellow_wallpaper"
+  }
+}

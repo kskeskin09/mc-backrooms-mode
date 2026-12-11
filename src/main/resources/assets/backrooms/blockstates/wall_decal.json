@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "backrooms:block/wall_decal_arrow_right"
+    },
+    "facing=north,part=1": {
+      "model": "backrooms:block/wall_decal_arrow_left"
+    },
+    "facing=north,part=2": {
+      "model": "backrooms:block/wall_decal_text_0"
+    },
+    "facing=north,part=3": {
+      "model": "backrooms:block/wall_decal_text_1"
+    },
+    "facing=north,part=4": {
+      "model": "backrooms:block/wall_decal_text_2"
+    },
+    "facing=north,part=5": {
+      "model": "backrooms:block/wall_decal_text_3"
+    },
+    "facing=east,part=0": {
+      "model": "backrooms:block/wall_decal_arrow_right",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "backrooms:block/wall_decal_arrow_left",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "backrooms:block/wall_decal_text_0",
+      "y": 90
+    },
+    "facing=east,part=3": {
+      "model": "backrooms:block/wall_decal_text_1",
+      "y": 90
+    },
+    "facing=east,part=4": {
+      "model": "backrooms:block/wall_decal_text_2",
+      "y": 90
+    },
+    "facing=east,part=5": {
+      "model": "backrooms:block/wall_decal_text_3",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "backrooms:block/wall_decal_arrow_right",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "backrooms:block/wall_decal_arrow_left",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "backrooms:block/wall_decal_text_0",
+      "y": 180
+    },
+    "facing=south,part=3": {
+      "model": "backrooms:block/wall_decal_text_1",
+      "y": 180
+    },
+    "facing=south,part=4": {
+      "model": "backrooms:block/wall_decal_text_2",
+      "y": 180
+    },
+    "facing=south,part=5": {
+      "model": "backrooms:block/wall_decal_text_3",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "backrooms:block/wall_decal_arrow_right",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "backrooms:block/wall_decal_arrow_left",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "backrooms:block/wall_decal_text_0",
+      "y": 270
+    },
+    "facing=west,part=3": {
+      "model": "backrooms:block/wall_decal_text_1",
+      "y": 270
+    },
+    "facing=west,part=4": {
+      "model": "backrooms:block/wall_decal_text_2",
+      "y": 270
+    },
+    "facing=west,part=5": {
+      "model": "backrooms:block/wall_decal_text_3",
+      "y": 270
+    }
+  }
+}

@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import com.kskeskin.backrooms.block.ExitDoorBlock;
+import com.kskeskin.backrooms.block.WallDecalBlock;
 
 /**
  * Level 0 blocks. All of them are unbreakable like bedrock (which also makes them immovable for pistons).
@@ -27,6 +28,8 @@ public final class ModBlocks {
 	public static final Block BROKEN_FLUORESCENT_LIGHT = register("broken_fluorescent_light", Block::new,
 			props(MapColor.COLOR_LIGHT_GRAY, SoundType.GLASS));
 	public static final Block EXIT_DOOR = register("exit_door", ExitDoorBlock::new, props(MapColor.COLOR_GRAY, SoundType.METAL));
+	/** Spray painted arrows and "STAY TOGETHER" on the wallpaper. */
+	public static final Block WALL_DECAL = register("wall_decal", WallDecalBlock::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
 
 	private ModBlocks() {
 	}

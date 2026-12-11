@@ -20,6 +20,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -56,6 +57,8 @@ public final class RealityCollapse {
 	private static final Map<UUID, Integer> LATE = new HashMap<>();
 	/** Players who must be moved to Level 0 on the next tick (after respawning). */
 	private static final Set<UUID> PENDING_TELEPORT = new HashSet<>();
+	/** Where each player of a collapse wakes up (near the shared meeting room). */
+	private static final Map<UUID, Vec3> ASSIGNED_SPOT = new HashMap<>();
 
 	private RealityCollapse() {
 	}
@@ -68,8 +71,11 @@ public final class RealityCollapse {
 			ACTIVE.clear();
 			LATE.clear();
 			PENDING_TELEPORT.clear();
+			ASSIGNED_SPOT.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(RealityCollapse::tick);
+		// Nothing can be broken in the Backrooms, not even the supply barrel (creative included).
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> level.dimension() != Backrooms.LEVEL_0);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			if (Backrooms.isBound(newPlayer)) PENDING_TELEPORT.add(newPlayer.getUUID());
 		});
@@ -155,7 +161,7 @@ public final class RealityCollapse {
 		if (!PENDING_TELEPORT.isEmpty()) {
 			for (UUID id : PENDING_TELEPORT) {
 				ServerPlayer p = server.getPlayerList().getPlayer(id);
-				if (p != null && p.isAlive()) Backrooms.sendToLevel0(server, p);
+				if (p != null && p.isAlive()) Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(id));
 			}
 			PENDING_TELEPORT.clear();
 		}
@@ -169,6 +175,7 @@ public final class RealityCollapse {
 		/** @return true when finished */
 		boolean tick(MinecraftServer server) {
 			t++;
+			if (t == DURATION) assignSpots(server);
 			for (UUID id : players) {
 				ServerPlayer p = server.getPlayerList().getPlayer(id);
 				if (p == null || !p.isAlive() || Backrooms.isInLevel0(p)) continue;
@@ -184,6 +191,13 @@ public final class RealityCollapse {
 				}
 			}
 			return t >= DURATION + FALL_TIMEOUT;
+		}
+
+		/** Everyone in this collapse wakes up near the same meeting room. */
+		private void assignSpots(MinecraftServer server) {
+			List<UUID> ids = new ArrayList<>(players);
+			List<Vec3> spots = Backrooms.gatherSpots(server, ids.size());
+			for (int i = 0; i < ids.size() && i < spots.size(); i++) ASSIGNED_SPOT.put(ids.get(i), spots.get(i));
 		}
 
 		/** Blocks around the player blink out of existence, more and more each tick. */

@@ -1,10 +1,15 @@
 package com.kskeskin.backrooms.event;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+
+import com.kskeskin.backrooms.ModAttachments;
+import com.kskeskin.backrooms.world.MeetingPoint;
 
 /**
  * /backrooms collapse  - start the reality collapse now (for testing)
@@ -26,9 +31,21 @@ public final class BackroomsCommands {
 						}))
 						.then(Commands.literal("enter").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
-							Backrooms.sendToLevel0(ctx.getSource().getServer(), player);
+							var spots = Backrooms.gatherSpots(ctx.getSource().getServer(), 1);
+							Backrooms.sendToLevel0(ctx.getSource().getServer(), player, spots.isEmpty() ? null : spots.get(0));
 							return 1;
 						}))
+						.then(Commands.literal("debug").then(Commands.literal("meeting")
+								.then(Commands.argument("players", IntegerArgumentType.integer(1, 16)).executes(ctx -> {
+									var server = ctx.getSource().getServer();
+									int n = IntegerArgumentType.getInteger(ctx, "players");
+									var spots = Backrooms.gatherSpots(server, n);
+									var barrel = server.overworld().getAttached(ModAttachments.MEETING_BARREL);
+									var level0 = server.getLevel(Backrooms.LEVEL_0);
+									int items = barrel == null || level0 == null ? -1 : MeetingPoint.countItems(level0, barrel);
+									ctx.getSource().sendSuccess(() -> Component.literal("MEETING barrel=" + barrel + " spots=" + spots + " items=" + items), false);
+									return 1;
+								}))))
 						.then(Commands.literal("release").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
 							Backrooms.release(ctx.getSource().getServer(), player);

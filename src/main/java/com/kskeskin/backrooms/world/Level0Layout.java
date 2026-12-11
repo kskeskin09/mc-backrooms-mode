@@ -309,6 +309,21 @@ public final class Level0Layout {
 		return region(rx, rz).light[(x - rx * REGION) / CELL][(z - rz * REGION) / CELL];
 	}
 
+	// ---------------------------------------------------------------- cell level queries (global cell coords)
+
+	/** Directions: 0 = +x (east), 1 = -x (west), 2 = +z (south), 3 = -z (north). */
+	public static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+	/** Can you walk from cell (gx, gz) to its neighbour in direction {@code dir}? */
+	public boolean passable(int gx, int gz, int dir) {
+		return switch (dir) {
+			case 0 -> verticalEdgeAt((gx + 1) * CELL, gz * CELL + 3).passable();
+			case 1 -> verticalEdgeAt(gx * CELL, gz * CELL + 3).passable();
+			case 2 -> horizontalEdgeAt(gx * CELL + 3, (gz + 1) * CELL).passable();
+			default -> horizontalEdgeAt(gx * CELL + 3, gz * CELL).passable();
+		};
+	}
+
 	/** A random safe standing position (cell centre) within {@code radiusRegions} regions of the origin. */
 	public int[] randomSpawn(Random rnd, int radiusRegions) {
 		int rx = rnd.nextInt(radiusRegions * 2 + 1) - radiusRegions;
