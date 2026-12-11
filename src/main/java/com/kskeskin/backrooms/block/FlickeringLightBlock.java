@@ -49,7 +49,7 @@ public class FlickeringLightBlock extends Block {
 		if (state.getValue(FLICKER) > 0 || !state.getValue(LIT)) return;
 		int blinks = 2 + random.nextInt(5);
 		level.setBlockAndUpdate(pos, state.setValue(LIT, false).setValue(FLICKER, blinks));
-		buzz(level, pos, random);
+		sound(level, pos, false, random);
 		level.scheduleTick(pos, this, 1 + random.nextInt(3));
 	}
 
@@ -57,18 +57,23 @@ public class FlickeringLightBlock extends Block {
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		int left = state.getValue(FLICKER);
 		if (left <= 0) {
-			if (!state.getValue(LIT)) level.setBlockAndUpdate(pos, state.setValue(LIT, true));
+			if (!state.getValue(LIT)) {
+				level.setBlockAndUpdate(pos, state.setValue(LIT, true));
+				sound(level, pos, true, random);
+			}
 			return;
 		}
 		boolean lit = !state.getValue(LIT);
 		// the last step always turns it back on
 		if (left == 1) lit = true;
 		level.setBlockAndUpdate(pos, state.setValue(LIT, lit).setValue(FLICKER, left - 1));
-		if (!lit || random.nextInt(3) == 0) buzz(level, pos, random);
+		// every on/off gets its own sound in the same tick as the light change, so they stay in sync
+		if (lit != state.getValue(LIT)) sound(level, pos, lit, random);
 		level.scheduleTick(pos, this, lit ? 1 + random.nextInt(4) : 1 + random.nextInt(2));
 	}
 
-	private static void buzz(ServerLevel level, BlockPos pos, RandomSource random) {
-		level.playSound(null, pos, ModSounds.LIGHT_FLICKER, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+	private static void sound(ServerLevel level, BlockPos pos, boolean on, RandomSource random) {
+		level.playSound(null, pos, on ? ModSounds.LIGHT_FLICKER_ON : ModSounds.LIGHT_FLICKER_OFF, SoundSource.BLOCKS,
+				on ? 0.7F : 0.5F, 0.92F + random.nextFloat() * 0.16F);
 	}
 }

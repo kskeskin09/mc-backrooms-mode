@@ -1,7 +1,6 @@
-"""Synthesises the flickering-tube buzz-click (3 variants) -> light_flicker_N.ogg.
-
-Each variant is a short stutter of 3-6 bursts: a sharp relay "tick" when the tube strikes,
-a rough 100 Hz buzz with harsh upper harmonics while it arcs, and some crackle.
+"""Synthesises the flickering-tube sounds, one per state change so sound and light stay in sync:
+light_flicker_on_N.ogg (tube strikes: tick + short rough 100 Hz buzz) and
+light_flicker_off_N.ogg (tube cuts out: dry tick).
 Run: python3 tools/make_flicker.py   (needs numpy and ffmpeg with libvorbis)
 """
 import os, subprocess, wave
@@ -12,45 +11,48 @@ here = os.path.dirname(os.path.abspath(__file__))
 out_dir = os.path.join(here, "..", "src/main/resources/assets/backrooms/sounds")
 
 
-def variant(seed):
+def strike(seed):
+    """Tube turning ON: sharp tick + short rough buzz (~70-120 ms)."""
     rng = np.random.default_rng(seed)
-    total = int(SR * 0.75)
-    sig = np.zeros(total)
-    pos = int(SR * 0.01)
-    for _ in range(rng.integers(3, 7)):
-        length = int(SR * rng.uniform(0.03, 0.12))
-        if pos + length >= total:
-            break
-        t = np.arange(length) / SR
-        # rough buzz: 100 Hz with odd/even harmonics, slightly clipped
-        buzz = sum((0.9 / k) * np.sin(2 * np.pi * 100 * k * t + rng.uniform(0, 6)) for k in range(1, 14))
-        buzz = np.tanh(buzz * 2.2) * 0.5
-        # crackle: sparse sharp impulses
-        crackle = (rng.random(length) < 0.004) * rng.uniform(-1, 1, length)
-        env = np.minimum(1, t / 0.004) * np.exp(-t / 0.25)
-        burst = (buzz + 0.6 * crackle) * env * rng.uniform(0.6, 1.0)
-        # strike tick
-        tick_len = int(SR * 0.004)
-        burst[:tick_len] += rng.uniform(-1, 1, tick_len) * np.exp(-np.arange(tick_len) / (SR * 0.0012))
-        sig[pos:pos + length] += burst
-        # release tick when it cuts out
-        end = pos + length
-        if end + tick_len < total:
-            sig[end:end + tick_len] += 0.5 * rng.uniform(-1, 1, tick_len) * np.exp(-np.arange(tick_len) / (SR * 0.001))
-        pos = end + int(SR * rng.uniform(0.02, 0.09))
-    sig /= max(1e-6, np.abs(sig).max())
+    length = int(SR * rng.uniform(0.07, 0.12))
+    t = np.arange(length) / SR
+    buzz = sum((0.9 / k) * np.sin(2 * np.pi * 100 * k * t + rng.uniform(0, 6)) for k in range(1, 14))
+    buzz = np.tanh(buzz * 2.2) * 0.5
+    crackle = (rng.random(length) < 0.006) * rng.uniform(-1, 1, length)
+    env = np.minimum(1, t / 0.003) * np.exp(-t / 0.06)
+    sig = (buzz + 0.5 * crackle) * env
+    tick = int(SR * 0.004)
+    sig[:tick] += rng.uniform(-1, 1, tick) * np.exp(-np.arange(tick) / (SR * 0.0012))
+    sig /= np.abs(sig).max()
     return (sig * 0.8 * 32767).astype(np.int16)
 
 
-os.makedirs(out_dir, exist_ok=True)
-for i in (1, 2, 3):
-    wav = os.path.join(here, f"flicker_{i}.wav")
+def cut(seed):
+    """Tube turning OFF: a dry little tick with a tiny tail."""
+    rng = np.random.default_rng(seed)
+    length = int(SR * 0.03)
+    t = np.arange(length) / SR
+    sig = rng.uniform(-1, 1, length) * np.exp(-t / 0.0015)
+    sig += 0.25 * np.sin(2 * np.pi * 100 * t) * np.exp(-t / 0.008)
+    sig /= np.abs(sig).max()
+    return (sig * 0.55 * 32767).astype(np.int16)
+
+
+def write(name, pcm):
+    wav = os.path.join(here, name + ".wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes(variant(100 + i).tobytes())
-    out = os.path.join(out_dir, f"light_flicker_{i}.ogg")
+        w.writeframes(pcm.tobytes())
+    out = os.path.join(out_dir, name + ".ogg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "5", out], check=True)
     os.remove(wav)
     print("wrote", out)
+
+
+os.makedirs(out_dir, exist_ok=True)
+for i in (1, 2, 3):
+    write(f"light_flicker_on_{i}", strike(200 + i))
+for i in (1, 2):
+    write(f"light_flicker_off_{i}", cut(300 + i))
