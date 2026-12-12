@@ -77,7 +77,7 @@ final class LevelDebug {
 			boolean ok = l1.getBlockState(d).is(ModBlocks.FIRE_DOOR)
 					&& l1.getBlockState(new BlockPos(r.doorX + 2 * r.intoX, 1, r.doorZ + 2 * r.intoZ)).is(ModBlocks.GARAGE_FLOOR)
 					&& l1.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
-					&& l1.getBlockState(new BlockPos(r.doorX + 6 * r.intoX - r.intoZ, -1, r.doorZ + 6 * r.intoZ + r.intoX)).is(ModBlocks.GARAGE_STAIRS)
+					&& l1.getBlockState(new BlockPos(r.doorX + 6 * r.intoX - r.intoZ, Level1Layout.FLOOR_Y + 3, r.doorZ + 6 * r.intoZ + r.intoX)).is(ModBlocks.GARAGE_STAIRS)
 					&& !Stairwell.canOpen(l1, bottom) && Stairwell.canOpen(l1, d);
 			sb.append(ok ? "L1_STAIRWELL_OK " : "L1_STAIRWELL_BAD ").append(d).append(" bottom=").append(bottom);
 		} else {

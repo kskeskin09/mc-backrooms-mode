@@ -28,8 +28,8 @@ import com.kskeskin.backrooms.world.Level1Layout;
  * <ul>
  *   <li>Players inside see how many of the players in Level 1 are in there (1/3, 2/3 ...); they can still walk out.</li>
  *   <li>When the last one has passed the door, it swings shut by itself (silently) and is locked for good.</li>
- *   <li>Only then can the door at the bottom of the stairs be opened; it stays open. Players go through it one by
- *       one into Level 2. Level 2 does not exist yet: for now the way on is still a wall.</li>
+ *   <li>Only then can the door at the top of the stairs (5 steps up) be opened; it stays open. Players go through it one by
+ *       one into Level 2.</li>
  * </ul>
  */
 public final class Stairwell {
@@ -89,7 +89,7 @@ public final class Stairwell {
 		int part = layout.stairPart(p.getBlockX(), p.getBlockZ());
 		if (part == Level1Layout.ST_NONE || part == Level1Layout.ST_DOOR) return null;
 		int y = p.getBlockY();
-		if (y < Level1Layout.BOTTOM_FLOOR_Y || y > Level1Layout.CEILING_Y) return null;
+		if (y < Level1Layout.FLOOR_Y || y > Level1Layout.UPPER_CEILING_Y) return null;
 		Level1Layout.Region r = layout.regionAt(p.getBlockX(), p.getBlockZ());
 		return topDoor(r);
 	}
@@ -155,11 +155,11 @@ public final class Stairwell {
 		}
 	}
 
-	/** Through the open lower door: on to Level 2, one by one. */
+	/** Through the open upper door: on to Level 2, one by one. */
 	private static void stepIntoBottomDoor(MinecraftServer server, ServerLevel level, ServerPlayer p) {
 		Level1Layout layout = LayoutHolder.level1();
 		if (layout.stairPart(p.getBlockX(), p.getBlockZ()) != Level1Layout.ST_BOTTOM_DOOR) return;
-		if (p.getBlockY() > Level1Layout.BOTTOM_FLOOR_Y + 2) return;
+		if (p.getBlockY() < Level1Layout.UPPER_FLOOR_Y || p.getBlockY() > Level1Layout.UPPER_FLOOR_Y + 2) return;
 		Level2.arrive(server, p);
 	}
 
