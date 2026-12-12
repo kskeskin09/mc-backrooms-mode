@@ -116,7 +116,7 @@ public class Level1ChunkGenerator extends ChunkGenerator {
 					case EXIT -> {
 						// windowless steel fire door; the leaf sits on the garage side of its block,
 						// so the doorway can't be entered without opening the door
-						Level1Layout.Region r = layout.region(Math.floorDiv(x, Level1Layout.REGION), Math.floorDiv(z, Level1Layout.REGION));
+						Level1Layout.Region r = layout.regionAt(x, z);
 						Direction into = dir(r.intoX, r.intoZ);
 						BlockState door = ModBlocks.FIRE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, into);
 						col[FLOOR_Y - BELOW] = floor;
@@ -145,7 +145,7 @@ public class Level1ChunkGenerator extends ChunkGenerator {
 
 	/** One column of the stairwell behind the fire door (lights always on, brighter, silent). */
 	private static void stairwell(Level1Layout layout, int x, int z, BlockState[] col, BlockState floor, BlockState base, BlockState wall, BlockState litLamp) {
-		Level1Layout.Region r = layout.region(Math.floorDiv(x, Level1Layout.REGION), Math.floorDiv(z, Level1Layout.REGION));
+		Level1Layout.Region r = layout.regionAt(x, z);
 		int part = layout.stairPart(x, z);
 		int bottom = Level1Layout.BOTTOM_FLOOR_Y;
 		boolean lampHere = layout.stairLamp(x, z);

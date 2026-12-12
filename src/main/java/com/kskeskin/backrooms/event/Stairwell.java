@@ -60,7 +60,7 @@ public final class Stairwell {
 	/** May the fire door whose lower half is at {@code lower} be opened now? */
 	public static boolean canOpen(ServerLevel level, BlockPos lower) {
 		Level1Layout layout = LayoutHolder.level1();
-		Level1Layout.Region r = layout.region(Math.floorDiv(lower.getX(), Level1Layout.REGION), Math.floorDiv(lower.getZ(), Level1Layout.REGION));
+		Level1Layout.Region r = layout.regionAt(lower.getX(), lower.getZ());
 		if (!r.hasDoor()) return false;
 		BlockPos top = topDoor(r);
 		if (lower.equals(top)) return !isLocked(level, top) && Backrooms.isExitAllowed(level, top);
@@ -75,7 +75,7 @@ public final class Stairwell {
 		if (part == Level1Layout.ST_NONE || part == Level1Layout.ST_DOOR) return null;
 		int y = p.getBlockY();
 		if (y < Level1Layout.BOTTOM_FLOOR_Y || y > Level1Layout.CEILING_Y) return null;
-		Level1Layout.Region r = layout.region(Math.floorDiv(p.getBlockX(), Level1Layout.REGION), Math.floorDiv(p.getBlockZ(), Level1Layout.REGION));
+		Level1Layout.Region r = layout.regionAt(p.getBlockX(), p.getBlockZ());
 		return topDoor(r);
 	}
 

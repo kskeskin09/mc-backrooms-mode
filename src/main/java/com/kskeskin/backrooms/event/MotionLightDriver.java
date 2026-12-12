@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -35,6 +37,10 @@ final class MotionLightDriver {
 	static final int RANGE = 12;
 	/** 5 seconds. */
 	static final int OFF_DELAY = 100;
+	/** Light level of the hidden helper lights beside each lamp (the tube itself is 15). */
+	static final int HELPER_LIGHT = 12;
+	/** Volume 2 = heard up to 32 blocks away. */
+	static final float VOLUME = 2.0F;
 
 	/** Lit light -> server tick when it last saw a player. */
 	private static final Map<BlockPos, Integer> LAST_SEEN = new HashMap<>();
@@ -69,6 +75,7 @@ final class MotionLightDriver {
 					BlockState state = level.getBlockState(pos);
 					if (state.is(ModBlocks.MOTION_LIGHT) && !state.getValue(MotionLightBlock.LIT)) {
 						level.setBlockAndUpdate(pos, state.setValue(MotionLightBlock.LIT, true));
+						helpers(level, layout, pos, true);
 						if (clicked.add(pos)) sound(level, pos, true, random);
 					}
 				}
@@ -84,7 +91,21 @@ final class MotionLightDriver {
 			BlockState state = level.getBlockState(pos);
 			if (state.is(ModBlocks.MOTION_LIGHT) && state.getValue(MotionLightBlock.LIT)) {
 				level.setBlockAndUpdate(pos, state.setValue(MotionLightBlock.LIT, false));
+				helpers(level, layout, pos, false);
 				sound(level, pos, false, random);
+			}
+		}
+	}
+
+	/** Invisible light sources (vanilla light blocks) just under the ceiling that spread the light to the road edges and parking spots. */
+	private static void helpers(ServerLevel level, Level1Layout layout, BlockPos lamp, boolean on) {
+		for (int[] h : layout.lampHelpers(lamp.getX(), lamp.getZ())) {
+			BlockPos pos = new BlockPos(h[0], Level1Layout.CEILING_Y - 1, h[1]);
+			BlockState state = level.getBlockState(pos);
+			if (on && state.isAir()) {
+				level.setBlockAndUpdate(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, HELPER_LIGHT));
+			} else if (!on && state.is(Blocks.LIGHT)) {
+				level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			}
 		}
 	}
@@ -98,6 +119,6 @@ final class MotionLightDriver {
 
 	private static void sound(ServerLevel level, BlockPos pos, boolean on, RandomSource random) {
 		level.playSound(null, pos, on ? ModSounds.SENSOR_LIGHT_ON : ModSounds.SENSOR_LIGHT_OFF, SoundSource.BLOCKS,
-				on ? 0.8F : 0.6F, 0.95F + random.nextFloat() * 0.1F);
+				VOLUME, 0.95F + random.nextFloat() * 0.1F);
 	}
 }
