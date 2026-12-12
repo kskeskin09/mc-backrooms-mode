@@ -25,8 +25,8 @@ public final class Level3Client {
 	private static boolean lightsOn = true;
 	private static boolean torch;
 	private static boolean siren;
-	/** The green EXIT light over an exit door can be seen from this far in the dark. */
-	public static final float EXIT_SIGHT = 15.0F;
+	/** The green EXIT light over an exit door can be seen from this far (Kerem: 10) in the dark. */
+	public static final float EXIT_SIGHT = 10.0F;
 	/** Distance to an EXIT light in view (or -1), and the smoothed fog that lets it show through the dark. */
 	private static float exitDistance = -1.0F;
 	private static float exitFog = -1.0F;

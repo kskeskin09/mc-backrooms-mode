@@ -614,7 +614,7 @@ public final class Level3 {
 		}
 		sb.append(spawnOk ? "L3_SPAWN_OK; " : "L3_SPAWN_BAD; ");
 		// tunnel cross-section at the arrival: 5 wide, 5 high, walls and ceiling around it
-		int ax = layout.arrivalX() + 1, az = layout.arrivalZ();
+		int ax = layout.arrivalX() + 1, az = layout.rowZ(0);
 		boolean shape = true;
 		for (int dz = -2; dz <= 2; dz++) for (int y = 2; y <= 6; y++) shape &= l3.getBlockState(new BlockPos(ax, y, az + dz)).isAir();
 		shape &= l3.getBlockState(new BlockPos(ax, 2, az - 3)).is(ModBlocks.BUNKER_WALL) && l3.getBlockState(new BlockPos(ax, 5, az + 3)).is(ModBlocks.BUNKER_WALL_UPPER);
