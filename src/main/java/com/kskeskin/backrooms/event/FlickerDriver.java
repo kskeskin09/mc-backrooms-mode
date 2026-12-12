@@ -26,7 +26,7 @@ import com.kskeskin.backrooms.world.LayoutHolder;
 /**
  * Lamp flickers in Level 0.
  * <ul>
- * <li>About 3 times a minute per player (random, no fixed beat) one of the ~30 lamps nearest to them is
+ * <li>About 3 times a minute around each player or group of players (random, no fixed beat) one of the ~30 lamps nearest to them is
  * picked and flickers once. About 60% of the picks are lamps the player can see right now (in front of
  * them, not behind a wall), the rest any of the others, so they are not always behind a running player.</li>
  * <li>The lamp in front of an exit door flickers about 7 times a minute while someone is near.</li>
@@ -35,6 +35,7 @@ import com.kskeskin.backrooms.world.LayoutHolder;
 final class FlickerDriver {
 	private static final int RADIUS = 16;
 	private static final int NEAREST = 30;
+	private static final double GROUP_RADIUS = 24;
 	private static final double PLAYER_PER_SECOND = 3.0 / 60.0;
 	private static final double NERVOUS_PER_SECOND = 7.0 / 60.0;
 	private static final double IN_VIEW_SHARE = 0.6;
@@ -65,7 +66,12 @@ final class FlickerDriver {
 					}
 				}
 			}
-			if (random.nextDouble() < PLAYER_PER_SECOND) flickerOneNear(level, p, lamps, random);
+			// players walking together share their ~3 a minute instead of adding up
+			int group = 0;
+			for (ServerPlayer q : server.getPlayerList().getPlayers()) {
+				if (Backrooms.isInLevel0(q) && q.distanceToSqr(p) <= GROUP_RADIUS * GROUP_RADIUS) group++;
+			}
+			if (random.nextDouble() < PLAYER_PER_SECOND / Math.max(1, group)) flickerOneNear(level, p, lamps, random);
 		}
 		for (BlockPos pos : nervous) {
 			if (!level.isLoaded(pos)) continue;
