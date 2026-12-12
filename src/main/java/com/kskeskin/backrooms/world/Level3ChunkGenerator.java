@@ -129,8 +129,10 @@ public class Level3ChunkGenerator extends ChunkGenerator {
 							col[F + Level3Layout.ROOM_HEIGHT + 1] = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
 						}
 						case Level3Layout.R_BOTTOM_DOOR -> {
-							col[F + 1] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
-							col[F + 2] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
+							// the way on: a "STAFF" door at the end of the corridor
+							BlockState staff = ModBlocks.STAFF_DOOR.defaultBlockState().setValue(DoorBlock.FACING, into);
+							col[F + 1] = staff.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+							col[F + 2] = staff.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
 						}
 						case Level3Layout.R_ALCOVE -> {
 							col[F + 1] = air;

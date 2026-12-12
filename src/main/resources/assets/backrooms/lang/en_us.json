@@ -25,6 +25,7 @@
   "block.backrooms.garage_ceiling": "Garage Ceiling",
   "block.backrooms.motion_light": "Motion Sensor Light",
   "block.backrooms.fire_door": "Fire Door",
+  "block.backrooms.staff_door": "Staff Door",
   "block.backrooms.exit_sign": "Exit Sign",
   "subtitles.backrooms.sensor_light_on": "Light clicks on",
   "subtitles.backrooms.sensor_light_off": "Light clicks off",

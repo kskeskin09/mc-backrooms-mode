@@ -67,6 +67,8 @@ public final class ModBlocks {
 	public static final Block MOTION_LIGHT = register("motion_light", MotionLightBlock::new,
 			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> state.getValue(MotionLightBlock.LIT) ? 15 : 0));
 	public static final Block FIRE_DOOR = register("fire_door", FireDoorBlock::new, props(MapColor.COLOR_RED, SoundType.METAL).noOcclusion());
+	/** Level 3 -> 4: grey steel door with a "STAFF" plate and a cream handle; behaves like the fire doors. */
+	public static final Block STAFF_DOOR = register("staff_door", FireDoorBlock::new, props(MapColor.COLOR_GRAY, SoundType.METAL).noOcclusion());
 	/** Dim green emergency exit sign over the fire door (front = sign, back = white room). */
 	public static final Block EXIT_SIGN = register("exit_sign", WallDecalLikeBlock::new,
 			props(MapColor.COLOR_GREEN, SoundType.STONE).lightLevel(state -> 4));

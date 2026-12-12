@@ -1,0 +1,22 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "door": "backrooms:block/staff_door_top",
+    "edge": "backrooms:block/staff_door_top",
+    "particle": "backrooms:block/staff_door_top"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [3, 16, 16],
+      "faces": {
+        "up": {"uv": [13, 0, 16, 16], "texture": "#edge", "cullface": "up"},
+        "down": {"uv": [13, 0, 16, 16], "texture": "#edge", "cullface": "down"},
+        "north": {"uv": [0, 0, 3, 16], "texture": "#edge", "cullface": "north"},
+        "south": {"uv": [0, 0, 3, 16], "texture": "#edge", "cullface": "south"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#door", "cullface": "west"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#door"}
+      }
+    }
+  ]
+}

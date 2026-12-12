@@ -689,7 +689,7 @@ public final class Level3 {
 		int[] bd = e.bottomDoor();
 		BlockPos bottom = new BlockPos(bd[0], bd[1], bd[2]);
 		BlockPos inRoom = top.offset(2 * e.intoX(), 0, 2 * e.intoZ());
-		boolean ok = l3.getBlockState(top).is(ModBlocks.FIRE_DOOR) && l3.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
+		boolean ok = l3.getBlockState(top).is(ModBlocks.FIRE_DOOR) && l3.getBlockState(bottom).is(ModBlocks.STAFF_DOOR)
 				&& l3.getBlockState(inRoom).isAir() && l3.getBlockState(top.offset(-e.intoX(), 0, -e.intoZ())).isAir()
 				&& l3.getBlockState(inRoom.above(Level3Layout.ROOM_HEIGHT)).is(ModBlocks.WHITE_ROOM_LIGHT)
 				&& l3.getBlockState(top.above(2)).is(ModBlocks.BUNKER_EXIT_LIGHT)
