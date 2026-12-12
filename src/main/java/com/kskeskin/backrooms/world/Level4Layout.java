@@ -29,8 +29,9 @@ package com.kskeskin.backrooms.world;
  * <h2>Overpass ("üst kat"), about every 400 blocks</h2>
  * Spans the whole station (x -19..35, 2 into each wall), 8 deep along z: south wall, 6 inside, north wall. Floor y 14
  * (8 above the platform), 4 high inside. From the main platform two stairs go up northwards, slightly right of the
- * middle: a grey 3-wide one (4 steps, a flat block, 4 steps) and a near-black 2-wide one. Gates (steel block, open
- * trapdoor, ...) run along the overpass after the first two rows; at both ends a closed roller shutter. North wall over
+ * middle: a grey 3-wide one (4 steps, a flat block, 4 steps) and a near-black 2-wide one. They end in a small
+ * protrusion on the south side of the overpass; the gates (steel block, open trapdoor, ...) stand across it, and past
+ * them it opens into the long overpass. At both ends of the overpass a closed roller shutter. North wall over
  * the stairs: one row of wall, two rows of glass, looking down the line. Under the part past the gates a solid 6x6
  * block stands on the platform (3 blocks of walkway on each side) with a STAFF door (never opens) on its north face;
  * the north wall of the overpass overhangs it by one. Fluorescents every 4 blocks, across in the pattern
@@ -59,14 +60,17 @@ public final class Level4Layout {
 	/** The block under the overpass on the main platform, and the stairs (x). */
 	public static final int BLOCK_W = 3, BLOCK_E = 8;
 	public static final int GREY_W = 4, GREY_E = 6, DARK_W = 7, DARK_E = 8;
-	public static final int GATE_ROW = 3;
+	/** Gate row inside the protrusion (h, relative to the overpass's south wall). */
+	public static final int GATE_ROW = -2;
+	/** The protrusion over the stairs: x (walls included) and h of its south row; the stairs end in that row. */
+	public static final int BAY_W = 2, BAY_E = 9, BAY_S = -5;
 	public static final int STAFF_DOOR_X = 5;
 
 	/** Exits: one overpass in each direction, this many overpasses away from the arrival. */
 	public static final int EXIT_MIN = 4, EXIT_MAX = 7;
 	/** Exit corridor behind the fire door: 3 wide, this long, then a second door. */
 	public static final int ROOM_DEPTH = 10;
-	public static final int EXIT_DOOR_ROW = 4;
+	public static final int EXIT_DOOR_ROW = 5;
 
 	/** Spacing of things along the platform. */
 	public static final int COLUMN_EVERY = 10, BENCH_EVERY = 10, SIGN_EVERY = 30, CLOCK_EVERY = 60, LAMP_EVERY = 5, POLE_EVERY = 24;
@@ -113,7 +117,7 @@ public final class Level4Layout {
 		int i0 = Math.floorDiv(z + HALL_SPACING / 2, HALL_SPACING);
 		for (int i = i0 - 1; i <= i0 + 1; i++) {
 			int h = z - hallZ(i);
-			if (h >= -14 && h <= 12) return new int[]{i, h};
+			if (h >= -18 && h <= 12) return new int[]{i, h};
 		}
 		return null;
 	}
@@ -223,6 +227,12 @@ public final class Level4Layout {
 			return hallCell(hall, x, y, h);
 		}
 
+		// the protrusion over the stairs, with the gates
+		if (hn != null && h >= BAY_S && h < 0 && x >= BAY_W && x <= BAY_E && y >= HALL_FLOOR_Y && y <= HALL_CEILING_Y + 1) {
+			char b = bayCell(x, y, h);
+			if (b != 0) return b;
+		}
+
 		// retaining walls
 		if (x <= WEST_WALL || x >= EAST_WALL) {
 			if (y <= WALL_TOP_Y) return 'W';
@@ -246,7 +256,7 @@ public final class Level4Layout {
 	}
 
 	private static boolean nearHall(int h) {
-		return h >= -12 && h <= 10;
+		return h >= -16 && h <= 10;
 	}
 
 	private char trackCell(int x, int y, int z, int h) {
@@ -285,7 +295,7 @@ public final class Level4Layout {
 		boolean near = nearHall(h);
 		int zr = Math.floorMod(z, COLUMN_EVERY);
 		// roof over the whole platform (not over the stair opening, not under the overpass)
-		boolean stairOpening = h >= -10 && h < 0 && x >= BLOCK_W && x <= BLOCK_E;
+		boolean stairOpening = h >= BAY_S - 9 && h < 0 && x >= (h >= BAY_S ? BAY_W : BLOCK_W) && x <= (h >= BAY_S ? BAY_E : BLOCK_E);
 		boolean underHall = h >= 0 && h < HALL_DEPTH;
 		if (y == 12) {
 			if (stairOpening || underHall) return ' ';
@@ -352,7 +362,10 @@ public final class Level4Layout {
 		}
 		// lights under the overpass floor over the walkways
 		if (y == HALL_FLOOR_Y - 1 && h == 3 && (x == 1 || x == 10)) return 'L';
-		// stairs (rising north to the overpass floor at h = 0)
+		// under the protrusion: the stair body carries it
+		if (h > BAY_S && h < 0 && x >= BLOCK_W && x <= BLOCK_E) return y < HALL_FLOOR_Y ? 'u' : 0;
+		// stairs (rising north, the top step in the south row of the protrusion)
+		h -= BAY_S + 1;
 		if (h < 0 && h >= -9) {
 			if (x >= GREY_W && x <= GREY_E) {
 				// grey, 3 wide: 4 steps (h -9..-6), a flat block (h -5), 4 steps (h -4..-1)
@@ -370,7 +383,7 @@ public final class Level4Layout {
 				// side wall along the grey stairs with a glass railing on top
 				int top = h <= -6 ? PLATFORM_Y + 1 + (h + 9) : h == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (h + 4);
 				if (y <= top) return 'u';
-				if (y == top + 1) return 'r';
+				if (y == top + 1 && h < -1) return 'r';
 				return ' ';
 			}
 		}
@@ -393,15 +406,13 @@ public final class Level4Layout {
 			int side = x == HALL_W ? -1 : 1;
 			boolean exitHere = exitSide(hall) == side;
 			if (exitHere && h == EXIT_DOOR_ROW && (ry == 1 || ry == 2)) return ry == 1 ? 'E' : 'F';
-			// the closed roller shutter (past the gates)
-			int from = exitHere ? EXIT_DOOR_ROW + 1 : GATE_ROW + 1;
-			if (h >= from && h <= HALL_DEPTH - 2 && ry <= 3) return 'Z';
+			// the closed roller shutter
+			if (h >= 2 && h <= 4 && ry <= 3) return 'Z';
 			return 'h';
 		}
 		if (h == 0) {
-			// stair opening; left of it (above the side wall) one row of wall and two of glass
-			if (x >= GREY_W && x <= DARK_E && ry <= 3) return ' ';
-			if (x == BLOCK_W && (ry == 2 || ry == 3)) return 'Q';
+			// open to the protrusion (past the gates)
+			if (x > BAY_W && x < BAY_E && ry <= 3) return ' ';
 			return 'h';
 		}
 		if (h == HALL_DEPTH - 1) {
@@ -409,7 +420,32 @@ public final class Level4Layout {
 			if (x >= BLOCK_W && x <= BLOCK_E && (ry == 2 || ry == 3)) return 'Q';
 			return 'h';
 		}
-		// the gate line
+		return ' ';
+	}
+
+	/**
+	 * The protrusion on the south side of the overpass where the stairs arrive: walls at x 2 and 9, the stairs come in
+	 * through its south row, the gates stand across it, past them it opens into the long overpass.
+	 */
+	private char bayCell(int x, int y, int h) {
+		if (y == HALL_CEILING_Y + 1) return 'O';
+		boolean wall = x == BAY_W || x == BAY_E || h == BAY_S;
+		if (y == HALL_CEILING_Y) {
+			if (wall) return 'h';
+			return (h == -3 && (x == 4 || x == 7)) ? 'L' : 'T';
+		}
+		if (y == HALL_FLOOR_Y) {
+			if (h == BAY_S && x >= GREY_W && x <= DARK_E) return 0; // the top steps
+			return 'H';
+		}
+		int ry = y - HALL_FLOOR_Y;
+		if (h == BAY_S) {
+			// open over the stairs; left of them (above the side wall) one row of wall and two of glass
+			if (x >= GREY_W && x <= DARK_E && ry <= 3) return ' ';
+			if (x == BLOCK_W && (ry == 2 || ry == 3)) return 'Q';
+			return 'h';
+		}
+		if (wall) return 'h';
 		if (h == GATE_ROW && ry == 1) return Math.floorMod(x, 2) == 0 ? 'M' : 't';
 		return ' ';
 	}

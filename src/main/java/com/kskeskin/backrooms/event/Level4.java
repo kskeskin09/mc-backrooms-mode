@@ -200,11 +200,11 @@ public final class Level4 {
 		// the overpass: floor 8 above the platform, gates, a light, top of the stairs
 		int hz = layout.hallZ(0);
 		boolean hall = l4.getBlockState(new BlockPos(0, Level4Layout.HALL_FLOOR_Y, hz + 3)).is(net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE)
-				&& l4.getBlockState(new BlockPos(0, Level4Layout.HALL_FLOOR_Y + 1, hz + Level4Layout.GATE_ROW)).is(ModBlocks.TICKET_GATE)
+				&& l4.getBlockState(new BlockPos(Level4Layout.GREY_W, Level4Layout.HALL_FLOOR_Y + 1, hz + Level4Layout.GATE_ROW)).is(ModBlocks.TICKET_GATE)
 				&& l4.getBlockState(new BlockPos(0, Level4Layout.HALL_CEILING_Y, hz + 2)).is(ModBlocks.FLUORESCENT_LIGHT)
-				&& l4.getBlockState(new BlockPos(Level4Layout.GREY_W, Level4Layout.HALL_FLOOR_Y, hz - 1)).getBlock() instanceof net.minecraft.world.level.block.StairBlock
-				&& l4.getBlockState(new BlockPos(Level4Layout.GREY_W, Level4Layout.PLATFORM_Y + 4, hz - 5)).is(net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE)
-				&& l4.getBlockState(new BlockPos(Level4Layout.HALL_W, Level4Layout.HALL_FLOOR_Y + 1, hz + 5)).is(ModBlocks.ROLLER_SHUTTER);
+				&& l4.getBlockState(new BlockPos(Level4Layout.GREY_W, Level4Layout.HALL_FLOOR_Y, hz + Level4Layout.BAY_S)).getBlock() instanceof net.minecraft.world.level.block.StairBlock
+				&& l4.getBlockState(new BlockPos(Level4Layout.GREY_W, Level4Layout.PLATFORM_Y + 4, hz + Level4Layout.BAY_S - 4)).is(net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE)
+				&& l4.getBlockState(new BlockPos(Level4Layout.HALL_W, Level4Layout.HALL_FLOOR_Y + 1, hz + 3)).is(ModBlocks.ROLLER_SHUTTER);
 		sb.append(hall ? "L4_HALL_OK; " : "L4_HALL_BAD; ");
 		Level4Layout.Exit n = layout.exitNorth(), so = layout.exitSouth();
 		sb.append("exits ").append(n).append(' ').append(so);
