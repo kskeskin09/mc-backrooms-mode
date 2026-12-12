@@ -98,6 +98,18 @@ public class Level3ChunkGenerator extends ChunkGenerator {
 				col[3] = low;
 				for (int y = 4; y < C; y++) col[y] = high;
 				for (int y = C; y <= TOP; y++) col[y] = ceiling;
+				int[] text = layout.wallText(x, z);
+				if (text != null) {
+					Direction face = switch (text[1]) {
+						case 0 -> Direction.NORTH;
+						case 1 -> Direction.EAST;
+						case 2 -> Direction.SOUTH;
+						default -> Direction.WEST;
+					};
+					col[Level3Layout.TEXT_Y] = ModBlocks.BUNKER_WRITING.defaultBlockState()
+							.setValue(BlockStateProperties.HORIZONTAL_FACING, face)
+							.setValue(com.kskeskin.backrooms.block.BunkerWritingBlock.TILE, text[0]);
+				}
 
 				Object[] part = layout.roomPart(x, z);
 				int kind = (Integer) part[0];

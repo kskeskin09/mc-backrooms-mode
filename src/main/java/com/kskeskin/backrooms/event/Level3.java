@@ -64,7 +64,7 @@ import com.kskeskin.backrooms.world.Level3Layout;
  *   <li><b>Power cuts:</b> the lights stay on for about a minute (30-100 s, usually around 60), then flicker and go
  *       out with a heavy "pat". They stay out for about 20 s (10-40 s), then come back. While they are on: the
  *       fluorescent hum, and sanity does not drop. In the dark: no hum, 5 blocks of sight without a flashlight, and
- *       sanity drops 4 % a minute (0.8 of the 20 points, so 0.4 of the 10 brains).</li>
+ *       sanity drops 8 % a minute (1.6 of the 20 points, so 0.8 of the 10 brains).</li>
  *   <li><b>The Weeping</b> (WeeperEntity): a region (grid cell) is home to one with a chance of 40 %, none in the
  *       3x3 regions around the arrival. They are put into the world when a player comes within a region of their home
  *       (out of sight, at least 40 blocks away), taken out again when nobody is within 200 blocks, and come back where
@@ -80,8 +80,8 @@ import com.kskeskin.backrooms.world.Level3Layout;
 public final class Level3 {
 	/** Lamps within this many blocks of a player are switched with the power. */
 	private static final int LAMP_RANGE = 64;
-	/** 4 % of 20 sanity points a minute, applied every second. */
-	private static final float DARK_DRAIN_PER_SECOND = 0.8F / 60.0F;
+	/** 8 % of 20 sanity points a minute (Kerem), applied every second. */
+	private static final float DARK_DRAIN_PER_SECOND = 1.6F / 60.0F;
 
 	private static final Random RANDOM = new Random();
 
@@ -170,9 +170,9 @@ public final class Level3 {
 			for (int i = 0; i < 2 * players && i < slots.size(); i++) box.setItem(slots.get(i), new ItemStack(FlashlightContent.BATTERY));
 			box.setChanged();
 		}
-		// "STAY TOGETHER" on the side facing the arrival spots (west)
-		BlockPos signPos = barrel.west();
-		BlockState sign = Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.WEST);
+		// "STAY TOGETHER" on the side facing the arrival spots (east of the barrel)
+		BlockPos signPos = barrel.east();
+		BlockState sign = Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.EAST);
 		level.setBlockAndUpdate(signPos, sign);
 		if (level.getBlockEntity(signPos) instanceof SignBlockEntity be) {
 			List<Component> lines = List.of(Component.empty(), Component.literal("STAY"), Component.literal("TOGETHER"), Component.empty());
@@ -658,6 +658,11 @@ public final class Level3 {
 			for (int i = 0; i < box.getContainerSize(); i++) items += box.getItem(i).getCount();
 		}
 		sb.append(items == 2 ? "L3_BARREL_OK; " : "L3_BARREL_BAD " + items + "; ");
+		// the writing on the wall the arrivals face
+		BlockPos wall = new BlockPos(layout.arrivalX() + 2, Level3Layout.TEXT_Y, layout.rowZ(0) - Level3Layout.HALF - 1);
+		BlockState ws = l3.getBlockState(wall);
+		sb.append(ws.is(ModBlocks.BUNKER_WRITING) && ws.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING) == Direction.SOUTH
+				? "L3_WRITING_OK; " : "L3_WRITING_BAD " + ws + "; ");
 		// the Weeping: can be created, frozen in the light, takes no damage
 		WeeperEntity w = new WeeperEntity(ModEntities.WEEPER, l3);
 		w.snapTo(ax + 0.5, Level3Layout.FLOOR_Y + 1, az + 0.5, 0, 0);

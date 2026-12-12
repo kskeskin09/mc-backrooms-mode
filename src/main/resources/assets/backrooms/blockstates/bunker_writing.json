@@ -1,0 +1,604 @@
+{
+  "variants": {
+    "facing=north,tile=0": {
+      "model": "backrooms:block/bunker_writing_0"
+    },
+    "facing=north,tile=1": {
+      "model": "backrooms:block/bunker_writing_1"
+    },
+    "facing=north,tile=2": {
+      "model": "backrooms:block/bunker_writing_2"
+    },
+    "facing=north,tile=3": {
+      "model": "backrooms:block/bunker_writing_3"
+    },
+    "facing=north,tile=4": {
+      "model": "backrooms:block/bunker_writing_4"
+    },
+    "facing=north,tile=5": {
+      "model": "backrooms:block/bunker_writing_5"
+    },
+    "facing=north,tile=6": {
+      "model": "backrooms:block/bunker_writing_6"
+    },
+    "facing=north,tile=7": {
+      "model": "backrooms:block/bunker_writing_7"
+    },
+    "facing=north,tile=8": {
+      "model": "backrooms:block/bunker_writing_8"
+    },
+    "facing=north,tile=9": {
+      "model": "backrooms:block/bunker_writing_9"
+    },
+    "facing=north,tile=10": {
+      "model": "backrooms:block/bunker_writing_10"
+    },
+    "facing=north,tile=11": {
+      "model": "backrooms:block/bunker_writing_11"
+    },
+    "facing=north,tile=12": {
+      "model": "backrooms:block/bunker_writing_12"
+    },
+    "facing=north,tile=13": {
+      "model": "backrooms:block/bunker_writing_13"
+    },
+    "facing=north,tile=14": {
+      "model": "backrooms:block/bunker_writing_14"
+    },
+    "facing=north,tile=15": {
+      "model": "backrooms:block/bunker_writing_15"
+    },
+    "facing=north,tile=16": {
+      "model": "backrooms:block/bunker_writing_16"
+    },
+    "facing=north,tile=17": {
+      "model": "backrooms:block/bunker_writing_17"
+    },
+    "facing=north,tile=18": {
+      "model": "backrooms:block/bunker_writing_18"
+    },
+    "facing=north,tile=19": {
+      "model": "backrooms:block/bunker_writing_19"
+    },
+    "facing=north,tile=20": {
+      "model": "backrooms:block/bunker_writing_20"
+    },
+    "facing=north,tile=21": {
+      "model": "backrooms:block/bunker_writing_21"
+    },
+    "facing=north,tile=22": {
+      "model": "backrooms:block/bunker_writing_22"
+    },
+    "facing=north,tile=23": {
+      "model": "backrooms:block/bunker_writing_23"
+    },
+    "facing=north,tile=24": {
+      "model": "backrooms:block/bunker_writing_24"
+    },
+    "facing=north,tile=25": {
+      "model": "backrooms:block/bunker_writing_25"
+    },
+    "facing=north,tile=26": {
+      "model": "backrooms:block/bunker_writing_26"
+    },
+    "facing=north,tile=27": {
+      "model": "backrooms:block/bunker_writing_27"
+    },
+    "facing=north,tile=28": {
+      "model": "backrooms:block/bunker_writing_28"
+    },
+    "facing=north,tile=29": {
+      "model": "backrooms:block/bunker_writing_29"
+    },
+    "facing=north,tile=30": {
+      "model": "backrooms:block/bunker_writing_30"
+    },
+    "facing=north,tile=31": {
+      "model": "backrooms:block/bunker_writing_31"
+    },
+    "facing=north,tile=32": {
+      "model": "backrooms:block/bunker_writing_32"
+    },
+    "facing=north,tile=33": {
+      "model": "backrooms:block/bunker_writing_33"
+    },
+    "facing=north,tile=34": {
+      "model": "backrooms:block/bunker_writing_34"
+    },
+    "facing=north,tile=35": {
+      "model": "backrooms:block/bunker_writing_35"
+    },
+    "facing=north,tile=36": {
+      "model": "backrooms:block/bunker_writing_36"
+    },
+    "facing=north,tile=37": {
+      "model": "backrooms:block/bunker_writing_37"
+    },
+    "facing=north,tile=38": {
+      "model": "backrooms:block/bunker_writing_38"
+    },
+    "facing=north,tile=39": {
+      "model": "backrooms:block/bunker_writing_39"
+    },
+    "facing=east,tile=0": {
+      "model": "backrooms:block/bunker_writing_0",
+      "y": 90
+    },
+    "facing=east,tile=1": {
+      "model": "backrooms:block/bunker_writing_1",
+      "y": 90
+    },
+    "facing=east,tile=2": {
+      "model": "backrooms:block/bunker_writing_2",
+      "y": 90
+    },
+    "facing=east,tile=3": {
+      "model": "backrooms:block/bunker_writing_3",
+      "y": 90
+    },
+    "facing=east,tile=4": {
+      "model": "backrooms:block/bunker_writing_4",
+      "y": 90
+    },
+    "facing=east,tile=5": {
+      "model": "backrooms:block/bunker_writing_5",
+      "y": 90
+    },
+    "facing=east,tile=6": {
+      "model": "backrooms:block/bunker_writing_6",
+      "y": 90
+    },
+    "facing=east,tile=7": {
+      "model": "backrooms:block/bunker_writing_7",
+      "y": 90
+    },
+    "facing=east,tile=8": {
+      "model": "backrooms:block/bunker_writing_8",
+      "y": 90
+    },
+    "facing=east,tile=9": {
+      "model": "backrooms:block/bunker_writing_9",
+      "y": 90
+    },
+    "facing=east,tile=10": {
+      "model": "backrooms:block/bunker_writing_10",
+      "y": 90
+    },
+    "facing=east,tile=11": {
+      "model": "backrooms:block/bunker_writing_11",
+      "y": 90
+    },
+    "facing=east,tile=12": {
+      "model": "backrooms:block/bunker_writing_12",
+      "y": 90
+    },
+    "facing=east,tile=13": {
+      "model": "backrooms:block/bunker_writing_13",
+      "y": 90
+    },
+    "facing=east,tile=14": {
+      "model": "backrooms:block/bunker_writing_14",
+      "y": 90
+    },
+    "facing=east,tile=15": {
+      "model": "backrooms:block/bunker_writing_15",
+      "y": 90
+    },
+    "facing=east,tile=16": {
+      "model": "backrooms:block/bunker_writing_16",
+      "y": 90
+    },
+    "facing=east,tile=17": {
+      "model": "backrooms:block/bunker_writing_17",
+      "y": 90
+    },
+    "facing=east,tile=18": {
+      "model": "backrooms:block/bunker_writing_18",
+      "y": 90
+    },
+    "facing=east,tile=19": {
+      "model": "backrooms:block/bunker_writing_19",
+      "y": 90
+    },
+    "facing=east,tile=20": {
+      "model": "backrooms:block/bunker_writing_20",
+      "y": 90
+    },
+    "facing=east,tile=21": {
+      "model": "backrooms:block/bunker_writing_21",
+      "y": 90
+    },
+    "facing=east,tile=22": {
+      "model": "backrooms:block/bunker_writing_22",
+      "y": 90
+    },
+    "facing=east,tile=23": {
+      "model": "backrooms:block/bunker_writing_23",
+      "y": 90
+    },
+    "facing=east,tile=24": {
+      "model": "backrooms:block/bunker_writing_24",
+      "y": 90
+    },
+    "facing=east,tile=25": {
+      "model": "backrooms:block/bunker_writing_25",
+      "y": 90
+    },
+    "facing=east,tile=26": {
+      "model": "backrooms:block/bunker_writing_26",
+      "y": 90
+    },
+    "facing=east,tile=27": {
+      "model": "backrooms:block/bunker_writing_27",
+      "y": 90
+    },
+    "facing=east,tile=28": {
+      "model": "backrooms:block/bunker_writing_28",
+      "y": 90
+    },
+    "facing=east,tile=29": {
+      "model": "backrooms:block/bunker_writing_29",
+      "y": 90
+    },
+    "facing=east,tile=30": {
+      "model": "backrooms:block/bunker_writing_30",
+      "y": 90
+    },
+    "facing=east,tile=31": {
+      "model": "backrooms:block/bunker_writing_31",
+      "y": 90
+    },
+    "facing=east,tile=32": {
+      "model": "backrooms:block/bunker_writing_32",
+      "y": 90
+    },
+    "facing=east,tile=33": {
+      "model": "backrooms:block/bunker_writing_33",
+      "y": 90
+    },
+    "facing=east,tile=34": {
+      "model": "backrooms:block/bunker_writing_34",
+      "y": 90
+    },
+    "facing=east,tile=35": {
+      "model": "backrooms:block/bunker_writing_35",
+      "y": 90
+    },
+    "facing=east,tile=36": {
+      "model": "backrooms:block/bunker_writing_36",
+      "y": 90
+    },
+    "facing=east,tile=37": {
+      "model": "backrooms:block/bunker_writing_37",
+      "y": 90
+    },
+    "facing=east,tile=38": {
+      "model": "backrooms:block/bunker_writing_38",
+      "y": 90
+    },
+    "facing=east,tile=39": {
+      "model": "backrooms:block/bunker_writing_39",
+      "y": 90
+    },
+    "facing=south,tile=0": {
+      "model": "backrooms:block/bunker_writing_0",
+      "y": 180
+    },
+    "facing=south,tile=1": {
+      "model": "backrooms:block/bunker_writing_1",
+      "y": 180
+    },
+    "facing=south,tile=2": {
+      "model": "backrooms:block/bunker_writing_2",
+      "y": 180
+    },
+    "facing=south,tile=3": {
+      "model": "backrooms:block/bunker_writing_3",
+      "y": 180
+    },
+    "facing=south,tile=4": {
+      "model": "backrooms:block/bunker_writing_4",
+      "y": 180
+    },
+    "facing=south,tile=5": {
+      "model": "backrooms:block/bunker_writing_5",
+      "y": 180
+    },
+    "facing=south,tile=6": {
+      "model": "backrooms:block/bunker_writing_6",
+      "y": 180
+    },
+    "facing=south,tile=7": {
+      "model": "backrooms:block/bunker_writing_7",
+      "y": 180
+    },
+    "facing=south,tile=8": {
+      "model": "backrooms:block/bunker_writing_8",
+      "y": 180
+    },
+    "facing=south,tile=9": {
+      "model": "backrooms:block/bunker_writing_9",
+      "y": 180
+    },
+    "facing=south,tile=10": {
+      "model": "backrooms:block/bunker_writing_10",
+      "y": 180
+    },
+    "facing=south,tile=11": {
+      "model": "backrooms:block/bunker_writing_11",
+      "y": 180
+    },
+    "facing=south,tile=12": {
+      "model": "backrooms:block/bunker_writing_12",
+      "y": 180
+    },
+    "facing=south,tile=13": {
+      "model": "backrooms:block/bunker_writing_13",
+      "y": 180
+    },
+    "facing=south,tile=14": {
+      "model": "backrooms:block/bunker_writing_14",
+      "y": 180
+    },
+    "facing=south,tile=15": {
+      "model": "backrooms:block/bunker_writing_15",
+      "y": 180
+    },
+    "facing=south,tile=16": {
+      "model": "backrooms:block/bunker_writing_16",
+      "y": 180
+    },
+    "facing=south,tile=17": {
+      "model": "backrooms:block/bunker_writing_17",
+      "y": 180
+    },
+    "facing=south,tile=18": {
+      "model": "backrooms:block/bunker_writing_18",
+      "y": 180
+    },
+    "facing=south,tile=19": {
+      "model": "backrooms:block/bunker_writing_19",
+      "y": 180
+    },
+    "facing=south,tile=20": {
+      "model": "backrooms:block/bunker_writing_20",
+      "y": 180
+    },
+    "facing=south,tile=21": {
+      "model": "backrooms:block/bunker_writing_21",
+      "y": 180
+    },
+    "facing=south,tile=22": {
+      "model": "backrooms:block/bunker_writing_22",
+      "y": 180
+    },
+    "facing=south,tile=23": {
+      "model": "backrooms:block/bunker_writing_23",
+      "y": 180
+    },
+    "facing=south,tile=24": {
+      "model": "backrooms:block/bunker_writing_24",
+      "y": 180
+    },
+    "facing=south,tile=25": {
+      "model": "backrooms:block/bunker_writing_25",
+      "y": 180
+    },
+    "facing=south,tile=26": {
+      "model": "backrooms:block/bunker_writing_26",
+      "y": 180
+    },
+    "facing=south,tile=27": {
+      "model": "backrooms:block/bunker_writing_27",
+      "y": 180
+    },
+    "facing=south,tile=28": {
+      "model": "backrooms:block/bunker_writing_28",
+      "y": 180
+    },
+    "facing=south,tile=29": {
+      "model": "backrooms:block/bunker_writing_29",
+      "y": 180
+    },
+    "facing=south,tile=30": {
+      "model": "backrooms:block/bunker_writing_30",
+      "y": 180
+    },
+    "facing=south,tile=31": {
+      "model": "backrooms:block/bunker_writing_31",
+      "y": 180
+    },
+    "facing=south,tile=32": {
+      "model": "backrooms:block/bunker_writing_32",
+      "y": 180
+    },
+    "facing=south,tile=33": {
+      "model": "backrooms:block/bunker_writing_33",
+      "y": 180
+    },
+    "facing=south,tile=34": {
+      "model": "backrooms:block/bunker_writing_34",
+      "y": 180
+    },
+    "facing=south,tile=35": {
+      "model": "backrooms:block/bunker_writing_35",
+      "y": 180
+    },
+    "facing=south,tile=36": {
+      "model": "backrooms:block/bunker_writing_36",
+      "y": 180
+    },
+    "facing=south,tile=37": {
+      "model": "backrooms:block/bunker_writing_37",
+      "y": 180
+    },
+    "facing=south,tile=38": {
+      "model": "backrooms:block/bunker_writing_38",
+      "y": 180
+    },
+    "facing=south,tile=39": {
+      "model": "backrooms:block/bunker_writing_39",
+      "y": 180
+    },
+    "facing=west,tile=0": {
+      "model": "backrooms:block/bunker_writing_0",
+      "y": 270
+    },
+    "facing=west,tile=1": {
+      "model": "backrooms:block/bunker_writing_1",
+      "y": 270
+    },
+    "facing=west,tile=2": {
+      "model": "backrooms:block/bunker_writing_2",
+      "y": 270
+    },
+    "facing=west,tile=3": {
+      "model": "backrooms:block/bunker_writing_3",
+      "y": 270
+    },
+    "facing=west,tile=4": {
+      "model": "backrooms:block/bunker_writing_4",
+      "y": 270
+    },
+    "facing=west,tile=5": {
+      "model": "backrooms:block/bunker_writing_5",
+      "y": 270
+    },
+    "facing=west,tile=6": {
+      "model": "backrooms:block/bunker_writing_6",
+      "y": 270
+    },
+    "facing=west,tile=7": {
+      "model": "backrooms:block/bunker_writing_7",
+      "y": 270
+    },
+    "facing=west,tile=8": {
+      "model": "backrooms:block/bunker_writing_8",
+      "y": 270
+    },
+    "facing=west,tile=9": {
+      "model": "backrooms:block/bunker_writing_9",
+      "y": 270
+    },
+    "facing=west,tile=10": {
+      "model": "backrooms:block/bunker_writing_10",
+      "y": 270
+    },
+    "facing=west,tile=11": {
+      "model": "backrooms:block/bunker_writing_11",
+      "y": 270
+    },
+    "facing=west,tile=12": {
+      "model": "backrooms:block/bunker_writing_12",
+      "y": 270
+    },
+    "facing=west,tile=13": {
+      "model": "backrooms:block/bunker_writing_13",
+      "y": 270
+    },
+    "facing=west,tile=14": {
+      "model": "backrooms:block/bunker_writing_14",
+      "y": 270
+    },
+    "facing=west,tile=15": {
+      "model": "backrooms:block/bunker_writing_15",
+      "y": 270
+    },
+    "facing=west,tile=16": {
+      "model": "backrooms:block/bunker_writing_16",
+      "y": 270
+    },
+    "facing=west,tile=17": {
+      "model": "backrooms:block/bunker_writing_17",
+      "y": 270
+    },
+    "facing=west,tile=18": {
+      "model": "backrooms:block/bunker_writing_18",
+      "y": 270
+    },
+    "facing=west,tile=19": {
+      "model": "backrooms:block/bunker_writing_19",
+      "y": 270
+    },
+    "facing=west,tile=20": {
+      "model": "backrooms:block/bunker_writing_20",
+      "y": 270
+    },
+    "facing=west,tile=21": {
+      "model": "backrooms:block/bunker_writing_21",
+      "y": 270
+    },
+    "facing=west,tile=22": {
+      "model": "backrooms:block/bunker_writing_22",
+      "y": 270
+    },
+    "facing=west,tile=23": {
+      "model": "backrooms:block/bunker_writing_23",
+      "y": 270
+    },
+    "facing=west,tile=24": {
+      "model": "backrooms:block/bunker_writing_24",
+      "y": 270
+    },
+    "facing=west,tile=25": {
+      "model": "backrooms:block/bunker_writing_25",
+      "y": 270
+    },
+    "facing=west,tile=26": {
+      "model": "backrooms:block/bunker_writing_26",
+      "y": 270
+    },
+    "facing=west,tile=27": {
+      "model": "backrooms:block/bunker_writing_27",
+      "y": 270
+    },
+    "facing=west,tile=28": {
+      "model": "backrooms:block/bunker_writing_28",
+      "y": 270
+    },
+    "facing=west,tile=29": {
+      "model": "backrooms:block/bunker_writing_29",
+      "y": 270
+    },
+    "facing=west,tile=30": {
+      "model": "backrooms:block/bunker_writing_30",
+      "y": 270
+    },
+    "facing=west,tile=31": {
+      "model": "backrooms:block/bunker_writing_31",
+      "y": 270
+    },
+    "facing=west,tile=32": {
+      "model": "backrooms:block/bunker_writing_32",
+      "y": 270
+    },
+    "facing=west,tile=33": {
+      "model": "backrooms:block/bunker_writing_33",
+      "y": 270
+    },
+    "facing=west,tile=34": {
+      "model": "backrooms:block/bunker_writing_34",
+      "y": 270
+    },
+    "facing=west,tile=35": {
+      "model": "backrooms:block/bunker_writing_35",
+      "y": 270
+    },
+    "facing=west,tile=36": {
+      "model": "backrooms:block/bunker_writing_36",
+      "y": 270
+    },
+    "facing=west,tile=37": {
+      "model": "backrooms:block/bunker_writing_37",
+      "y": 270
+    },
+    "facing=west,tile=38": {
+      "model": "backrooms:block/bunker_writing_38",
+      "y": 270
+    },
+    "facing=west,tile=39": {
+      "model": "backrooms:block/bunker_writing_39",
+      "y": 270
+    }
+  }
+}

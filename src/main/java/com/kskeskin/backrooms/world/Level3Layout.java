@@ -368,20 +368,119 @@ public final class Level3Layout {
 	}
 
 	public int arrivalZ() {
-		return rowZ(0);
+		return rowZ(0) + HALF;
 	}
 
-	/** Spot for the n-th arriving player: side by side across the tunnel, facing east (then the next row behind). */
+	/**
+	 * Spot for the n-th arriving player: side by side along the south wall of the arrival tunnel, facing the north
+	 * wall ("IT CAN'T MOVE IN THE LIGHT" is written there); more than 5: the next row in front.
+	 */
 	public int[] arrival(int n) {
-		int across = n % WIDTH, back = n / WIDTH;
-		return new int[]{arrivalX() - back, arrivalZ() - HALF + across};
+		int along = n % WIDTH, row = n / WIDTH;
+		return new int[]{arrivalX() + along, arrivalZ() - row};
 	}
 
-	public static final float ARRIVAL_YAW = -90.0F;
+	public static final float ARRIVAL_YAW = 180.0F;
 
-	/** The STAY TOGETHER barrel in front of the arrival spots. */
+	/** The STAY TOGETHER barrel, just west of the arrival spots (to their left). */
 	public int[] barrel() {
-		return new int[]{arrivalX() + 3, arrivalZ()};
+		return new int[]{arrivalX() - 2, rowZ(0)};
+	}
+
+	// ---------------------------------------------------------------- wall writing
+
+	/** Red writing on the walls (Kerem's texts). The last one is only on the wall the arrivals wake up facing. */
+	public static final String[] TEXTS = {
+			"OUTSIDE IS SAFER THAN INSIDE",
+			"IT KILLED EVERYBODY",
+			"RUN AWAY",
+			"IT'S COMING FOR YOU",
+			"I'D RATHER HAVE THE BOMBS",
+			"IT KILLED MY FAMILY",
+			"IT CAN'T MOVE IN THE LIGHT",
+	};
+	public static final int SPAWN_TEXT = TEXTS.length - 1;
+	/** Chance that a tunnel has writing somewhere on its walls (about every second tunnel). */
+	public static final double TEXT_CHANCE = 0.5;
+	/** The writing is on the upper (white) part of the wall, at this height. */
+	public static final int TEXT_Y = FLOOR_Y + 3;
+
+	/** Blocks (16 px tiles) a text needs: 3x5 letters, 4 px apart, a pixel of margin on each side. */
+	public static int textTiles(int text) {
+		return (TEXTS[text].length() * 4 - 1 + 4 + 15) / 16;
+	}
+
+	/** First global tile index of each text (the decal block's TILE property counts through all of them). */
+	public static int tileStart(int text) {
+		int n = 0;
+		for (int i = 0; i < text; i++) n += textTiles(i);
+		return n;
+	}
+
+	public static final int TOTAL_TILES = tileStart(TEXTS.length);
+
+	/**
+	 * The writing on tunnel (kind, i, j): {text, first block along the tunnel, side (+-1)}, or null. Read from inside
+	 * the tunnel it runs left to right.
+	 */
+	private int[] writing(int kind, long i, long j) {
+		if (!open(kind, i, j)) return null;
+		if (kind == H && i == 0 && j == 0) return new int[]{SPAWN_TEXT, arrivalX() + 2 - textTiles(SPAWN_TEXT) / 2, -1};
+		if (chance(i, j, kind == H ? 41 : 42) >= TEXT_CHANCE) return null;
+		Random rnd = new Random(hash(i, j, kind == H ? 43 : 44));
+		int text = rnd.nextInt(SPAWN_TEXT);
+		int tiles = textTiles(text);
+		int a = kind == H ? colX(i) : rowZ(j), b = kind == H ? colX(i + 1) : rowZ(j + 1);
+		int room = b - a - 2 * (HALF + 6) - tiles;
+		if (room < 1) return null;
+		int start = a + HALF + 6 + rnd.nextInt(room);
+		int side = rnd.nextBoolean() ? 1 : -1;
+		Exit e = exit(kind, i, j);
+		if (e != null) {
+			int doorAlong = kind == H ? e.x() : e.z();
+			int doorSide = kind == H ? e.intoZ() : e.intoX();
+			// never over or right next to the exit door
+			if (doorSide == side && doorAlong >= start - 3 && doorAlong < start + tiles + 3) side = -side;
+		}
+		return new int[]{text, start, side};
+	}
+
+	/**
+	 * Writing on the wall block at (x, z) (TEXT_Y), as {tile, facing} with facing 0 = north, 1 = east, 2 = south,
+	 * 3 = west (the side the writing faces, into the tunnel), or null.
+	 */
+	public int[] wallText(int x, int z) {
+		for (long j : near(z, true, HALF + 1)) {
+			int line = rowZ(j);
+			int side = z - line == HALF + 1 ? 1 : z - line == -(HALF + 1) ? -1 : 0;
+			if (side == 0) continue;
+			long i = colIndex(x);
+			for (long k = i - 1; k <= i + 1; k++) {
+				int[] w = writing(H, k, j);
+				if (w == null || w[2] != side) continue;
+				int tiles = textTiles(w[0]);
+				if (x < w[1] || x >= w[1] + tiles) continue;
+				// north wall (side -1), read facing north: left to right = +x; south wall: left to right = -x
+				int t = side < 0 ? x - w[1] : w[1] + tiles - 1 - x;
+				return new int[]{tileStart(w[0]) + t, side < 0 ? 2 : 0};
+			}
+		}
+		for (long i : near(x, false, HALF + 1)) {
+			int line = colX(i);
+			int side = x - line == HALF + 1 ? 1 : x - line == -(HALF + 1) ? -1 : 0;
+			if (side == 0) continue;
+			long j = rowIndex(z);
+			for (long k = j - 1; k <= j + 1; k++) {
+				int[] w = writing(V, i, k);
+				if (w == null || w[2] != side) continue;
+				int tiles = textTiles(w[0]);
+				if (z < w[1] || z >= w[1] + tiles) continue;
+				// west wall (side -1), read facing west: left to right = -z; east wall: left to right = +z
+				int t = side < 0 ? w[1] + tiles - 1 - z : z - w[1];
+				return new int[]{tileStart(w[0]) + t, side < 0 ? 1 : 3};
+			}
+		}
+		return null;
 	}
 
 	// ---------------------------------------------------------------- regions and the Weeping
