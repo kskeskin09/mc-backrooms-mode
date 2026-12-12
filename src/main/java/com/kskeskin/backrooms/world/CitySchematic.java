@@ -39,8 +39,14 @@ public final class CitySchematic {
 	private final short[] blocks;
 	public final List<Exit> exits;
 
-	/** An apartment door that can be the exit; schematic coordinates. {@code cells}: the apartment's floor columns. */
-	public record Exit(int y, int x, int z, int intoX, int intoZ, boolean hingeRight, Set<Long> cells) {
+	/**
+	 * A ground floor flat that can be the exit; schematic coordinates. {@code x, y, z}: its front door (lower half),
+	 * {@code into*}: from the corridor into the flat. {@code room*}: the door of its windowless 2x2 bathroom, which
+	 * becomes the top of the stairwell ({@code roomInto*}: into the bathroom, {@code side*}: towards the bathroom's
+	 * other column). {@code cells}: the flat's floor columns.
+	 */
+	public record Exit(int y, int x, int z, int intoX, int intoZ, boolean hingeRight,
+			int roomX, int roomZ, int roomIntoX, int roomIntoZ, int sideX, int sideZ, boolean roomHingeRight, Set<Long> cells) {
 		public boolean contains(int lx, int lz) {
 			return cells.contains(key(lx, lz));
 		}
@@ -135,23 +141,27 @@ public final class CitySchematic {
 			String line;
 			while ((line = r.readLine()) != null) {
 				String[] f = line.trim().split(" ");
-				if (f.length < 6) continue;
-				int ix = 0, iz = 0;
-				switch (f[3]) {
-					case "north" -> iz = -1;
-					case "south" -> iz = 1;
-					case "east" -> ix = 1;
-					default -> ix = -1;
-				}
+				if (f.length < 11) continue;
+				int[] into = dir(f[3]), roomInto = dir(f[7]), side = dir(f[8]);
 				Set<Long> cells = new HashSet<>();
-				for (int k = 5; k < f.length; k++) {
+				for (int k = 10; k < f.length; k++) {
 					int c = f[k].indexOf(',');
 					cells.add(key(Integer.parseInt(f[k].substring(0, c)), Integer.parseInt(f[k].substring(c + 1))));
 				}
-				list.add(new Exit(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]), ix, iz, f[4].equals("right"), cells));
+				list.add(new Exit(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]), into[0], into[1], f[4].equals("right"),
+						Integer.parseInt(f[5]), Integer.parseInt(f[6]), roomInto[0], roomInto[1], side[0], side[1], f[9].equals("right"), cells));
 			}
 		}
 		return list;
+	}
+
+	private static int[] dir(String name) {
+		return switch (name) {
+			case "north" -> new int[]{0, -1};
+			case "south" -> new int[]{0, 1};
+			case "east" -> new int[]{1, 0};
+			default -> new int[]{-1, 0};
+		};
 	}
 
 	/** "minecraft:oak_door[facing=east,half=lower]" -> block state, or null if the block is unknown. */

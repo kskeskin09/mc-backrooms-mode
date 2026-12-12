@@ -1,9 +1,12 @@
 """Finds the apartment doors of the Level 2 city schematic that can become the exit.
 
-A candidate is a spruce door whose one side is a closed apartment (rooms reachable only through this door)
-and whose other side is a public corridor (contains another kind of door, e.g. the dark oak stairwell door).
+A candidate is a ground floor spruce door whose one side is a closed apartment (rooms reachable only through
+this door) and whose other side is a public corridor (contains another kind of door, e.g. the dark oak stairwell
+door). The apartment also needs a windowless 2x2 room (the bathroom) behind its own door: that room becomes the
+top of the spiral stairwell down to the basement.
 Writes src/main/resources/backrooms/level2/exits.txt: one line per candidate,
-  y x z into hinge  x,z x,z ...   (the apartment's floor cells, schematic coordinates)
+  y x z into hinge  roomDoorX roomDoorZ roomInto roomSide roomHinge  x,z x,z ...
+(schematic coordinates; the x,z list = the apartment's floor cells)
 Needs numpy and scipy. Run again whenever city.schem changes:
   python3 tools/make_level2_exits.py
 """
@@ -83,6 +86,37 @@ def prop(state, name):
     return state.split(name + '=')[1].split(',')[0].split(']')[0]
 
 
+FLOOR_Y = 6  # only ground floor flats: the stairwell goes down from there into a basement
+
+
+def bathroom(a, pal, base, y, cells, entrance):
+    """A windowless 2x2 room inside the flat, behind its own spruce door: (doorX, doorZ, into, side, hinge) or None."""
+    for (cx, cz) in sorted(cells):
+        for d, (dx, dz) in D.items():
+            x, z = cx + dx, cz + dz
+            if (x, z) in cells or (x, z) == entrance: continue
+            st = pal[a[y, z, x]]
+            if base[a[y, z, x]] != 'spruce_door' or prop(st, 'half') != 'lower': continue
+            r1, r2 = (x + dx, z + dz), (x + 2 * dx, z + 2 * dz)
+            if r1 not in cells or r2 not in cells or (x + 3 * dx, z + 3 * dz) in cells: continue
+            for sd, (sx, sz) in D.items():
+                if (sx, sz) in ((dx, dz), (-dx, -dz)): continue
+                room = {r1, r2, (r1[0] + sx, r1[1] + sz), (r2[0] + sx, r2[1] + sz)}
+                if not room <= cells: continue
+                # closed: every neighbour outside the 2x2 is a wall (not walkable, not glass), except the door
+                closed = True
+                for (rx, rz) in room:
+                    for (ex, ez) in D.values():
+                        q = (rx + ex, rz + ez)
+                        if q in room or q == (x, z): continue
+                        if q in cells: closed = False
+                        for yy in (y, y + 1, y + 2):
+                            if 'glass' in base[a[yy, q[1], q[0]]] or base[a[yy, q[1], q[0]]] == 'air': closed = False
+                if closed:
+                    return x, z, d, sd, prop(st, 'hinge')
+    return None
+
+
 def main():
     s = load_nbt(os.path.join(ROOT, 'city.schem'))
     W, H, L = s['Width'], s['Height'], s['Length']
@@ -98,7 +132,7 @@ def main():
         if n == 'snow' and prop(v, 'layers') not in ('1', '2'): passable[k] = False
         if n.endswith('_door') and n != 'iron_door': door[k] = 2 if n == 'spruce_door' else 1
     out = []
-    for y in range(1, H - 1):
+    for y in (FLOOR_Y,):
         lo, hi = a[y], a[y + 1]
         dl = door[lo]
         open_ = (passable[lo] & passable[hi]) | (dl == 1)
@@ -142,7 +176,10 @@ def main():
             dx, dz = D[fa]
             into = fa if not pub[lab[z + dz, x + dx]] else OPP[fa]
             zz, xx = np.where(cells)
-            out.append('%d %d %d %s %s %s' % (y, x, z, into, prop(st, 'hinge'),
+            cellset = set(zip(xx.tolist(), zz.tolist()))
+            room = bathroom(a, pal, base, y, cellset, (x, z))
+            if room is None: continue
+            out.append('%d %d %d %s %s %d %d %s %s %s %s' % (y, x, z, into, prop(st, 'hinge'), *room,
                                               ' '.join('%d,%d' % c for c in zip(xx.tolist(), zz.tolist()))))
     with open(os.path.join(ROOT, 'exits.txt'), 'w') as fh:
         fh.write('\n'.join(out) + '\n')

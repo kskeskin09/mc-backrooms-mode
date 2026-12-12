@@ -30,7 +30,7 @@ public final class ModAttachments {
 	public static final AttachmentType<BlockPos> CHOSEN_EXIT =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("chosen_exit"), BlockPos.CODEC);
 
-	/** On the Level 1 world: upper stairwell doors that closed behind a group and are locked for good. */
+	/** On the Level 1 and Level 2 worlds: upper stairwell doors that closed behind a group and are locked for good. */
 	public static final AttachmentType<java.util.List<BlockPos>> LOCKED_STAIRWELLS =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("locked_stairwells"), BlockPos.CODEC.listOf());
 
@@ -68,6 +68,10 @@ public final class ModAttachments {
 			BackroomsMod.id("level2_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
 	public static final AttachmentType<Float> LEVEL2_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level2_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
+
+	/** On players: has stepped into the Level 2 exit flat, so the siren is silent for them from now on. */
+	public static final AttachmentType<Boolean> SIREN_SILENCED = AttachmentRegistry.create(
+			BackroomsMod.id("siren_silenced"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
 	/** On players: already got a hazmat suit put in the barrel (so nobody gets two). */
 	public static final AttachmentType<Boolean> GOT_SUIT = AttachmentRegistry.create(

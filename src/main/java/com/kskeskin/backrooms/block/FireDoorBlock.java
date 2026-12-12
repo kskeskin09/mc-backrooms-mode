@@ -14,6 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.kskeskin.backrooms.event.Backrooms;
 import com.kskeskin.backrooms.event.SilentCommands;
 import com.kskeskin.backrooms.event.Stairwell;
+import com.kskeskin.backrooms.event.Level2;
 
 /**
  * Level 1's windowless steel fire door with a push bar. Unbreakable, and it can never be closed by hand.
@@ -31,7 +32,8 @@ public class FireDoorBlock extends DoorBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (level.isClientSide() || !(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-		boolean canOpen = server.dimension() == Backrooms.LEVEL_1 && Stairwell.canOpen(server, lower);
+		boolean canOpen = server.dimension() == Backrooms.LEVEL_1 ? Stairwell.canOpen(server, lower)
+				: server.dimension() == Backrooms.LEVEL_2 && Level2.canOpen(server, lower);
 		if (canOpen) {
 			if (!isOpen(state)) setOpen(player, level, state, pos, true);
 		} else {

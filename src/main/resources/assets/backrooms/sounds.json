@@ -45,5 +45,14 @@
       "backrooms:water_drip_4"
     ],
     "subtitle": "subtitles.backrooms.water_drip"
+  },
+  "siren": {
+    "sounds": [
+      {
+        "name": "backrooms:siren",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.siren"
   }
 }

@@ -16,6 +16,8 @@ public final class ModSounds {
 	public static final SoundEvent SENSOR_LIGHT_OFF = register("sensor_light_off");
 	/** Level 1: muffled water drops far away in the garage. */
 	public static final SoundEvent WATER_DRIP = register("water_drip");
+	/** Level 2: air-raid siren from the exit flat (tools/make_siren.py). */
+	public static final SoundEvent SIREN = register("siren");
 
 	private ModSounds() {
 	}
