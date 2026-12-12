@@ -336,7 +336,7 @@ public final class Level2 {
 			for (int i = 0; i < box.getContainerSize(); i++) items += box.getItem(i).getCount();
 		}
 		boolean signOk = l2.getBlockEntity(barrel.south()) instanceof SignBlockEntity sbe
-				&& sbe.getText(SignTextSlot.FRONT).getMessage(2, false).getString().equals("TOGETHER");
+				&& sbe.getText(SignTextSlot.FRONT).getMessages(false).get(2).getString().equals("TOGETHER");
 		sb.append(items == 2 && signOk ? " L2_BARREL_OK" : " L2_BARREL_BAD items=" + items + " sign=" + signOk);
 		// a flashlight spot: the invisible light block gives light
 		BlockPos lp = new BlockPos(Level2City.SPAWN_X, Level2City.SPAWN_Y + 1, Level2City.SPAWN_Z);
