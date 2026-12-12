@@ -149,8 +149,7 @@ public final class Level2 {
 			// every door of the city is locked; only the fire doors of the exit lead anywhere
 			if (!level.isClientSide() && level.getServer() != null) {
 				BlockPos p = hit.getBlockPos();
-				SilentCommands.run(level.getServer(), "title " + player.getStringUUID()
-						+ " actionbar {\"translate\":\"block.backrooms.exit_door.locked\"}");
+				if (player instanceof ServerPlayer sp) Notices.translated(sp, "block.backrooms.exit_door.locked");
 				SilentCommands.run(level.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
 						+ " " + p.getX() + " " + p.getY() + " " + p.getZ() + " 0.6 1.6");
 			}
@@ -216,7 +215,7 @@ public final class Level2 {
 			if (!locked && inLevel.size() > 1) {
 				for (ServerPlayer p : group) {
 					now.add(p.getUUID());
-					SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"text\":\"" + group.size() + "/" + inLevel.size() + "\"}");
+					Notices.counter(p, group.size(), inLevel.size());
 				}
 			}
 			if (!locked && group.size() == inLevel.size()) lock(level, top);
@@ -224,7 +223,7 @@ public final class Level2 {
 		for (UUID id : SHOWING_COUNTER) {
 			if (now.contains(id)) continue;
 			ServerPlayer p = server.getPlayerList().getPlayer(id);
-			if (p != null) SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"text\":\"\"}");
+			if (p != null) Notices.clearCounter(p);
 		}
 		SHOWING_COUNTER.clear();
 		SHOWING_COUNTER.addAll(now);
@@ -257,7 +256,7 @@ public final class Level2 {
 		Integer last = TOLD_SOON.get(p.getUUID());
 		if (last != null && now - last < 100) return;
 		TOLD_SOON.put(p.getUUID(), now);
-		SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"translate\":\"backrooms.level3.soon\"}");
+		Notices.translated(p, "backrooms.level3.soon");
 	}
 
 	/** The siren: on once everybody is in Level 2 (after a short pause), off for whoever has found the flat. */

@@ -154,8 +154,8 @@ public final class Backrooms {
 		level.setAttached(ModAttachments.CHOSEN_EXIT, door);
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (p == finder || p.level() != level) continue;
-			SilentCommands.run(server, "tellraw " + p.getStringUUID() + " {\"translate\":\"backrooms.exit_found\",\"color\":\"gray\",\"italic\":true,\"with\":[\""
-					+ finder.getName().getString() + "\"]}");
+			Notices.send(p, net.minecraft.network.chat.Component.translatable("backrooms.exit_found", finder.getName().getString())
+					.withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
 		}
 		return true;
 	}

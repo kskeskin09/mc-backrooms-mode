@@ -26,6 +26,7 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.TYPE, (payload, context) -> GlitchEffect.start(payload.durationTicks()));
 		ClientPlayNetworking.registerGlobalReceiver(WakeUpPayload.TYPE, (payload, context) -> WakeUpOverlay.start());
 		ClientPlayNetworking.registerGlobalReceiver(StairwellPayload.TYPE, (payload, context) -> DripAmbience.setMuted(payload.inside()));
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.NoticePayload.TYPE, (payload, context) -> NoticeQueue.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.SirenPayload.TYPE, (payload, context) -> SirenSoundInstance.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
 			if (payload.phase() == 0) TransitionOverlay.startRise();
@@ -56,6 +57,7 @@ public class BackroomsClient implements ClientModInitializer {
 	}
 
 	private static void tick(Minecraft client) {
+		NoticeQueue.tick(client);
 		if (client.player == null || client.level == null) {
 			lastDimension = null;
 			return;

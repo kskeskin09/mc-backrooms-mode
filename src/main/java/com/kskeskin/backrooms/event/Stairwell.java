@@ -118,7 +118,7 @@ public final class Stairwell {
 			if (!locked && inLevel.size() > 1) {
 				for (ServerPlayer p : group) {
 					now.add(p.getUUID());
-					SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"text\":\"" + group.size() + "/" + inLevel.size() + "\"}");
+					Notices.counter(p, group.size(), inLevel.size());
 				}
 			}
 			if (!locked && group.size() == inLevel.size()) lock(level, top);
@@ -126,7 +126,7 @@ public final class Stairwell {
 		for (UUID id : SHOWING_COUNTER) {
 			if (now.contains(id)) continue;
 			ServerPlayer p = server.getPlayerList().getPlayer(id);
-			if (p != null) SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"text\":\"\"}");
+			if (p != null) Notices.clearCounter(p);
 		}
 		SHOWING_COUNTER.clear();
 		SHOWING_COUNTER.addAll(now);

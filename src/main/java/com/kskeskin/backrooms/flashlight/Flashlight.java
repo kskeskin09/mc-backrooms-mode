@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import com.kskeskin.backrooms.event.SilentCommands;
+import com.kskeskin.backrooms.event.Notices;
 
 /**
  * Flashlights, server side.
@@ -86,7 +87,7 @@ public final class Flashlight {
 
 	/** A short note where the x/n counter shows (it fades away by itself). */
 	private static void tell(ServerPlayer player, String key) {
-		SilentCommands.run(player.level().getServer(), "title " + player.getStringUUID() + " actionbar {\"translate\":\"" + key + "\"}");
+		Notices.translated(player, key);
 	}
 
 	/** Switched off: it stays off until switched on again. */

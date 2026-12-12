@@ -32,8 +32,7 @@ public class ExitDoorBlock extends DoorBlock {
 			if (!isOpen(state)) setOpen(player, level, state, pos, true);
 		} else {
 			// somebody already found another exit: everyone leaves together through that one
-			SilentCommands.run(server.getServer(), "title " + player.getStringUUID()
-					+ " actionbar {\"translate\":\"backrooms.exit_elsewhere\"}");
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "backrooms.exit_elsewhere");
 			SilentCommands.run(server.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
 					+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.6 1.6");
 		}

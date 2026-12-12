@@ -3,7 +3,8 @@
   "package": "com.kskeskin.backrooms.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AvatarRendererMixin"
+    "AvatarRendererMixin",
+    "HudAccessor"
   ],
   "injectors": {
     "defaultRequire": 0

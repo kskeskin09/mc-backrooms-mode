@@ -45,6 +45,7 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BlackoutPayload.TYPE, BlackoutPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TransitionPayload.TYPE, TransitionPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.NoticePayload.TYPE, com.kskeskin.backrooms.net.NoticePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.SirenPayload.TYPE, com.kskeskin.backrooms.net.SirenPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StairwellPayload.TYPE, StairwellPayload.CODEC);
 
