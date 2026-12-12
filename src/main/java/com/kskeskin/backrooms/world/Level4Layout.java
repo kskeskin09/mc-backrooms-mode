@@ -47,6 +47,8 @@ public final class Level4Layout {
 	public static final int HALL_CEILING_Y = HALL_FLOOR_Y + 5;
 	public static final int WALL_TOP_Y = 21;
 	public static final int HEIGHT = 32;
+	/** The world goes down to here (the exit stairwell winds about 30 blocks down). */
+	public static final int MIN_Y = -32;
 
 	public static final int WEST_WALL = -18, EAST_WALL = 34;
 	public static final int MAIN_W = 0, MAIN_E = 11;
@@ -69,8 +71,18 @@ public final class Level4Layout {
 
 	/** Exits: one overpass in each direction, this many overpasses away from the arrival. */
 	public static final int EXIT_MIN = 4, EXIT_MAX = 7;
-	/** Exit corridor behind the fire door: 3 wide, this long, then a second door. */
-	public static final int ROOM_DEPTH = 10;
+	/**
+	 * Exit stairwell behind the fire door: a one-block landing, then stairs winding down around a central pillar
+	 * (3x3, one step down per block, 8 per turn) for STEPS steps; the next block is the bottom landing with the second
+	 * door right beside it. No room down there.
+	 */
+	public static final int STEPS = 30;
+	/** Ring around the pillar in (d = blocks outwards from the door, a = z offset), starting next to the landing. */
+	private static final int[][] RING = {{2, 0}, {2, 1}, {3, 1}, {4, 1}, {4, 0}, {4, -1}, {3, -1}, {2, -1}};
+	/** Surface block of step k (k = 0 .. STEPS; STEPS is the bottom landing). */
+	public static int stepY(int k) {
+		return HALL_FLOOR_Y - 1 - k;
+	}
 	public static final int EXIT_DOOR_ROW = 6;
 
 	/** Spacing of things along the platform. */
@@ -146,8 +158,18 @@ public final class Level4Layout {
 
 	/** An exit: the first door (lower half at FLOOR) in the end wall of an overpass, corridor going outwards. */
 	public record Exit(int hall, int x, int z, int out) {
+		/** The second door (lower half): beside the bottom landing, facing away from the pillar. */
 		public int[] bottomDoor() {
-			return new int[]{x + out * (ROOM_DEPTH + 1), HALL_FLOOR_Y + 1, z};
+			int[] c = RING[STEPS % RING.length];
+			int[] o = outward(c);
+			return new int[]{x + out * (c[0] + o[0]), stepY(STEPS) + 1, z + c[1] + o[1]};
+		}
+
+		/** One block further: room to step through the open second door. */
+		public int[] beyondBottomDoor() {
+			int[] c = RING[STEPS % RING.length];
+			int[] o = outward(c);
+			return new int[]{x + out * (c[0] + 2 * o[0]), stepY(STEPS) + 1, z + c[1] + 2 * o[1]};
 		}
 	}
 
@@ -192,10 +214,19 @@ public final class Level4Layout {
 	public Exit roomAt(int x, int z) {
 		Exit e = exitNear(z);
 		if (e != null) {
-			int d = (x - e.x()) * e.out();
-			if (d >= 1 && d <= ROOM_DEPTH + 2 && Math.abs(z - e.z()) <= (d <= ROOM_DEPTH ? 1 : 0)) return e;
+			int d = (x - e.x()) * e.out(), a = z - e.z();
+			if (d == 1 && a == 0) return e;
+			if (d >= 2 && d <= 4 && Math.abs(a) <= 1 && !(d == 3 && a == 0)) return e;
+			int[] b = e.bottomDoor(), c = e.beyondBottomDoor();
+			if ((x == b[0] && z == b[2]) || (x == c[0] && z == c[2])) return e;
 		}
 		return null;
+	}
+
+	/** Direction (d, a) from a ring cell away from the pillar (for corners: along a). */
+	private static int[] outward(int[] c) {
+		if (c[1] != 0) return new int[]{0, c[1]};
+		return new int[]{c[0] - 3, 0};
 	}
 
 	// ---------------------------------------------------------------- arrival
@@ -230,7 +261,7 @@ public final class Level4Layout {
 	 *  'I' white light (exit corridor ceiling)  'k' white floor (exit corridor)
 	 */
 	public char cell(int x, int y, int z) {
-		if (y < 0 || y >= HEIGHT) return ' ';
+		if (y < MIN_Y || y >= HEIGHT) return ' ';
 		int[] hn = hallNear(z);
 		int hall = hn == null ? Integer.MIN_VALUE : hn[0];
 		int h = hn == null ? Integer.MIN_VALUE : hn[1];
@@ -256,7 +287,7 @@ public final class Level4Layout {
 			if ((x == WEST_WALL || x == EAST_WALL) && y <= WALL_TOP_Y + 2) return 'f';
 			return ' ';
 		}
-		if (y <= 4) return 'S';
+		if (y <= 4) return y < 0 ? 'W' : 'S';
 
 		// the stairs, the block and the columns under the overpass
 		if (hn != null) {
@@ -491,26 +522,48 @@ public final class Level4Layout {
 		return ' ';
 	}
 
-	/** Exit corridor: door in the end wall, 3 wide, ROOM_DEPTH long, 3 high, white light ceiling, second door. */
+	/**
+	 * Exit stairwell, inside the retaining wall: landing (d 1), the winding stairs around the pillar (d 3, a 0; lights
+	 * set into it), the bottom landing and the second door. Stair chars: '5' rising north, '6' east, '7' south, '4' west.
+	 */
 	private char exitCell(int x, int y, int z) {
 		if (x > HALL_W && x < HALL_E) return 0;
 		Exit e = exitNear(z);
-		if (e != null) {
-			int d = (x - e.x()) * e.out();
-			int a = z - e.z();
-			if (d < 1 || d > ROOM_DEPTH + 2 || Math.abs(a) > 2) return 0;
-			if (y < HALL_FLOOR_Y || y > HALL_FLOOR_Y + 4) return 0;
-			int ry = y - HALL_FLOOR_Y;
-			if (d <= ROOM_DEPTH && Math.abs(a) <= 1) {
-				if (ry == 0) return 'k';
-				if (ry == 4) return 'I';
-				return ' ';
+		if (e == null) return 0;
+		int d = (x - e.x()) * e.out();
+		int a = z - e.z();
+		if (d < 1 || d > 6 || Math.abs(a) > 4) return 0;
+		int top = HALL_FLOOR_Y + 4; // ceiling of the landing / top of the well
+		if (y > top || y < stepY(STEPS) - 1) return 0;
+		if (d == 1 && a == 0) {
+			if (y == HALL_FLOOR_Y) return 'k';
+			if (y == top) return 'I';
+			return y > HALL_FLOOR_Y ? ' ' : 'W';
+		}
+		if (d == 3 && a == 0) {
+			// the pillar, a light set into it every 4 blocks
+			return Math.floorMod(y - HALL_FLOOR_Y, 4) == 2 && y < top ? 'I' : 'W';
+		}
+		int[] b = e.bottomDoor(), c = e.beyondBottomDoor();
+		if (x == b[0] && z == b[2] && (y == b[1] || y == b[1] + 1)) return y == b[1] ? 'U' : 'V';
+		if (x == c[0] && z == c[2] && (y == c[1] || y == c[1] + 1)) return ' ';
+		for (int r = 0; r < RING.length; r++) {
+			if (RING[r][0] != d || RING[r][1] != a) continue;
+			// the steps in this column of the ring: r, r + 8, r + 16 ...
+			for (int k = r; k <= STEPS; k += RING.length) {
+				int sy = stepY(k);
+				if (y == sy) {
+					if (k == STEPS) return 'k';
+					int[] prev = k == 0 ? new int[]{1, 0} : RING[(k + RING.length - 1) % RING.length];
+					int pd = prev[0] - d, pa = prev[1] - a;
+					int px = pd * e.out();
+					return px > 0 ? '6' : px < 0 ? '4' : pa > 0 ? '7' : '5';
+				}
+				int above = k - RING.length < 0 ? top : stepY(k - RING.length) - 1;
+				if (y > sy && y <= above) return y == top ? 'W' : ' ';
 			}
-			if (d == ROOM_DEPTH + 1 && a == 0 && (ry == 1 || ry == 2)) return ry == 1 ? 'U' : 'V';
-			// a step of room behind the second door (to walk into once it is open)
-			if (d == ROOM_DEPTH + 2 && a == 0 && (ry == 1 || ry == 2)) return ' ';
 			return 'W';
 		}
-		return 0;
+		return 'W';
 	}
 }

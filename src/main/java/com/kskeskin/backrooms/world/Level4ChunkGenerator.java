@@ -160,6 +160,11 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['1'] = door(ModBlocks.STAFF_DOOR, Direction.SOUTH, false);
 		p['2'] = door(ModBlocks.STAFF_DOOR, Direction.SOUTH, true);
 		p['I'] = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
+		// exit stairwell steps (the high side towards the step above)
+		p['5'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.NORTH);
+		p['6'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.EAST);
+		p['7'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.SOUTH);
+		p['4'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.WEST);
 		p['k'] = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
 		// exit doors face outwards; 'E'/'F' and 'U'/'V' are resolved per position (west or east end)
 		palette = p;
@@ -169,10 +174,12 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 	/** Block state for a cell (exit doors depend on which end of the overpass they are in). */
 	public static BlockState stateAt(Level4Layout layout, int x, int y, int z) {
 		char c = layout.cell(x, y, z);
-		if (c == 'E' || c == 'F' || c == 'U' || c == 'V') {
+		if (c == 'E' || c == 'F') {
 			Direction out = x < Level4Layout.MAIN_W ? Direction.WEST : Direction.EAST;
-			return door(ModBlocks.FIRE_DOOR, out, c == 'F' || c == 'V');
+			return door(ModBlocks.FIRE_DOOR, out, c == 'F');
 		}
+		// the door at the bottom of the stairwell leads on to the north
+		if (c == 'U' || c == 'V') return door(ModBlocks.FIRE_DOOR, Direction.NORTH, c == 'V');
 		return c < 128 ? palette()[c] : Blocks.AIR.defaultBlockState();
 	}
 
@@ -184,7 +191,7 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		for (int lx = 0; lx < 16; lx++) {
 			for (int lz = 0; lz < 16; lz++) {
 				int x = baseX + lx, z = baseZ + lz;
-				for (int y = 0; y < Level4Layout.HEIGHT; y++) {
+				for (int y = Level4Layout.MIN_Y; y < Level4Layout.HEIGHT; y++) {
 					BlockState s = stateAt(layout, x, y, z);
 					if (s.isAir()) continue;
 					LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
@@ -201,7 +208,7 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getGenDepth() {
-		return Level4Layout.HEIGHT;
+		return Level4Layout.HEIGHT - Level4Layout.MIN_Y;
 	}
 
 	@Override
@@ -211,7 +218,7 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getMinY() {
-		return 0;
+		return Level4Layout.MIN_Y;
 	}
 
 	@Override
@@ -221,9 +228,9 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
-		BlockState[] col = new BlockState[Level4Layout.HEIGHT];
-		for (int y = 0; y < col.length; y++) col[y] = stateAt(LayoutHolder.level4(), x, y, z);
-		return new NoiseColumn(0, col);
+		BlockState[] col = new BlockState[Level4Layout.HEIGHT - Level4Layout.MIN_Y];
+		for (int y = 0; y < col.length; y++) col[y] = stateAt(LayoutHolder.level4(), x, y + Level4Layout.MIN_Y, z);
+		return new NoiseColumn(Level4Layout.MIN_Y, col);
 	}
 
 	@Override

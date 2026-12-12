@@ -82,10 +82,9 @@ public final class Level4 {
 	/** May the door whose lower half is at {@code lower} be opened now? (STAFF doors: never.) */
 	public static boolean canOpen(ServerLevel level, BlockPos lower) {
 		Level4Layout layout = LayoutHolder.level4();
-		if (lower.getY() != Level4Layout.HALL_FLOOR_Y + 1) return false;
-		if (layout.exitWithDoor(lower.getX(), lower.getZ()) != null) return !isLocked(level, lower) && Backrooms.isExitAllowed(level, lower);
+		if (isTopDoor(lower)) return !isLocked(level, lower) && Backrooms.isExitAllowed(level, lower);
 		Level4Layout.Exit e = layout.exitWithBottomDoor(lower.getX(), lower.getZ());
-		return e != null && isLocked(level, doorPos(e));
+		return e != null && lower.getY() == e.bottomDoor()[1] && isLocked(level, doorPos(e));
 	}
 
 	/** Everyone is in: the first door swings shut without a sound and is locked from now on. */
@@ -120,15 +119,14 @@ public final class Level4 {
 
 	/** Is the player inside an exit corridor (past its first door)? */
 	public static boolean inExitRoom(ServerPlayer p) {
-		return LayoutHolder.level4().roomAt(p.getBlockX(), p.getBlockZ()) != null && p.getBlockY() > Level4Layout.HALL_FLOOR_Y;
+		return LayoutHolder.level4().roomAt(p.getBlockX(), p.getBlockZ()) != null && p.getBlockY() <= Level4Layout.HALL_FLOOR_Y + 3;
 	}
 
 	private static void exits(MinecraftServer server, ServerLevel level, List<ServerPlayer> inLevel) {
 		Level4Layout layout = LayoutHolder.level4();
 		Map<BlockPos, List<ServerPlayer>> inside = new HashMap<>();
 		for (ServerPlayer p : inLevel) {
-			int y = p.getBlockY();
-			if (y <= Level4Layout.HALL_FLOOR_Y || y > Level4Layout.HALL_FLOOR_Y + 3) continue;
+			if (!inExitRoom(p)) continue;
 			Level4Layout.Exit e = layout.roomAt(p.getBlockX(), p.getBlockZ());
 			if (e == null) continue;
 			BlockPos top = doorPos(e);
@@ -157,10 +155,11 @@ public final class Level4 {
 		SHOWING_COUNTER.addAll(now);
 	}
 
-	/** Through the open second door: Level 5 is not there yet. */
+	/** Through the open door at the bottom of the stairs: Level 5 is not there yet. */
 	private static void atBottomDoor(MinecraftServer server, Level4Layout.Exit e, ServerPlayer p) {
-		int d = (p.getBlockX() - e.x()) * e.out();
-		if (p.getBlockZ() != e.z() || d < Level4Layout.ROOM_DEPTH + 1) return;
+		int[] b = e.bottomDoor(), c = e.beyondBottomDoor();
+		boolean there = (p.getBlockX() == b[0] && p.getBlockZ() == b[2]) || (p.getBlockX() == c[0] && p.getBlockZ() == c[2]);
+		if (!there || Math.abs(p.getBlockY() - b[1]) > 1) return;
 		int now = server.getTickCount();
 		Integer last = TOLD_SOON.get(p.getUUID());
 		if (last != null && now - last < 100) return;
@@ -224,10 +223,12 @@ public final class Level4 {
 		Level4Layout.Exit e = LayoutHolder.level4().exitWithDoor(top.getX(), top.getZ());
 		int[] bd = e.bottomDoor();
 		BlockPos bottom = new BlockPos(bd[0], bd[1], bd[2]);
-		BlockPos inRoom = top.offset(2 * e.out(), 0, 0);
+		BlockPos inRoom = top.offset(e.out(), 0, 0);
+		BlockPos firstStep = top.offset(2 * e.out(), -2, 0);
 		boolean ok = l4.getBlockState(top).is(ModBlocks.FIRE_DOOR) && l4.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
 				&& l4.getBlockState(inRoom).isAir() && l4.getBlockState(top.offset(-e.out(), 0, 0)).isAir()
-				&& l4.getBlockState(inRoom.above(3)).is(ModBlocks.WHITE_ROOM_LIGHT)
+				&& l4.getBlockState(firstStep).getBlock() instanceof net.minecraft.world.level.block.StairBlock
+				&& bottom.getY() < Level4Layout.HALL_FLOOR_Y - 25
 				&& canOpen(l4, top) && !canOpen(l4, bottom);
 		return (ok ? "L4_EXITROOM_OK " : "L4_EXITROOM_BAD ") + top + " " + l4.getBlockState(top) + " bottom " + l4.getBlockState(bottom) + " room " + l4.getBlockState(inRoom);
 	}
