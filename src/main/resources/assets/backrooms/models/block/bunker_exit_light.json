@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "backrooms:block/bunker_exit_light",
+    "side": "backrooms:block/bunker_wall_upper",
+    "particle": "backrooms:block/bunker_wall_upper"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"texture": "#side", "cullface": "down"},
+        "up": {"texture": "#side", "cullface": "up"},
+        "south": {"texture": "#side", "cullface": "south"},
+        "west": {"texture": "#side", "cullface": "west"},
+        "east": {"texture": "#side", "cullface": "east"}
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "light_emission": 15,
+      "shade": false,
+      "faces": {
+        "north": {"texture": "#front", "cullface": "north"}
+      }
+    }
+  ]
+}

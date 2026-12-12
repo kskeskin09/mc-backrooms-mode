@@ -395,7 +395,7 @@ public final class Level3Layout {
 			"IT KILLED EVERYBODY",
 			"RUN AWAY",
 			"IT'S COMING FOR YOU",
-			"I'D RATHER HAVE THE BOMBS",
+			"I'D RATHER DIE BY THE BOMBS",
 			"IT KILLED MY FAMILY",
 			"IT CAN'T MOVE IN THE LIGHT",
 	};

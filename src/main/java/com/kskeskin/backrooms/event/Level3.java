@@ -81,15 +81,19 @@ public final class Level3 {
 	/** Lamps within this many blocks of a player are switched with the power. */
 	private static final int LAMP_RANGE = 64;
 	/** 8 % of 20 sanity points a minute (Kerem), applied every second. */
-	private static final float DARK_DRAIN_PER_SECOND = 1.6F / 60.0F;
+	private static final float DARK_DRAIN_PER_SECOND = 1.0F / 60.0F;
 
 	private static final Random RANDOM = new Random();
 
-	private enum Phase { ON, FLICKER, OFF, RESTORE }
+	private enum Phase { ON, SIREN, OFF, RESTORE }
+	/** The air-raid siren starts this long before the lights go out. */
+	private static final int SIREN_LEAD = 60;
+	/** The siren is sounding (from the warning until the power is back). */
+	private static boolean siren;
 
 	private static Phase phase = Phase.ON;
 	private static int phaseLeft = -1;
-	/** Alternating off/on durations of the current flicker (FLICKER: starts with off; RESTORE: starts with on). */
+	/** Alternating on/off durations of the restore stutter (starts with on). */
 	private static int[] pattern = new int[0];
 	private static int patternIndex;
 	private static boolean lightsOn = true;
@@ -124,6 +128,7 @@ public final class Level3 {
 			phase = Phase.ON;
 			phaseLeft = -1;
 			lightsOn = true;
+			siren = false;
 			DARK_LAMPS.clear();
 			SENT.clear();
 			SHOWING_COUNTER.clear();
@@ -258,9 +263,10 @@ public final class Level3 {
 	private static void power(MinecraftServer server, ServerLevel level, List<ServerPlayer> inLevel) {
 		if (inLevel.isEmpty()) {
 			// nobody here: everything back to normal for whoever comes next
-			if (phase != Phase.ON || !lightsOn) {
+			if (phase != Phase.ON || !lightsOn || siren) {
 				phase = Phase.ON;
 				phaseLeft = -1;
+				siren = false;
 				setLights(level, inLevel, true);
 			}
 			return;
@@ -269,35 +275,18 @@ public final class Level3 {
 		switch (phase) {
 			case ON -> {
 				if (--phaseLeft > 0) return;
-				// the power fails: a few quick flickers, then out
-				int blinks = 3 + RANDOM.nextInt(3);
-				pattern = new int[2 * blinks];
-				for (int i = 0; i < blinks; i++) {
-					pattern[2 * i] = 2 + RANDOM.nextInt(4);
-					pattern[2 * i + 1] = 2 + RANDOM.nextInt(6);
-				}
-				patternIndex = 0;
-				phase = Phase.FLICKER;
-				phaseLeft = pattern[0];
-				setLights(level, inLevel, false);
-				sound(level, inLevel, "backrooms:light_flicker_off", 0.6F, true);
+				// the air-raid siren starts, the lights are still on for a moment
+				phase = Phase.SIREN;
+				phaseLeft = SIREN_LEAD;
+				siren = true;
 			}
-			case FLICKER -> {
+			case SIREN -> {
 				if (--phaseLeft > 0) return;
-				patternIndex++;
-				if (patternIndex >= pattern.length) {
-					// "pat": everything goes dark
-					phase = Phase.OFF;
-					phaseLeft = seconds(20, 6, 10, 40);
-					setLights(level, inLevel, false);
-					sound(level, inLevel, "backrooms:power_cut", 1.0F, false);
-					return;
-				}
-				boolean on = patternIndex % 2 == 1;
-				phaseLeft = pattern[patternIndex];
-				// the last on-moment of the flicker is cut short: then the final "pat"
-				setLights(level, inLevel, on);
-				sound(level, inLevel, on ? "backrooms:light_flicker_on" : "backrooms:light_flicker_off", 0.6F, true);
+				// "pat": everything goes dark, the siren goes on
+				phase = Phase.OFF;
+				phaseLeft = seconds(20, 6, 10, 40);
+				setLights(level, inLevel, false);
+				sound(level, inLevel, "backrooms:power_cut", 1.0F, false);
 			}
 			case OFF -> {
 				if (--phaseLeft > 0) {
@@ -310,6 +299,7 @@ public final class Level3 {
 				patternIndex = 0;
 				phase = Phase.RESTORE;
 				phaseLeft = pattern[0];
+				siren = false;
 				setLights(level, inLevel, true);
 				sound(level, inLevel, "backrooms:power_on", 1.0F, false);
 			}
@@ -385,11 +375,11 @@ public final class Level3 {
 			if (!Backrooms.isInLevel3(p)) continue;
 			present.add(p.getUUID());
 			boolean torch = Flashlight.isOn(p);
-			int state = (lightsOn ? 1 : 0) | (torch ? 2 : 0);
+			int state = (lightsOn ? 1 : 0) | (torch ? 2 : 0) | (siren ? 4 : 0);
 			Integer old = SENT.get(p.getUUID());
 			if (old != null && old == state) continue;
 			SENT.put(p.getUUID(), state);
-			ServerPlayNetworking.send(p, new Level3LightsPayload(lightsOn, torch));
+			ServerPlayNetworking.send(p, new Level3LightsPayload(lightsOn, torch, siren));
 		}
 		SENT.keySet().retainAll(present);
 	}
@@ -695,7 +685,7 @@ public final class Level3 {
 		BlockPos inRoom = top.offset(2 * e.intoX(), 0, 2 * e.intoZ());
 		boolean ok = l3.getBlockState(top).is(ModBlocks.FIRE_DOOR) && l3.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
 				&& l3.getBlockState(inRoom).isAir() && l3.getBlockState(top.offset(-e.intoX(), 0, -e.intoZ())).isAir()
-				&& l3.getBlockState(top.above(2)).is(ModBlocks.EXIT_SIGN)
+				&& l3.getBlockState(top.above(2)).is(ModBlocks.BUNKER_EXIT_LIGHT)
 				&& canOpen(l3, top) && !canOpen(l3, bottom);
 		return (ok ? "L3_EXITROOM_OK " : "L3_EXITROOM_BAD ") + top + " " + l3.getBlockState(top) + " bottom " + l3.getBlockState(bottom) + " room " + l3.getBlockState(inRoom);
 	}

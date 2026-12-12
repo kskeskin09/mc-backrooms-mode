@@ -84,6 +84,9 @@ public final class ModBlocks {
 	/** Side tubes of a fitting (they glow but give no light of their own). */
 	public static final Block BUNKER_LIGHT_SIDE = register("bunker_light_side", com.kskeskin.backrooms.block.BunkerLightBlock::new,
 			props(MapColor.SNOW, SoundType.GLASS));
+	/** Bright green EXIT light over the Level 3 exit fire door: seen from 15 blocks away in the dark. */
+	public static final Block BUNKER_EXIT_LIGHT = register("bunker_exit_light", WallDecalLikeBlock::new,
+			props(MapColor.COLOR_GREEN, SoundType.GLASS).lightLevel(state -> 12));
 	/** Upper wall with red painted writing on it. */
 	public static final Block BUNKER_WRITING = register("bunker_writing", com.kskeskin.backrooms.block.BunkerWritingBlock::new,
 			props(MapColor.QUARTZ, SoundType.STONE));

@@ -20,9 +20,10 @@ public class FogRendererMixin {
 	private static void backrooms$darken(FogData data) {
 		float end = Level3Client.fogEnd();
 		if (data == null || end < 0) return;
-		data.environmentalStart = 0.0F;
+		float start = Level3Client.fogStart();
+		data.environmentalStart = start;
 		data.environmentalEnd = Math.min(data.environmentalEnd, end);
-		data.renderDistanceStart = 0.0F;
+		data.renderDistanceStart = start;
 		data.renderDistanceEnd = Math.min(data.renderDistanceEnd, end);
 		data.skyEnd = Math.min(data.skyEnd, end);
 		data.cloudEnd = Math.min(data.cloudEnd, end);

@@ -121,7 +121,7 @@ public class Level3ChunkGenerator extends ChunkGenerator {
 						case Level3Layout.R_DOOR -> {
 							col[F + 1] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
 							col[F + 2] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
-							col[F + 3] = ModBlocks.EXIT_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, into.getOpposite());
+							col[F + 3] = ModBlocks.BUNKER_EXIT_LIGHT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, into.getOpposite());
 						}
 						case Level3Layout.R_ROOM -> {
 							for (int y = F + 1; y <= F + Level3Layout.ROOM_HEIGHT; y++) col[y] = air;

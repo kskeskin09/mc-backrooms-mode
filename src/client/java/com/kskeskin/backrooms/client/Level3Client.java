@@ -1,6 +1,14 @@
 package com.kskeskin.backrooms.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import com.kskeskin.backrooms.ModBlocks;
 
 import com.kskeskin.backrooms.event.Backrooms;
 import com.kskeskin.backrooms.net.Level3LightsPayload;
@@ -16,6 +24,12 @@ public final class Level3Client {
 
 	private static boolean lightsOn = true;
 	private static boolean torch;
+	private static boolean siren;
+	/** The green EXIT light over an exit door can be seen from this far in the dark. */
+	public static final float EXIT_SIGHT = 15.0F;
+	/** Distance to an EXIT light in view (or -1), and the smoothed fog that lets it show through the dark. */
+	private static float exitDistance = -1.0F;
+	private static float exitFog = -1.0F;
 
 	private Level3Client() {
 	}
@@ -23,6 +37,7 @@ public final class Level3Client {
 	static void receive(Level3LightsPayload payload) {
 		lightsOn = payload.on();
 		torch = payload.torch();
+		siren = payload.siren();
 	}
 
 	static boolean inLevel3() {
@@ -38,13 +53,58 @@ public final class Level3Client {
 	/** Fog end distance to force, or -1 for none. */
 	public static float fogEnd() {
 		if (!inLevel3() || lightsOn) return -1.0F;
-		return torch ? TORCH_SIGHT : DARK_SIGHT;
+		float base = torch ? TORCH_SIGHT : DARK_SIGHT;
+		return exitFog > 0 ? Math.max(base, exitFog + 8.0F) : base;
+	}
+
+	/**
+	 * Fog start: normally right at the eye; with an EXIT light in view it starts just short of it, so the light (and
+	 * whatever it lights up) shows through the dark while unlit tunnel stays black.
+	 */
+	public static float fogStart() {
+		if (!inLevel3() || lightsOn || exitFog <= 0) return 0.0F;
+		return Math.max(0.0F, exitFog - 3.0F);
+	}
+
+	/** The nearest EXIT light within sight range that the player can see (not behind a wall), or -1. */
+	private static float findExitLight(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null) return -1.0F;
+		Vec3 eye = player.getEyePosition();
+		BlockPos c = player.blockPosition();
+		int r = (int) EXIT_SIGHT;
+		float best = -1.0F;
+		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 4, r))) {
+			if (!client.level.getBlockState(pos).is(ModBlocks.BUNKER_EXIT_LIGHT)) continue;
+			Vec3 target = Vec3.atCenterOf(pos);
+			float d = (float) eye.distanceTo(target);
+			if (d > EXIT_SIGHT || (best >= 0 && d >= best)) continue;
+			// aim just short of the light's front: the light block itself is solid
+			Vec3 to = target.add(eye.subtract(target).normalize().scale(0.6));
+			BlockHitResult hit = client.level.clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			if (hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(pos)) best = d;
+		}
+		return best;
 	}
 
 	static void tick(Minecraft client) {
 		if (!inLevel3()) {
 			lightsOn = true;
 			torch = false;
+			siren = false;
+		}
+		Level3SirenSound.tickSiren(client, inLevel3() && siren);
+		if (!inLevel3() || lightsOn) {
+			exitDistance = -1.0F;
+			exitFog = -1.0F;
+			return;
+		}
+		if (client.player != null && client.player.tickCount % 5 == 0) exitDistance = findExitLight(client);
+		// ease the fog towards the light instead of jumping
+		if (exitDistance < 0) {
+			exitFog = -1.0F;
+		} else {
+			exitFog = exitFog < 0 ? exitDistance : exitFog + (exitDistance - exitFog) * 0.3F;
 		}
 	}
 }
