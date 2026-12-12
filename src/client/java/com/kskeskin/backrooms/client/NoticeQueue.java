@@ -7,7 +7,7 @@ import java.util.Iterator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-import com.kskeskin.backrooms.client.mixin.GuiAccessor;
+import com.kskeskin.backrooms.client.mixin.HudAccessor;
 import com.kskeskin.backrooms.net.NoticePayload;
 
 /**
@@ -32,7 +32,7 @@ public final class NoticeQueue {
 		if (payload.clear()) {
 			QUEUE.removeIf(n -> !channel.isEmpty() && n.channel().equals(channel));
 			if (current != null && !channel.isEmpty() && current.channel().equals(channel)) {
-				GuiAccessor gui = (GuiAccessor) client.gui;
+				HudAccessor gui = (HudAccessor) client.gui.hud;
 				gui.backrooms$setOverlayMessageTime(Math.min(gui.backrooms$getOverlayMessageTime(), 20)); // fade out
 			}
 			return;
@@ -42,11 +42,11 @@ public final class NoticeQueue {
 			// same note again, or the counter changed: update in place; keep it up only while nothing waits
 			current = note;
 			if (QUEUE.isEmpty()) {
-				client.gui.setOverlayMessage(note.text(), false);
+				client.gui.hud.setOverlayMessage(note.text(), false);
 			} else {
 				int left = time(client);
-				client.gui.setOverlayMessage(note.text(), false);
-				((GuiAccessor) client.gui).backrooms$setOverlayMessageTime(left);
+				client.gui.hud.setOverlayMessage(note.text(), false);
+				((HudAccessor) client.gui.hud).backrooms$setOverlayMessageTime(left);
 			}
 			return;
 		}
@@ -76,12 +76,12 @@ public final class NoticeQueue {
 	}
 
 	private static int time(Minecraft client) {
-		return ((GuiAccessor) client.gui).backrooms$getOverlayMessageTime();
+		return ((HudAccessor) client.gui.hud).backrooms$getOverlayMessageTime();
 	}
 
 	private static void show(Minecraft client, Note note) {
 		current = note;
-		client.gui.setOverlayMessage(note.text(), false);
+		client.gui.hud.setOverlayMessage(note.text(), false);
 	}
 
 	public static void tick(Minecraft client) {
@@ -91,7 +91,7 @@ public final class NoticeQueue {
 			return;
 		}
 		if (current == null) return;
-		GuiAccessor gui = (GuiAccessor) client.gui;
+		HudAccessor gui = (HudAccessor) client.gui.hud;
 		int time = gui.backrooms$getOverlayMessageTime();
 		if (time > 0 && !QUEUE.isEmpty()) {
 			// something is waiting: the rest of this note runs at double speed (vanilla takes one tick off, we another)

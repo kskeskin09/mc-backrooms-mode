@@ -25,13 +25,6 @@ jobs:
       - run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
-      - name: javap Gui (temp)
-        if: always()
-        run: |
-          j=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/minecraft-clientonly-deobf-26.3.jar
-          javap -p -cp "$j" net.minecraft.client.gui.Gui | grep -iv "static final" | head -150
-          unzip -l "$j" | grep -iE "actionbar|overlaymessage|hud/" | head -40
-          for c in $(unzip -l "$j" | awk '{print $4}' | grep '^net/minecraft/client/gui/.*\.class$' | sed 's/\.class$//;s#/#.#g'); do javap -p -cp "$j" $c 2>/dev/null | grep -iE "overlayMessage|actionBar" | sed "s#^#$c: #"; done | head -40
       - name: upload jar
         uses: actions/upload-artifact@v7
         with:
