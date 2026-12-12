@@ -67,12 +67,3 @@ jar {
 tasks.named('runServer') {
 	standardInput = System.in
 }
-
-tasks.register('printCp') {
-	def m = sourceSets.main.compileClasspath
-	def c = sourceSets.client.compileClasspath
-	doLast {
-		println "CP_MAIN=" + m.asPath
-		println "CP_CLIENT=" + c.asPath
-	}
-}
