@@ -53,7 +53,7 @@ public final class ModAttachments {
 	public static final AttachmentType<Float> LEVEL0_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level0_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
 
-	/** On players: the level they are in now (0 = Level 0, 1 = Level 1). There is no way back to a previous level. */
+	/** On players: the level they are in now (0 = Level 0, 1 = Level 1, 2 = Level 2). There is no way back to a previous level. */
 	public static final AttachmentType<Integer> CURRENT_LEVEL = AttachmentRegistry.create(
 			BackroomsMod.id("current_level"), builder -> builder.persistent(Codec.INT).copyOnDeath());
 
@@ -62,6 +62,12 @@ public final class ModAttachments {
 			BackroomsMod.id("level1_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
 	public static final AttachmentType<Float> LEVEL1_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level1_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
+
+	/** On players: their spawn point in Level 2 = where they appeared after the Level 1 stairwell. */
+	public static final AttachmentType<BlockPos> LEVEL2_SPAWN = AttachmentRegistry.create(
+			BackroomsMod.id("level2_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
+	public static final AttachmentType<Float> LEVEL2_SPAWN_YAW = AttachmentRegistry.create(
+			BackroomsMod.id("level2_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
 
 	/** On players: already got a hazmat suit put in the barrel (so nobody gets two). */
 	public static final AttachmentType<Boolean> GOT_SUIT = AttachmentRegistry.create(
