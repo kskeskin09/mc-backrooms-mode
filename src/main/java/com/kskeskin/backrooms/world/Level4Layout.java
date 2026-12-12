@@ -79,19 +79,8 @@ public final class Level4Layout {
 	public static final float ARRIVAL_YAW = 180.0F; // facing north
 
 	private final long seed;
-	/** Exit overpass index going north (negative) and south (positive); side -1 = west end, +1 = east end. */
-	private final int exitNorth, exitSouth, sideNorth, sideSouth;
-
 	public Level4Layout(long seed) {
 		this.seed = seed;
-		long h = mix(seed ^ 0x4C4556454C34L);
-		exitNorth = -(EXIT_MIN + (int) Math.floorMod(h, EXIT_MAX - EXIT_MIN + 1));
-		h = mix(h);
-		exitSouth = EXIT_MIN + (int) Math.floorMod(h, EXIT_MAX - EXIT_MIN + 1);
-		h = mix(h);
-		sideNorth = (h & 1) == 0 ? -1 : 1;
-		h = mix(h);
-		sideSouth = (h & 1) == 0 ? -1 : 1;
 	}
 
 	public long seed() {
@@ -123,19 +112,36 @@ public final class Level4Layout {
 		return null;
 	}
 
-	/** Which end of overpass i has the exit door: -1 west, +1 east, 0 none. */
+	/** Overpasses after an exit before the next one may have one: 2..4 (never two in a row). */
+	public static final int EXIT_GAP_MIN = 2, EXIT_GAP_MAX = 4;
+
+	private long rnd(int dir, int n) {
+		return mix(seed ^ 0x4C4556454C34L ^ (dir * 0x9E3779B97F4A7C15L) ^ (n * 0xC2B2AE3D27D4EB4FL));
+	}
+
+	/**
+	 * Which end of overpass i has an exit door: -1 west, +1 east, 0 none. In both directions the first exit is
+	 * EXIT_MIN..EXIT_MAX overpasses away (1.6-2.8 km), after that more follow every 2-4 overpasses (never in two
+	 * overpasses in a row, never at both ends of one), random per world.
+	 */
 	public int exitSide(int i) {
-		if (i == exitNorth) return sideNorth;
-		if (i == exitSouth) return sideSouth;
-		return 0;
+		if (i == 0) return 0;
+		int dir = i < 0 ? -1 : 1, k = Math.abs(i);
+		int at = EXIT_MIN + (int) Math.floorMod(rnd(dir, 0), EXIT_MAX - EXIT_MIN + 1);
+		int n = 0;
+		while (at < k) {
+			n++;
+			at += EXIT_GAP_MIN + (int) Math.floorMod(rnd(dir, n), EXIT_GAP_MAX - EXIT_GAP_MIN + 1);
+		}
+		if (at != k) return 0;
+		return (rnd(dir, 1000 + n) & 1) == 0 ? -1 : 1;
 	}
 
-	public int exitNorthIndex() {
-		return exitNorth;
-	}
-
-	public int exitSouthIndex() {
-		return exitSouth;
+	/** The first exit overpass going north (negative index) or south. */
+	public int firstExit(int dir) {
+		int i = dir;
+		while (exitSide(i) == 0) i += dir;
+		return i;
 	}
 
 	/** An exit: the first door (lower half at FLOOR) in the end wall of an overpass, corridor going outwards. */
@@ -152,30 +158,40 @@ public final class Level4Layout {
 	}
 
 	public Exit exitNorth() {
-		return exit(exitNorth);
+		return exit(firstExit(-1));
 	}
 
 	public Exit exitSouth() {
-		return exit(exitSouth);
+		return exit(firstExit(1));
 	}
 
-	/** The exit whose first door is at (x, z) (lower half at HALL_FLOOR_Y + 1), or null. */
-	public Exit exitWithDoor(int x, int z) {
-		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) if (e.x() == x && e.z() == z) return e;
-		return null;
-	}
-
-	public Exit exitWithBottomDoor(int x, int z) {
-		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) {
-			int[] b = e.bottomDoor();
-			if (b[0] == x && b[2] == z) return e;
+	/** The exit of the overpass near z, or null. */
+	private Exit exitNear(int z) {
+		int i0 = Math.floorDiv(z + HALL_SPACING / 2, HALL_SPACING);
+		for (int i = i0 - 1; i <= i0 + 1; i++) {
+			int h = z - hallZ(i);
+			if (h >= -2 && h <= HALL_DEPTH + 2) return exit(i);
 		}
 		return null;
 	}
 
+	/** The exit whose first door is at (x, z) (lower half at HALL_FLOOR_Y + 1), or null. */
+	public Exit exitWithDoor(int x, int z) {
+		Exit e = exitNear(z);
+		return e != null && e.x() == x && e.z() == z ? e : null;
+	}
+
+	public Exit exitWithBottomDoor(int x, int z) {
+		Exit e = exitNear(z);
+		if (e == null) return null;
+		int[] b = e.bottomDoor();
+		return b[0] == x && b[2] == z ? e : null;
+	}
+
 	/** The exit corridor (past its first door, up to and including the second door) containing (x, z), or null. */
 	public Exit roomAt(int x, int z) {
-		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) {
+		Exit e = exitNear(z);
+		if (e != null) {
 			int d = (x - e.x()) * e.out();
 			if (d >= 1 && d <= ROOM_DEPTH + 2 && Math.abs(z - e.z()) <= (d <= ROOM_DEPTH ? 1 : 0)) return e;
 		}
@@ -477,11 +493,13 @@ public final class Level4Layout {
 
 	/** Exit corridor: door in the end wall, 3 wide, ROOM_DEPTH long, 3 high, white light ceiling, second door. */
 	private char exitCell(int x, int y, int z) {
-		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) {
+		if (x > HALL_W && x < HALL_E) return 0;
+		Exit e = exitNear(z);
+		if (e != null) {
 			int d = (x - e.x()) * e.out();
 			int a = z - e.z();
-			if (d < 1 || d > ROOM_DEPTH + 2 || Math.abs(a) > 2) continue;
-			if (y < HALL_FLOOR_Y || y > HALL_FLOOR_Y + 4) continue;
+			if (d < 1 || d > ROOM_DEPTH + 2 || Math.abs(a) > 2) return 0;
+			if (y < HALL_FLOOR_Y || y > HALL_FLOOR_Y + 4) return 0;
 			int ry = y - HALL_FLOOR_Y;
 			if (d <= ROOM_DEPTH && Math.abs(a) <= 1) {
 				if (ry == 0) return 'k';
