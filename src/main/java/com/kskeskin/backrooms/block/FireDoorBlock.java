@@ -37,8 +37,7 @@ public class FireDoorBlock extends DoorBlock {
 		if (canOpen) {
 			if (!isOpen(state)) setOpen(player, level, state, pos, true);
 		} else {
-			SilentCommands.run(server.getServer(), "title " + player.getStringUUID()
-					+ " actionbar {\"translate\":\"block.backrooms.exit_door.locked\"}");
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "block.backrooms.exit_door.locked");
 			SilentCommands.run(server.getServer(), "playsound minecraft:block.iron_door.close block " + player.getStringUUID()
 					+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.5 1.4");
 		}

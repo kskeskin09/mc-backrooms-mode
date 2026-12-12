@@ -93,13 +93,13 @@ public final class LevelTransition {
 		for (ServerPlayer p : inside) {
 			now.add(p.getUUID());
 			if (inLevel.size() > 1) {
-				SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"text\":\"" + inside.size() + "/" + inLevel.size() + "\"}");
+				Notices.counter(p, inside.size(), inLevel.size());
 			}
 		}
 		for (UUID id : SHOWING_COUNTER) {
 			if (now.contains(id)) continue;
 			ServerPlayer p = server.getPlayerList().getPlayer(id);
-			if (p != null) SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"text\":\"\"}");
+			if (p != null) Notices.clearCounter(p);
 		}
 		SHOWING_COUNTER.clear();
 		SHOWING_COUNTER.addAll(now);

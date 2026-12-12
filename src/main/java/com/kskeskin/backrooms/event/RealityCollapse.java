@@ -109,8 +109,7 @@ public final class RealityCollapse {
 				return InteractionResult.PASS;
 			}
 			if (!level.isClientSide() && level.getServer() != null) {
-				SilentCommands.run(level.getServer(), "title " + player.getStringUUID()
-						+ " actionbar {\"translate\":\"block.backrooms.exit_door.locked\"}");
+				if (player instanceof ServerPlayer sp) Notices.translated(sp, "block.backrooms.exit_door.locked");
 				SilentCommands.run(level.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
 						+ " " + hit.getBlockPos().getX() + " " + hit.getBlockPos().getY() + " " + hit.getBlockPos().getZ() + " 0.6 1.6");
 			}
