@@ -52,6 +52,7 @@ public final class LevelTransition {
 		ServerTickEvents.END_SERVER_TICK.register(Stairwell::tick);
 		Level2.init();
 		Level3.init();
+		Level4.init();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SHOWING_COUNTER.clear();
 			moving = null;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "right=false": {
+      "model": "backrooms:block/station_sign_left"
+    },
+    "right=true": {
+      "model": "backrooms:block/station_sign_right"
+    }
+  }
+}

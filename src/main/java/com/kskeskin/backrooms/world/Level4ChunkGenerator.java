@@ -1,0 +1,232 @@
+package com.kskeskin.backrooms.world;
+
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.phys.AABB;
+
+import com.kskeskin.backrooms.BackroomsMod;
+import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.block.StationSignBlock;
+
+/** Chunk generator for Level 4, the empty train station: turns {@link Level4Layout#cell} into blocks. */
+public class Level4ChunkGenerator extends ChunkGenerator {
+	public static final ResourceKey<Biome> BIOME = ResourceKey.create(Registries.BIOME, BackroomsMod.id("level4"));
+
+	public static final MapCodec<Level4ChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
+			instance.group(RegistryOps.retrieveGetter(Registries.BIOME))
+					.apply(instance, instance.stable(Level4ChunkGenerator::new)));
+
+	private static volatile BlockState[] palette;
+
+	public Level4ChunkGenerator(HolderGetter<Biome> biomes) {
+		super(new FixedBiomeSource(biomes.getOrThrow(BIOME)));
+	}
+
+	@Override
+	protected MapCodec<? extends ChunkGenerator> codec() {
+		return CODEC;
+	}
+
+	/** A vanilla block by id, or the fallback if this version doesn't have it (names change between versions). */
+	private static BlockState vanilla(String id, Block fallback) {
+		Identifier key = Identifier.withDefaultNamespace(id);
+		return BuiltInRegistries.BLOCK.containsKey(key) ? BuiltInRegistries.BLOCK.getValue(key).defaultBlockState() : fallback.defaultBlockState();
+	}
+
+	private static BlockState with(BlockState s, BooleanProperty p, boolean v) {
+		return s.hasProperty(p) ? s.setValue(p, v) : s;
+	}
+
+	/** Panes / bars joined along an axis (the generator places them without neighbour updates). */
+	private static BlockState joined(BlockState s, Direction.Axis axis) {
+		boolean x = axis == Direction.Axis.X;
+		s = with(s, BlockStateProperties.EAST, x);
+		s = with(s, BlockStateProperties.WEST, x);
+		s = with(s, BlockStateProperties.NORTH, !x);
+		return with(s, BlockStateProperties.SOUTH, !x);
+	}
+
+	private static BlockState chain(Direction.Axis axis) {
+		BlockState s = vanilla("iron_chain", Blocks.IRON_BARS);
+		if (s.getBlock() == Blocks.IRON_BARS) s = vanilla("chain", Blocks.IRON_BARS);
+		return s.hasProperty(BlockStateProperties.AXIS) ? s.setValue(BlockStateProperties.AXIS, axis) : joined(s, axis);
+	}
+
+	/** The anvil turned so its long top runs along the track (z). */
+	private static BlockState rail() {
+		BlockState east = Blocks.ANVIL.defaultBlockState().setValue(AnvilBlock.FACING, Direction.EAST);
+		AABB b = east.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).bounds();
+		return b.maxZ - b.minZ >= b.maxX - b.minX ? east : east.setValue(AnvilBlock.FACING, Direction.NORTH);
+	}
+
+	private static BlockState stair(Block block, Direction facing) {
+		return block.defaultBlockState().setValue(StairBlock.FACING, facing);
+	}
+
+	private static BlockState door(Block block, Direction facing, boolean upper) {
+		return block.defaultBlockState().setValue(DoorBlock.FACING, facing)
+				.setValue(DoorBlock.HALF, upper ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER);
+	}
+
+	static BlockState[] palette() {
+		BlockState[] p = palette;
+		if (p != null) return p;
+		p = new BlockState[128];
+		BlockState air = Blocks.AIR.defaultBlockState();
+		java.util.Arrays.fill(p, air);
+		p['S'] = Blocks.STONE.defaultBlockState();
+		p['W'] = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+		p['f'] = joined(vanilla("oxidized_copper_bars", Blocks.IRON_BARS), Direction.Axis.Z);
+		p['g'] = Blocks.GRAVEL.defaultBlockState();
+		p['d'] = Blocks.COARSE_DIRT.defaultBlockState();
+		p['A'] = rail();
+		p['l'] = Blocks.DARK_OAK_SLAB.defaultBlockState();
+		p['e'] = Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+		p['P'] = Blocks.SMOOTH_STONE.defaultBlockState();
+		p['Y'] = Blocks.YELLOW_CONCRETE.defaultBlockState();
+		p['R'] = Blocks.WHITE_CONCRETE.defaultBlockState();
+		p['B'] = Blocks.GREEN_TERRACOTTA.defaultBlockState();
+		p['C'] = Blocks.GREEN_TERRACOTTA.defaultBlockState();
+		p['L'] = ModBlocks.FLUORESCENT_LIGHT.defaultBlockState();
+		p['>'] = stair(Blocks.SPRUCE_STAIRS, Direction.EAST);
+		p['<'] = stair(Blocks.SPRUCE_STAIRS, Direction.WEST);
+		p['N'] = ModBlocks.STATION_SIGN.defaultBlockState().setValue(StationSignBlock.RIGHT, false);
+		p['n'] = ModBlocks.STATION_SIGN.defaultBlockState().setValue(StationSignBlock.RIGHT, true);
+		p['K'] = ModBlocks.STATION_CLOCK.defaultBlockState();
+		p['|'] = chain(Direction.Axis.Y);
+		p['p'] = Blocks.DEEPSLATE_TILE_WALL.defaultBlockState();
+		p['i'] = joined(Blocks.IRON_BARS.defaultBlockState(), Direction.Axis.X);
+		p['w'] = chain(Direction.Axis.Z);
+		p['J'] = Blocks.DEEPSLATE_TILE_WALL.defaultBlockState();
+		p['j'] = Blocks.LANTERN.defaultBlockState();
+		p['^'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.NORTH);
+		p['#'] = Blocks.POLISHED_ANDESITE.defaultBlockState();
+		p['v'] = stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.NORTH);
+		p['u'] = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+		p['r'] = joined(Blocks.GLASS_PANE.defaultBlockState(), Direction.Axis.Z);
+		p['H'] = Blocks.POLISHED_ANDESITE.defaultBlockState();
+		p['h'] = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+		p['T'] = Blocks.WHITE_CONCRETE.defaultBlockState();
+		p['O'] = Blocks.GRAY_CONCRETE.defaultBlockState();
+		p['X'] = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+		p['M'] = ModBlocks.TICKET_GATE.defaultBlockState();
+		p['t'] = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.OPEN, true);
+		p['Q'] = joined(Blocks.GLASS_PANE.defaultBlockState(), Direction.Axis.X);
+		p['Z'] = ModBlocks.ROLLER_SHUTTER.defaultBlockState();
+		p['1'] = door(ModBlocks.STAFF_DOOR, Direction.SOUTH, false);
+		p['2'] = door(ModBlocks.STAFF_DOOR, Direction.SOUTH, true);
+		p['I'] = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
+		p['k'] = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
+		// exit doors face outwards; 'E'/'F' and 'U'/'V' are resolved per position (west or east end)
+		palette = p;
+		return p;
+	}
+
+	/** Block state for a cell (exit doors depend on which end of the overpass they are in). */
+	public static BlockState stateAt(Level4Layout layout, int x, int y, int z) {
+		char c = layout.cell(x, y, z);
+		if (c == 'E' || c == 'F' || c == 'U' || c == 'V') {
+			Direction out = x < Level4Layout.MAIN_W ? Direction.WEST : Direction.EAST;
+			return door(ModBlocks.FIRE_DOOR, out, c == 'F' || c == 'V');
+		}
+		return c < 128 ? palette()[c] : Blocks.AIR.defaultBlockState();
+	}
+
+	@Override
+	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState, StructureManager structureManager, BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes) {
+		Level4Layout layout = LayoutHolder.level4();
+		int baseX = chunk.getPos().getMinBlockX();
+		int baseZ = chunk.getPos().getMinBlockZ();
+		for (int lx = 0; lx < 16; lx++) {
+			for (int lz = 0; lz < 16; lz++) {
+				int x = baseX + lx, z = baseZ + lz;
+				for (int y = 0; y < Level4Layout.HEIGHT; y++) {
+					BlockState s = stateAt(layout, x, y, z);
+					if (s.isAir()) continue;
+					LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(y));
+					section.setBlockState(lx, y & 15, lz, s, false);
+				}
+			}
+		}
+		return CompletableFuture.completedFuture(chunk);
+	}
+
+	@Override
+	public void spawnOriginalMobs(WorldGenRegion region) {
+	}
+
+	@Override
+	public int getGenDepth() {
+		return Level4Layout.HEIGHT;
+	}
+
+	@Override
+	public int getSeaLevel() {
+		return 0;
+	}
+
+	@Override
+	public int getMinY() {
+		return 0;
+	}
+
+	@Override
+	public int getBaseHeight(int x, int z, Heightmap.Types heightmapType, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
+		return Level4Layout.PLATFORM_Y + 1;
+	}
+
+	@Override
+	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
+		BlockState[] col = new BlockState[Level4Layout.HEIGHT];
+		for (int y = 0; y < col.length; y++) col[y] = stateAt(LayoutHolder.level4(), x, y, z);
+		return new NoiseColumn(0, col);
+	}
+
+	@Override
+	public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos, SamplerContext samplerContext) {
+		int[] h = LayoutHolder.level4().hallNear(blockPos.getZ());
+		list.add("Backrooms Level 4 (seed " + LayoutHolder.level4().seed() + (h == null ? "" : ", overpass " + h[0]) + ")");
+	}
+}

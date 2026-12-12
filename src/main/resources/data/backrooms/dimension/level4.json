@@ -1,0 +1,6 @@
+{
+  "type": "backrooms:level4",
+  "generator": {
+    "type": "backrooms:level4"
+  }
+}

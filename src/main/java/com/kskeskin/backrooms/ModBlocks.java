@@ -93,6 +93,18 @@ public final class ModBlocks {
 	public static final Block BUNKER_WRITING = register("bunker_writing", com.kskeskin.backrooms.block.BunkerWritingBlock::new,
 			props(MapColor.QUARTZ, SoundType.STONE));
 
+	// ---- Level 4: the train station
+	/** Hanging track sign ("<- 2" / "3 ->"), two blocks wide. */
+	public static final Block STATION_SIGN = register("station_sign", com.kskeskin.backrooms.block.StationSignBlock::new,
+			props(MapColor.COLOR_BLUE, SoundType.METAL).noOcclusion());
+	/** Round platform clock, stopped. */
+	public static final Block STATION_CLOCK = register("station_clock", com.kskeskin.backrooms.block.StationClockBlock::new,
+			props(MapColor.SNOW, SoundType.METAL).noOcclusion());
+	/** Closed roller shutter at the ends of the overpass. */
+	public static final Block ROLLER_SHUTTER = register("roller_shutter", Block::new, props(MapColor.METAL, SoundType.METAL));
+	/** Steel body of a ticket gate (card reader on top). */
+	public static final Block TICKET_GATE = register("ticket_gate", Block::new, props(MapColor.METAL, SoundType.METAL));
+
 	private ModBlocks() {
 	}
 

@@ -1,0 +1,437 @@
+package com.kskeskin.backrooms.world;
+
+/**
+ * Level 4, the empty train station (Kerem's design). No trains, no people, no cars. The line runs north-south (along
+ * z) forever in both directions; everything here is plain Java (no Minecraft classes) so the layout can be drawn and
+ * checked outside the game. {@link #cell} says which block goes where as a single character, the chunk generator
+ * turns those into block states.
+ *
+ * <h2>Cross-section (x, looking north)</h2>
+ * <pre>
+ *  x <= -18   retaining wall up to y 21, green mesh fence on top (the sides can't be seen or reached)
+ *  -17        edge (coarse ground)
+ *  -16..-10   track 1   (slab, anvil, slab, slab, slab, anvil, slab; anvils every block, slabs every 2nd block)
+ *  -9         gap (catenary poles, overpass columns)
+ *  -8..-2     track 2
+ *  -1         edge
+ *   0..11     main platform, 12 wide: 0/11 top slab over a 1-deep channel, 1/10 yellow line, roof, columns, benches
+ *   12        edge
+ *   13..19    track 3
+ *   20        gap
+ *   21..27    track 4
+ *   28        edge
+ *   29..33    narrow open platform: 29 slab over channel, 30 yellow line, benches (half as many) facing the track
+ *  x >= 34    retaining wall
+ * </pre>
+ * Heights: platform floor block y 6 (stand at 7); track bed y 5 (rails and sleepers at 6, one lower than the
+ * platform); the channel under the platform edge is one lower still (air at y 5).
+ *
+ * <h2>Overpass ("üst kat"), about every 400 blocks</h2>
+ * Spans the whole station (x -19..35, 2 into each wall), 8 deep along z: south wall, 6 inside, north wall. Floor y 14
+ * (8 above the platform), 4 high inside. From the main platform two stairs go up northwards, slightly right of the
+ * middle: a grey 3-wide one (4 steps, a flat block, 4 steps) and a near-black 2-wide one. Gates (steel block, open
+ * trapdoor, ...) run along the overpass after the first two rows; at both ends a closed roller shutter. North wall over
+ * the stairs: one row of wall, two rows of glass, looking down the line. Under the part past the gates a solid 6x6
+ * block stands on the platform (3 blocks of walkway on each side) with a STAFF door (never opens) on its north face;
+ * the north wall of the overpass overhangs it by one. Fluorescents every 4 blocks, across in the pattern
+ * off-on-off-off-on-off.
+ */
+public final class Level4Layout {
+	public static final int PLATFORM_Y = 6;
+	public static final int FLOOR_Y = PLATFORM_Y; // players stand at FLOOR_Y + 1
+	public static final int TRACK_Y = 6; // rails and sleepers
+	public static final int BED_Y = 5;
+	public static final int HALL_FLOOR_Y = PLATFORM_Y + 8;
+	public static final int HALL_CEILING_Y = HALL_FLOOR_Y + 5;
+	public static final int WALL_TOP_Y = 21;
+	public static final int HEIGHT = 32;
+
+	public static final int WEST_WALL = -18, EAST_WALL = 34;
+	public static final int MAIN_W = 0, MAIN_E = 11;
+	public static final int THIN_W = 29;
+	/** Track starts (west column of the 7-wide pattern). */
+	public static final int[] TRACKS = {-16, -8, 13, 21};
+	public static final int[] GAPS = {-9, 20};
+
+	/** Overpass: x range of the end walls, z depth (0 = south wall, 7 = north wall). */
+	public static final int HALL_W = -19, HALL_E = 35, HALL_DEPTH = 8;
+	public static final int HALL_SPACING = 400, HALL_JITTER = 40;
+	/** The block under the overpass on the main platform, and the stairs (x). */
+	public static final int BLOCK_W = 3, BLOCK_E = 8;
+	public static final int GREY_W = 4, GREY_E = 6, DARK_W = 7, DARK_E = 8;
+	public static final int GATE_ROW = 3;
+	public static final int STAFF_DOOR_X = 5;
+
+	/** Exits: one overpass in each direction, this many overpasses away from the arrival. */
+	public static final int EXIT_MIN = 4, EXIT_MAX = 7;
+	/** Exit corridor behind the fire door: 3 wide, this long, then a second door. */
+	public static final int ROOM_DEPTH = 10;
+	public static final int EXIT_DOOR_ROW = 4;
+
+	/** Spacing of things along the platform. */
+	public static final int COLUMN_EVERY = 10, BENCH_EVERY = 10, SIGN_EVERY = 30, CLOCK_EVERY = 60, LAMP_EVERY = 5, POLE_EVERY = 24;
+
+	public static final float ARRIVAL_YAW = 180.0F; // facing north
+
+	private final long seed;
+	/** Exit overpass index going north (negative) and south (positive); side -1 = west end, +1 = east end. */
+	private final int exitNorth, exitSouth, sideNorth, sideSouth;
+
+	public Level4Layout(long seed) {
+		this.seed = seed;
+		long h = mix(seed ^ 0x4C4556454C34L);
+		exitNorth = -(EXIT_MIN + (int) Math.floorMod(h, EXIT_MAX - EXIT_MIN + 1));
+		h = mix(h);
+		exitSouth = EXIT_MIN + (int) Math.floorMod(h, EXIT_MAX - EXIT_MIN + 1);
+		h = mix(h);
+		sideNorth = (h & 1) == 0 ? -1 : 1;
+		h = mix(h);
+		sideSouth = (h & 1) == 0 ? -1 : 1;
+	}
+
+	public long seed() {
+		return seed;
+	}
+
+	private static long mix(long z) {
+		z = (z ^ (z >>> 33)) * 0xff51afd7ed558ccdL;
+		z = (z ^ (z >>> 33)) * 0xc4ceb9fe1a85ec53L;
+		return z ^ (z >>> 33);
+	}
+
+	// ---------------------------------------------------------------- overpasses
+
+	/** z of the south wall of overpass {@code i} (overpass 0 is the arrival). */
+	public int hallZ(int i) {
+		if (i == 0) return 0;
+		long h = mix(seed * 31 + i * 0x9E3779B97F4A7C15L);
+		return i * HALL_SPACING + (int) Math.floorMod(h, 2 * HALL_JITTER + 1) - HALL_JITTER;
+	}
+
+	/** The overpass whose surroundings (stairs ... spawn rows) contain z, as {index, local h = z - hallZ}; or null. */
+	public int[] hallNear(int z) {
+		int i0 = Math.floorDiv(z + HALL_SPACING / 2, HALL_SPACING);
+		for (int i = i0 - 1; i <= i0 + 1; i++) {
+			int h = z - hallZ(i);
+			if (h >= -14 && h <= 12) return new int[]{i, h};
+		}
+		return null;
+	}
+
+	/** Which end of overpass i has the exit door: -1 west, +1 east, 0 none. */
+	public int exitSide(int i) {
+		if (i == exitNorth) return sideNorth;
+		if (i == exitSouth) return sideSouth;
+		return 0;
+	}
+
+	public int exitNorthIndex() {
+		return exitNorth;
+	}
+
+	public int exitSouthIndex() {
+		return exitSouth;
+	}
+
+	/** An exit: the first door (lower half at FLOOR) in the end wall of an overpass, corridor going outwards. */
+	public record Exit(int hall, int x, int z, int out) {
+		public int[] bottomDoor() {
+			return new int[]{x + out * (ROOM_DEPTH + 1), HALL_FLOOR_Y + 1, z};
+		}
+	}
+
+	public Exit exit(int i) {
+		int side = exitSide(i);
+		if (side == 0) return null;
+		return new Exit(i, side < 0 ? HALL_W : HALL_E, hallZ(i) + EXIT_DOOR_ROW, side);
+	}
+
+	public Exit exitNorth() {
+		return exit(exitNorth);
+	}
+
+	public Exit exitSouth() {
+		return exit(exitSouth);
+	}
+
+	/** The exit whose first door is at (x, z) (lower half at HALL_FLOOR_Y + 1), or null. */
+	public Exit exitWithDoor(int x, int z) {
+		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) if (e.x() == x && e.z() == z) return e;
+		return null;
+	}
+
+	public Exit exitWithBottomDoor(int x, int z) {
+		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) {
+			int[] b = e.bottomDoor();
+			if (b[0] == x && b[2] == z) return e;
+		}
+		return null;
+	}
+
+	/** The exit corridor (past its first door, up to and including the second door) containing (x, z), or null. */
+	public Exit roomAt(int x, int z) {
+		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) {
+			int d = (x - e.x()) * e.out();
+			if (d >= 1 && d <= ROOM_DEPTH + 2 && Math.abs(z - e.z()) <= (d <= ROOM_DEPTH ? 1 : 0)) return e;
+		}
+		return null;
+	}
+
+	// ---------------------------------------------------------------- arrival
+
+	private static final int[] ARRIVAL_ORDER = {STAFF_DOOR_X, STAFF_DOOR_X + 1, STAFF_DOOR_X - 1, STAFF_DOOR_X + 2, STAFF_DOOR_X - 2, STAFF_DOOR_X + 3};
+
+	/** Spot of the n-th arriving player: in front of the STAFF door, side by side against the wall, then a row further. */
+	public int[] arrival(int n) {
+		int row = n / ARRIVAL_ORDER.length;
+		return new int[]{ARRIVAL_ORDER[n % ARRIVAL_ORDER.length], hallZ(0) + HALL_DEPTH - 1 + row};
+	}
+
+	// ---------------------------------------------------------------- blocks
+
+	/*
+	 * Cell characters:
+	 *  ' ' air          'S' rock / fill        'W' retaining wall     'f' mesh fence (along z)
+	 *  'g' ballast      'd' edge ground        'A' rail (anvil)       'l' sleeper (slab)
+	 *  'c' channel floor 'e' platform edge (top slab)  'P' platform floor  'Y' yellow line
+	 *  'R' platform roof 'B' roof beam         'C' platform column    'L' fluorescent light
+	 *  '>' bench, back to the east (sits facing west)   '<' bench, back to the west
+	 *  'N' sign (left half) 'n' sign (right half)  'K' clock   '|' hanging chain (vertical)
+	 *  'p' catenary pole 'i' catenary arm (bars along x)  'w' contact wire (chain along z)
+	 *  'J' lamp post     'j' lantern
+	 *  '^' grey stair (rising north)  '#' grey landing   'v' dark stair (rising north)  'u' stair body
+	 *  'r' stair railing (glass pane along z)
+	 *  'H' overpass floor 'h' overpass wall    'T' overpass ceiling   'O' overpass roof
+	 *  'X' block / overpass column             'M' gate body          't' gate flap (open trapdoor)
+	 *  'Q' window (glass pane along x)         'Z' roller shutter
+	 *  '1' STAFF door lower  '2' STAFF door upper (face north)
+	 *  'E' / 'F' exit fire door lower / upper (faces outwards)   'U' / 'V' second door lower / upper
+	 *  'I' white light (exit corridor ceiling)  'k' white floor (exit corridor)
+	 */
+	public char cell(int x, int y, int z) {
+		if (y < 0 || y >= HEIGHT) return ' ';
+		int[] hn = hallNear(z);
+		int hall = hn == null ? Integer.MIN_VALUE : hn[0];
+		int h = hn == null ? Integer.MIN_VALUE : hn[1];
+
+		// exit corridor inside the retaining wall
+		char ex = exitCell(x, y, z);
+		if (ex != 0) return ex;
+
+		// the overpass box (walls, floor, ceiling, roof, inside)
+		if (hn != null && h >= 0 && h < HALL_DEPTH && x >= HALL_W && x <= HALL_E && y >= HALL_FLOOR_Y && y <= HALL_CEILING_Y + 1) {
+			return hallCell(hall, x, y, h);
+		}
+
+		// retaining walls
+		if (x <= WEST_WALL || x >= EAST_WALL) {
+			if (y <= WALL_TOP_Y) return 'W';
+			if ((x == WEST_WALL || x == EAST_WALL) && y <= WALL_TOP_Y + 2) return 'f';
+			return ' ';
+		}
+		if (y <= 4) return 'S';
+
+		// the stairs, the block and the columns under the overpass
+		if (hn != null) {
+			char s = underHall(x, y, h);
+			if (s != 0) return s;
+		}
+
+		// platforms
+		if (x >= MAIN_W && x <= MAIN_E) return mainPlatform(x, y, z, h);
+		if (x >= THIN_W) return thinPlatform(x, y, z, h);
+
+		// tracks
+		return trackCell(x, y, z, h);
+	}
+
+	private static boolean nearHall(int h) {
+		return h >= -12 && h <= 10;
+	}
+
+	private char trackCell(int x, int y, int z, int h) {
+		if (y == BED_Y) {
+			for (int g : GAPS) if (x == g) return 'g';
+			for (int t : TRACKS) if (x >= t && x <= t + 6) return 'g';
+			return 'd';
+		}
+		if (y < BED_Y) return 'S';
+		if (y == TRACK_Y) {
+			for (int t : TRACKS) {
+				int c = x - t;
+				if (c < 0 || c > 6) continue;
+				if (c == 1 || c == 5) return 'A';
+				return Math.floorMod(z, 2) == 0 ? 'l' : ' ';
+			}
+		}
+		// overhead line: wires over the middle of each track, poles in the gaps with arms over both tracks
+		int wireY = 12, armY = 13;
+		for (int t : TRACKS) if (x == t + 3 && y == wireY) return 'w';
+		boolean poleRow = Math.floorMod(z, POLE_EVERY) == POLE_EVERY / 2;
+		if (poleRow) {
+			for (int g : GAPS) {
+				if (x == g && y >= TRACK_Y && y <= armY) return 'p';
+				if (y == armY && Math.abs(x - g) <= 5) return 'i';
+			}
+		}
+		return ' ';
+	}
+
+	private char mainPlatform(int x, int y, int z, int h) {
+		boolean edge = x == MAIN_W || x == MAIN_E;
+		if (y == BED_Y) return edge ? ' ' : 'S';
+		if (y < BED_Y) return 'S';
+		if (y == PLATFORM_Y) return edge ? 'e' : (x == MAIN_W + 1 || x == MAIN_E - 1) ? 'Y' : 'P';
+		boolean near = nearHall(h);
+		int zr = Math.floorMod(z, COLUMN_EVERY);
+		// roof over the whole platform (not over the stair opening, not under the overpass)
+		boolean stairOpening = h >= -10 && h < 0 && x >= BLOCK_W && x <= BLOCK_E;
+		boolean underHall = h >= 0 && h < HALL_DEPTH;
+		if (y == 12) {
+			if (stairOpening || underHall) return ' ';
+			if ((x == 2 || x == 9) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
+			return 'R';
+		}
+		if (y > 12) return ' ';
+		if (underHall || stairOpening) return ' ';
+		if (!near) {
+			// columns and beams
+			if (zr == 0) {
+				if (y == 11) return 'B';
+				if ((x == 3 || x == 8) && y >= 7) return 'C';
+			}
+			// clock under a beam, in the middle (the model hangs half into the block to the west)
+			if (y == 10 && x == 6 && Math.floorMod(z, CLOCK_EVERY) == CLOCK_EVERY / 2 && zr == 0) return 'K';
+			// track signs, hanging on chains
+			if (Math.floorMod(z, SIGN_EVERY) == SIGN_EVERY / 2 && (x == 5 || x == 6)) {
+				if (y == 11) return '|';
+				if (y == 10) return x == 5 ? 'N' : 'n';
+			}
+			// benches back to back in the middle, 2 long, between the columns
+			int br = Math.floorMod(z, BENCH_EVERY);
+			if (y == 7 && (br == 5 || br == 6)) {
+				if (x == 5) return '>';
+				if (x == 6) return '<';
+			}
+		}
+		return ' ';
+	}
+
+	private char thinPlatform(int x, int y, int z, int h) {
+		boolean edge = x == THIN_W;
+		if (y == BED_Y) return edge ? ' ' : 'S';
+		if (y < BED_Y) return 'S';
+		if (y == PLATFORM_Y) return edge ? 'e' : x == THIN_W + 1 ? 'Y' : 'P';
+		if (nearHall(h)) return ' ';
+		int br = Math.floorMod(z, 2 * BENCH_EVERY);
+		// benches lined up with every other bench of the main platform, facing the track
+		if (x == EAST_WALL - 1 && y == 7 && (br == 5 || br == 6)) return '>';
+		// lamp posts between them
+		if (x == EAST_WALL - 1 && br == 15) {
+			if (y >= 7 && y <= 10) return 'J';
+			if (y == 11) return 'j';
+		}
+		return ' ';
+	}
+
+	/** Stairs, the 6x6 block with the STAFF door, and the overpass columns (h = z - hallZ). */
+	private char underHall(int x, int y, int h) {
+		if (y < TRACK_Y || y > HALL_FLOOR_Y + 1) return 0;
+		if (y >= HALL_FLOOR_Y && h >= 0) return 0;
+		// columns of the overpass: in the gaps between the tracks, on the narrow platform (from the track bed up)
+		if ((h == 1 || h == HALL_DEPTH - 2) && (x == GAPS[0] || x == GAPS[1] || x == EAST_WALL - 2)) {
+			return y > (x == EAST_WALL - 2 ? PLATFORM_Y : BED_Y) ? 'X' : 0;
+		}
+		if (y < PLATFORM_Y + 1) return 0;
+		// the block: x 3..8, under the overpass inside rows 1..6 (the north wall row 7 overhangs it by one)
+		// (row 0, under the top of the stairs, is part of the stair body)
+		if (x >= BLOCK_W && x <= BLOCK_E && h == 0) return 'u';
+		if (x >= BLOCK_W && x <= BLOCK_E && h >= 1 && h <= HALL_DEPTH - 2) {
+			if (h == HALL_DEPTH - 2 && x == STAFF_DOOR_X && (y == 7 || y == 8)) return y == 7 ? '1' : '2';
+			return 'X';
+		}
+		// lights under the overpass floor over the walkways
+		if (y == HALL_FLOOR_Y - 1 && h == 3 && (x == 1 || x == 10)) return 'L';
+		// stairs (rising north to the overpass floor at h = 0)
+		if (h < 0 && h >= -9) {
+			if (x >= GREY_W && x <= GREY_E) {
+				// grey, 3 wide: 4 steps (h -9..-6), a flat block (h -5), 4 steps (h -4..-1)
+				int top = h <= -6 ? PLATFORM_Y + 1 + (h + 9) : h == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (h + 4);
+				if (y == top) return h == -5 ? '#' : '^';
+				return y < top ? 'u' : ' ';
+			}
+			if (x >= DARK_W && x <= DARK_E && h >= -8) {
+				// near-black, 2 wide, straight up: 8 steps (h -8..-1)
+				int top = PLATFORM_Y + 1 + (h + 8);
+				if (y == top) return 'v';
+				return y < top ? 'u' : ' ';
+			}
+			if (x == BLOCK_W) {
+				// side wall along the grey stairs with a glass railing on top
+				int top = h <= -6 ? PLATFORM_Y + 1 + (h + 9) : h == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (h + 4);
+				if (y <= top) return 'u';
+				if (y == top + 1) return 'r';
+				return ' ';
+			}
+		}
+		return 0;
+	}
+
+	private char hallCell(int hall, int x, int y, int h) {
+		boolean endWall = x == HALL_W || x == HALL_E;
+		boolean sideWall = h == 0 || h == HALL_DEPTH - 1;
+		if (y == HALL_FLOOR_Y) return 'H';
+		if (y == HALL_CEILING_Y + 1) return 'O';
+		if (y == HALL_CEILING_Y) {
+			if (sideWall || endWall) return 'h';
+			// fluorescents every 4 blocks; across: off, on, off, off, on, off
+			if ((h == 2 || h == 5) && Math.floorMod(x, 4) == 0) return 'L';
+			return 'T';
+		}
+		int ry = y - HALL_FLOOR_Y; // 1..4 inside
+		if (endWall) {
+			int side = x == HALL_W ? -1 : 1;
+			boolean exitHere = exitSide(hall) == side;
+			if (exitHere && h == EXIT_DOOR_ROW && (ry == 1 || ry == 2)) return ry == 1 ? 'E' : 'F';
+			// the closed roller shutter (past the gates)
+			int from = exitHere ? EXIT_DOOR_ROW + 1 : GATE_ROW + 1;
+			if (h >= from && h <= HALL_DEPTH - 2 && ry <= 3) return 'Z';
+			return 'h';
+		}
+		if (h == 0) {
+			// stair opening; left of it (above the side wall) one row of wall and two of glass
+			if (x >= GREY_W && x <= DARK_E && ry <= 3) return ' ';
+			if (x == BLOCK_W && (ry == 2 || ry == 3)) return 'Q';
+			return 'h';
+		}
+		if (h == HALL_DEPTH - 1) {
+			// window looking north down the line, over the width of the stairs (and the space left of them)
+			if (x >= BLOCK_W && x <= BLOCK_E && (ry == 2 || ry == 3)) return 'Q';
+			return 'h';
+		}
+		// the gate line
+		if (h == GATE_ROW && ry == 1) return Math.floorMod(x, 2) == 0 ? 'M' : 't';
+		return ' ';
+	}
+
+	/** Exit corridor: door in the end wall, 3 wide, ROOM_DEPTH long, 3 high, white light ceiling, second door. */
+	private char exitCell(int x, int y, int z) {
+		for (Exit e : new Exit[]{exitNorth(), exitSouth()}) {
+			int d = (x - e.x()) * e.out();
+			int a = z - e.z();
+			if (d < 1 || d > ROOM_DEPTH + 2 || Math.abs(a) > 2) continue;
+			if (y < HALL_FLOOR_Y || y > HALL_FLOOR_Y + 4) continue;
+			int ry = y - HALL_FLOOR_Y;
+			if (d <= ROOM_DEPTH && Math.abs(a) <= 1) {
+				if (ry == 0) return 'k';
+				if (ry == 4) return 'I';
+				return ' ';
+			}
+			if (d == ROOM_DEPTH + 1 && a == 0 && (ry == 1 || ry == 2)) return ry == 1 ? 'U' : 'V';
+			// a step of room behind the second door (to walk into once it is open)
+			if (d == ROOM_DEPTH + 2 && a == 0 && (ry == 1 || ry == 2)) return ' ';
+			return 'W';
+		}
+		return 0;
+	}
+}

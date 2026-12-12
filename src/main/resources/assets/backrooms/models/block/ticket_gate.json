@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "backrooms:block/ticket_gate_top",
+    "bottom": "backrooms:block/ticket_gate_side",
+    "side": "backrooms:block/ticket_gate_side"
+  }
+}

@@ -36,13 +36,16 @@ public class FireDoorBlock extends DoorBlock {
 		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
 		boolean canOpen = server.dimension() == Backrooms.LEVEL_1 ? Stairwell.canOpen(server, lower)
 				: server.dimension() == Backrooms.LEVEL_2 ? Level2.canOpen(server, lower)
-				: server.dimension() == Backrooms.LEVEL_3 && com.kskeskin.backrooms.event.Level3.canOpen(server, lower);
+				: server.dimension() == Backrooms.LEVEL_3 ? com.kskeskin.backrooms.event.Level3.canOpen(server, lower)
+				: server.dimension() == Backrooms.LEVEL_4 && com.kskeskin.backrooms.event.Level4.canOpen(server, lower);
 		if (canOpen) {
 			if (!isOpen(state)) {
 				setOpen(player, level, state, pos, true);
 				// the first door of the way out: whoever opens it first chooses this exit for everyone
 				boolean first = server.dimension() == Backrooms.LEVEL_1 ? Stairwell.isTopDoor(lower)
-						: server.dimension() == Backrooms.LEVEL_2 ? Level2.isTopDoor(lower) : com.kskeskin.backrooms.event.Level3.isTopDoor(lower);
+						: server.dimension() == Backrooms.LEVEL_2 ? Level2.isTopDoor(lower)
+						: server.dimension() == Backrooms.LEVEL_4 ? com.kskeskin.backrooms.event.Level4.isTopDoor(lower)
+						: com.kskeskin.backrooms.event.Level3.isTopDoor(lower);
 				if (first && player instanceof net.minecraft.server.level.ServerPlayer sp) Backrooms.claimExit(server.getServer(), server, lower, sp);
 			}
 		} else {

@@ -84,6 +84,7 @@ public final class RealityCollapse {
 			if (level.dimension() == Backrooms.LEVEL_1) LayoutHolder.setLevel1Seed(level.getSeed());
 			if (level.dimension() == Backrooms.LEVEL_2) LayoutHolder.setLevel2Seed(level.getSeed());
 			if (level.dimension() == Backrooms.LEVEL_3) LayoutHolder.setLevel3Seed(level.getSeed());
+			if (level.dimension() == Backrooms.LEVEL_4) LayoutHolder.setLevel4Seed(level.getSeed());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ACTIVE.clear();
@@ -105,6 +106,8 @@ public final class RealityCollapse {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.dimension() == Backrooms.LEVEL_2) return Level2.useBlock(player, level, hit);
 			Block block = level.getBlockState(hit.getBlockPos()).getBlock();
+			// Level 4: nothing to use at the station (the rails are anvils!); the fire / STAFF doors handle themselves
+			if (level.dimension() == Backrooms.LEVEL_4 && !(block instanceof DoorBlock)) return InteractionResult.FAIL;
 			if (!Backrooms.isBackrooms(level.dimension()) || !(block instanceof DoorBlock)
 					|| block instanceof ExitDoorBlock || block instanceof FireDoorBlock) {
 				return InteractionResult.PASS;

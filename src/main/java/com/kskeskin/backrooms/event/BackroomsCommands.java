@@ -80,6 +80,24 @@ public final class BackroomsCommands {
 							ctx.getSource().sendSuccess(() -> Component.literal("L3_EXIT_AT " + (d == null ? "none" : d.getX() + " " + d.getZ())), false);
 							return 1;
 						})))
+						.then(Commands.literal("level4").executes(ctx -> {
+							// testing: walk out of the Level 3 STAFF door right now
+							Level4.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
+						.then(Commands.literal("debug").then(Commands.literal("level4").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Level4.report(ctx.getSource().getServer())), false);
+							return 1;
+						})))
+						.then(Commands.literal("debug").then(Commands.literal("level4exit").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Level4.exitReport(ctx.getSource().getServer())), false);
+							return 1;
+						})))
+						.then(Commands.literal("debug").then(Commands.literal("level4where").executes(ctx -> {
+							var d = Level4.debugExit();
+							ctx.getSource().sendSuccess(() -> Component.literal("L4_EXIT_AT " + (d == null ? "none" : d.getX() + " " + d.getZ())), false);
+							return 1;
+						})))
 						.then(Commands.literal("debug").then(Commands.literal("levels").executes(ctx -> {
 							ctx.getSource().sendSuccess(() -> Component.literal(LevelDebug.report(ctx.getSource().getServer())), false);
 							return 1;

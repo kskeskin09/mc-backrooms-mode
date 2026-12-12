@@ -59,5 +59,10 @@
   "subtitles.backrooms.weeper_step": "Twigs crack",
   "subtitles.backrooms.power_cut": "Power cuts out",
   "subtitles.backrooms.power_on": "Power returns",
-  "subtitles.backrooms.weeper_scream": "The Weeping screams"
+  "subtitles.backrooms.weeper_scream": "The Weeping screams",
+  "backrooms.level5.soon": "There is nothing behind this door yet... (Level 5 is coming)",
+  "block.backrooms.station_sign": "Track Sign",
+  "block.backrooms.station_clock": "Platform Clock",
+  "block.backrooms.roller_shutter": "Roller Shutter",
+  "block.backrooms.ticket_gate": "Ticket Gate"
 }

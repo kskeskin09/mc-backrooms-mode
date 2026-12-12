@@ -72,8 +72,8 @@ import com.kskeskin.backrooms.world.Level3Layout;
  *       point with only their worn hazmat suit, one flashlight and their fullest battery.</li>
  *   <li><b>Exit:</b> a steel door in the side wall of some tunnel, never inside the 800x800 square around the
  *       arrival. Whoever opens it first chooses it for everyone ("x bir çıkış buldu"). Inside a small bright room: x/n;
- *       when the last one is in, the door shuts by itself and locks, and the second door opens. Level 4 does not
- *       exist yet.</li>
+ *       when the last one is in, the door shuts by itself and locks, and the second door (STAFF) opens: through it
+ *       the players come out of a STAFF door in Level 4, the train station.</li>
  *   <li><b>Arrival:</b> side by side across the tunnel, a barrel with STAY TOGETHER and two batteries per player.</li>
  * </ul>
  */
@@ -591,17 +591,15 @@ public final class Level3 {
 		SHOWING_COUNTER.addAll(now);
 	}
 
-	/** Through the open second door: Level 4 is not there yet. */
+	/** Through the open STAFF door: on to Level 4, one by one (out of the STAFF door of the station). */
 	private static void atBottomDoor(MinecraftServer server, Level3Layout.Exit e, ServerPlayer p) {
 		int[] b = e.bottomDoor();
 		int d = (p.getBlockX() - e.x()) * e.intoX() + (p.getBlockZ() - e.z()) * e.intoZ();
 		boolean inLine = p.getBlockX() * Math.abs(e.intoZ()) + p.getBlockZ() * Math.abs(e.intoX()) == b[0] * Math.abs(e.intoZ()) + b[2] * Math.abs(e.intoX());
 		if (!inLine || d < Level3Layout.ROOM_DEPTH + 1) return;
-		int now = server.getTickCount();
-		Integer last = TOLD_SOON.get(p.getUUID());
-		if (last != null && now - last < 100) return;
-		TOLD_SOON.put(p.getUUID(), now);
-		Notices.translated(p, "backrooms.level4.soon");
+		ServerLevel l3 = server.getLevel(Backrooms.LEVEL_3);
+		if (l3 == null || !isLocked(l3, doorPos(e))) return;
+		Level4.arrive(server, p);
 	}
 
 	// ---------------------------------------------------------------- testing

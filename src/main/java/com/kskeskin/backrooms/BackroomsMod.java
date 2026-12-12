@@ -42,6 +42,7 @@ public class BackroomsMod implements ModInitializer {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level1"), Level1ChunkGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level2"), com.kskeskin.backrooms.world.Level2ChunkGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level3"), com.kskeskin.backrooms.world.Level3ChunkGenerator.CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level4"), com.kskeskin.backrooms.world.Level4ChunkGenerator.CODEC);
 
 		PayloadTypeRegistry.clientboundPlay().register(GlitchPayload.TYPE, GlitchPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);

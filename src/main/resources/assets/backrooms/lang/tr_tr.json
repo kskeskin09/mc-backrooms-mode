@@ -59,5 +59,10 @@
   "subtitles.backrooms.weeper_step": "Dallar çatırdıyor",
   "subtitles.backrooms.power_cut": "Elektrik kesiliyor",
   "subtitles.backrooms.power_on": "Elektrik geliyor",
-  "subtitles.backrooms.weeper_scream": "Ağlayan çığlık atıyor"
+  "subtitles.backrooms.weeper_scream": "Ağlayan çığlık atıyor",
+  "backrooms.level5.soon": "Bu kapının ardında henüz bir şey yok... (Level 5 yakında)",
+  "block.backrooms.station_sign": "Hat Tabelası",
+  "block.backrooms.station_clock": "Peron Saati",
+  "block.backrooms.roller_shutter": "Kepenk",
+  "block.backrooms.ticket_gate": "Turnike"
 }
