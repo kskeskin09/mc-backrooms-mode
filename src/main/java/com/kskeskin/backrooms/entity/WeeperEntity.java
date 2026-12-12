@@ -311,6 +311,11 @@ public class WeeperEntity extends PathfinderMob {
 		if (dist < 0.02) return;
 		double step = Math.min(SPEED, dist);
 		Vec3 before = position();
+		// it never goes into an exit corridor (not even into its doorway)
+		Level3Layout layout = LayoutHolder.level3();
+		double nx = getX() + dx / dist * (step + 0.4), nz = getZ() + dz / dist * (step + 0.4);
+		int bx = Mth.floor(nx), bz = Mth.floor(nz);
+		if (layout.roomAt(bx, bz) != null || layout.exitWithDoor(bx, bz) != null) return;
 		move(MoverType.SELF, new Vec3(dx / dist * step, 0, dz / dist * step));
 		float yaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
 		setYRot(yaw);
@@ -320,13 +325,21 @@ public class WeeperEntity extends PathfinderMob {
 		if (moved > 0.05 && ++stepTimer >= 6) {
 			stepTimer = 0;
 			// dry twigs cracking under it: heard 24 blocks away (volume 1.5), louder closer
-			level.playSound(null, getX(), getY(), getZ(), ModSounds.WEEPER_STEP, SoundSource.HOSTILE, 1.5F, 0.85F + random.nextFloat() * 0.3F);
+			// (not into the exit corridors: no outside sound reaches in there)
+			float pitch = 0.85F + random.nextFloat() * 0.3F;
+			long seed = random.nextLong();
+			for (ServerPlayer p : level.players()) {
+				if (Level3.inExitRoom(p) || p.distanceToSqr(this) > 40 * 40) continue;
+				p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+						net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.WEEPER_STEP),
+						SoundSource.HOSTILE, getX(), getY(), getZ(), 1.5F, pitch, seed));
+			}
 		}
 	}
 
 	private boolean anyPlayerWithin(ServerLevel level, double range) {
 		for (ServerPlayer p : level.players()) {
-			if (!p.isSpectator() && p.distanceToSqr(this) <= range * range) return true;
+			if (!p.isSpectator() && !Level3.inExitRoom(p) && p.distanceToSqr(this) <= range * range) return true;
 		}
 		return false;
 	}
@@ -360,7 +373,8 @@ public class WeeperEntity extends PathfinderMob {
 	private boolean litByFlashlight(ServerLevel level, ServerPlayer except) {
 		double cos = Math.cos(Math.toRadians(BEAM_HALF_ANGLE));
 		for (ServerPlayer p : level.players()) {
-			if (p == except || p.isSpectator() || !Flashlight.beaming(p)) continue;
+			// a beam from inside an exit corridor does not count: nothing in there affects it
+			if (p == except || p.isSpectator() || !Flashlight.beaming(p) || Level3.inExitRoom(p)) continue;
 			Vec3 eye = p.getEyePosition();
 			if (eye.distanceToSqr(position()) > (Flashlight.RANGE + 2) * (Flashlight.RANGE + 2)) continue;
 			Vec3 dir = Flashlight.beamDirection(p);

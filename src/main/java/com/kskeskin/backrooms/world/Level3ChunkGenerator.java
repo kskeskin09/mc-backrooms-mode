@@ -48,7 +48,7 @@ import com.kskeskin.backrooms.ModBlocks;
  * y=1     grey concrete floor
  * y=0     concrete
  * </pre>
- * Exit rooms: 3 high (y=2..4) with a lamp in their ceiling (y=5).
+ * Exit corridors: 3 high (y=2..4), the whole ceiling (y=5) bright white light, shelter walls.
  */
 public class Level3ChunkGenerator extends ChunkGenerator {
 	public static final ResourceKey<Biome> BIOME = ResourceKey.create(Registries.BIOME, BackroomsMod.id("level3"));
@@ -125,8 +125,8 @@ public class Level3ChunkGenerator extends ChunkGenerator {
 						}
 						case Level3Layout.R_ROOM -> {
 							for (int y = F + 1; y <= F + Level3Layout.ROOM_HEIGHT; y++) col[y] = air;
-							int[] l = new int[]{(x - e.x()) * e.intoX() + (z - e.z()) * e.intoZ(), (x - e.x()) * e.intoZ() + (z - e.z()) * e.intoX()};
-							col[F + Level3Layout.ROOM_HEIGHT + 1] = (l[1] == 0 && (l[0] == 1 || l[0] == Level3Layout.ROOM_DEPTH)) ? lamp : ceiling;
+							// the whole ceiling is bright white light (not on the tunnel power: it never goes out)
+							col[F + Level3Layout.ROOM_HEIGHT + 1] = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
 						}
 						case Level3Layout.R_BOTTOM_DOOR -> {
 							col[F + 1] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);

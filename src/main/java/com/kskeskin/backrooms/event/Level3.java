@@ -368,6 +368,11 @@ public final class Level3 {
 		}
 	}
 
+	/** Is the player inside an exit corridor (past its first door)? Nothing from the tunnels reaches in there. */
+	public static boolean inExitRoom(ServerPlayer p) {
+		return LayoutHolder.level3().roomAt(p.getBlockX(), p.getBlockZ()) != null;
+	}
+
 	/** Tell each client whether the lights are on and whether its own flashlight is (only when that changes). */
 	private static void sendState(MinecraftServer server, ServerLevel level) {
 		Set<UUID> present = new HashSet<>();
@@ -375,11 +380,12 @@ public final class Level3 {
 			if (!Backrooms.isInLevel3(p)) continue;
 			present.add(p.getUUID());
 			boolean torch = Flashlight.isOn(p);
-			int state = (lightsOn ? 1 : 0) | (torch ? 2 : 0) | (siren ? 4 : 0);
+			boolean inRoom = inExitRoom(p);
+			int state = (lightsOn ? 1 : 0) | (torch ? 2 : 0) | (siren ? 4 : 0) | (inRoom ? 8 : 0);
 			Integer old = SENT.get(p.getUUID());
 			if (old != null && old == state) continue;
 			SENT.put(p.getUUID(), state);
-			ServerPlayNetworking.send(p, new Level3LightsPayload(lightsOn, torch, siren));
+			ServerPlayNetworking.send(p, new Level3LightsPayload(lightsOn, torch, siren, inRoom));
 		}
 		SENT.keySet().retainAll(present);
 	}
@@ -685,6 +691,7 @@ public final class Level3 {
 		BlockPos inRoom = top.offset(2 * e.intoX(), 0, 2 * e.intoZ());
 		boolean ok = l3.getBlockState(top).is(ModBlocks.FIRE_DOOR) && l3.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
 				&& l3.getBlockState(inRoom).isAir() && l3.getBlockState(top.offset(-e.intoX(), 0, -e.intoZ())).isAir()
+				&& l3.getBlockState(inRoom.above(Level3Layout.ROOM_HEIGHT)).is(ModBlocks.WHITE_ROOM_LIGHT)
 				&& l3.getBlockState(top.above(2)).is(ModBlocks.BUNKER_EXIT_LIGHT)
 				&& canOpen(l3, top) && !canOpen(l3, bottom);
 		return (ok ? "L3_EXITROOM_OK " : "L3_EXITROOM_BAD ") + top + " " + l3.getBlockState(top) + " bottom " + l3.getBlockState(bottom) + " room " + l3.getBlockState(inRoom);

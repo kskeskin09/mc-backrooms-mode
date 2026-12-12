@@ -86,7 +86,7 @@ public class BackroomsClient implements ClientModInitializer {
 		Level3Client.tick(client);
 		CaughtOverlay.tick(client);
 		// the hum: always in Level 0; in Level 3 only while the lights are on (it dies with them)
-		HumSoundInstance.tickAmbience(client, inLevel0 || (inLevel3 && Level3Client.lightsOn()));
+		HumSoundInstance.tickAmbience(client, inLevel0 || (inLevel3 && Level3Client.lightsOn() && !Level3Client.inExitRoom()));
 		DripAmbience.tick(client, inLevel1);
 		SirenSoundInstance.tickSiren(client, inLevel2);
 	}

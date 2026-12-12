@@ -20,7 +20,7 @@ import java.util.Random;
  *
  * <h2>Exits</h2>
  * Some tunnels (edges) have a steel exit door in one side wall at a random spot; none inside the 800x800 square around
- * the arrival point. Behind it: a small bright room ({@link #ROOM_DEPTH} deep) with a second door in its back wall.
+ * the arrival point. Behind it: a straight bright corridor ({@link #ROOM_DEPTH} long) with a second door in its back wall.
  *
  * <h2>Regions</h2>
  * A region is one grid cell: node (i, j) with the tunnels east and south of it. A region may be home to one of the
@@ -44,8 +44,11 @@ public final class Level3Layout {
 	/** Chance that a region is home to one of the Weeping (none in the 3x3 regions around the arrival). */
 	public static final double WEEPER_CHANCE = 0.4;
 
-	/** Exit room: door in the tunnel wall, 3 wide, ROOM_DEPTH deep, 3 high inside, second door in the back wall. */
-	public static final int ROOM_DEPTH = 4;
+	/**
+	 * Exit corridor (Kerem: a straight corridor instead of stairs): door in the tunnel wall, 3 wide, ROOM_DEPTH long,
+	 * 3 high inside, whole ceiling bright white light, second door at the far end.
+	 */
+	public static final int ROOM_DEPTH = 12;
 	public static final int ROOM_HEIGHT = 3;
 
 	private final long seed;

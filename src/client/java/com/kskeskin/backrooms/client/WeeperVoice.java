@@ -22,7 +22,7 @@ public class WeeperVoice extends AbstractTickableSoundInstance {
 		this.kind = kind;
 		this.looping = false;
 		this.delay = 0;
-		this.volume = 1.0F;
+		this.volume = Level3Client.inExitRoom() ? 0.001F : 1.0F;
 		this.pitch = 0.94F + entity.getRandom().nextFloat() * 0.12F;
 		this.x = entity.getX();
 		this.y = entity.getEyeY();
@@ -44,5 +44,11 @@ public class WeeperVoice extends AbstractTickableSoundInstance {
 		x = entity.getX();
 		y = entity.getEyeY();
 		z = entity.getZ();
+		// inside an exit corridor nothing from the tunnels is heard (the voice goes on, just silenced)
+		volume = Level3Client.inExitRoom() ? 0.001F : 1.0F;
+	}
+
+	public boolean canStartSilent() {
+		return true;
 	}
 }

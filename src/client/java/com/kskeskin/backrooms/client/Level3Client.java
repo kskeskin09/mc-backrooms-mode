@@ -25,6 +25,7 @@ public final class Level3Client {
 	private static boolean lightsOn = true;
 	private static boolean torch;
 	private static boolean siren;
+	private static boolean inRoom;
 	/** The green EXIT light over an exit door can be seen from this far (Kerem: 10) in the dark. */
 	public static final float EXIT_SIGHT = 10.0F;
 	/** Distance to an EXIT light in view (or -1), and the smoothed fog that lets it show through the dark. */
@@ -38,6 +39,7 @@ public final class Level3Client {
 		lightsOn = payload.on();
 		torch = payload.torch();
 		siren = payload.siren();
+		inRoom = payload.inRoom();
 	}
 
 	static boolean inLevel3() {
@@ -50,9 +52,14 @@ public final class Level3Client {
 		return !inLevel3() || lightsOn;
 	}
 
+	/** Inside an exit corridor: bright, and no sound from the tunnels gets in. */
+	public static boolean inExitRoom() {
+		return inLevel3() && inRoom;
+	}
+
 	/** Fog end distance to force, or -1 for none. */
 	public static float fogEnd() {
-		if (!inLevel3() || lightsOn) return -1.0F;
+		if (!inLevel3() || lightsOn || inRoom) return -1.0F;
 		float base = torch ? TORCH_SIGHT : DARK_SIGHT;
 		return exitFog > 0 ? Math.max(base, exitFog + 8.0F) : base;
 	}
@@ -62,7 +69,7 @@ public final class Level3Client {
 	 * whatever it lights up) shows through the dark while unlit tunnel stays black.
 	 */
 	public static float fogStart() {
-		if (!inLevel3() || lightsOn || exitFog <= 0) return 0.0F;
+		if (!inLevel3() || lightsOn || inRoom || exitFog <= 0) return 0.0F;
 		return Math.max(0.0F, exitFog - 3.0F);
 	}
 
@@ -92,9 +99,10 @@ public final class Level3Client {
 			lightsOn = true;
 			torch = false;
 			siren = false;
+			inRoom = false;
 		}
-		Level3SirenSound.tickSiren(client, inLevel3() && siren);
-		if (!inLevel3() || lightsOn) {
+		Level3SirenSound.tickSiren(client, inLevel3() && siren && !inRoom);
+		if (!inLevel3() || lightsOn || inRoom) {
 			exitDistance = -1.0F;
 			exitFog = -1.0F;
 			return;
