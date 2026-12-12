@@ -25,18 +25,22 @@ import com.kskeskin.backrooms.block.MotionLightBlock;
  * <p>
  * The exit is one ground floor flat, chosen per world from the seed, at the same spot in every copy:
  * <ul>
- *   <li>its front door is a fire door;</li>
+ *   <li>its front door is a fire door in the building's outside wall, two steps up from the street (the buildings of
+ *       the map are closed: their entrances end in a wall);</li>
  *   <li>its windowless 2x2 bathroom is behind a second fire door: a spiral staircase in it goes down
  *       ({@link #STEPS} steps) into a small basement (3 wide, 4 long) under the building, with the bottom fire door
  *       in its end wall. None of it can be seen from outside.</li>
  * </ul>
  */
 public final class Level2City {
-	/** Arrival point: on the main road between the two northern apartment blocks, facing south. */
-	public static final int SPAWN_X = 240;
+	/** Arrival point (Kerem's choice): in the lane between the two rows of garages, facing north. */
+	public static final int SPAWN_X = 212;
 	public static final int SPAWN_Y = 4;
-	public static final int SPAWN_Z = 151;
-	public static final float SPAWN_YAW = 0.0F;
+	public static final int SPAWN_Z = 394;
+	public static final float SPAWN_YAW = 180.0F;
+	/** The STAY TOGETHER barrel right in front of the arrival spots (only in the first copy of the city). */
+	public static final int BARREL_X = 216;
+	public static final int BARREL_Z = 391;
 
 	/** Steps of the spiral staircase (4 per turn); it ends on the basement floor. */
 	public static final int STEPS = 9;
@@ -181,6 +185,11 @@ public final class Level2City {
 		// front door of the flat and the bathroom door: fire doors
 		put(map, e.x(), y0, e.z(), fireDoor(e.intoX(), e.intoZ(), e.hingeRight(), true));
 		put(map, e.x(), y0 + 1, e.z(), fireDoor(e.intoX(), e.intoZ(), e.hingeRight(), false));
+		// two steps up from the street to the door in the outside wall
+		BlockState step = Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, dir(e.intoX(), e.intoZ()));
+		put(map, e.x() - e.intoX(), y0 - 1, e.z() - e.intoZ(), step);
+		put(map, e.x() - e.intoX(), y0 - 2, e.z() - e.intoZ(), Blocks.POLISHED_ANDESITE.defaultBlockState());
+		put(map, e.x() - 2 * e.intoX(), y0 - 2, e.z() - 2 * e.intoZ(), step);
 		put(map, e.roomX(), y0, e.roomZ(), fireDoor(e.roomIntoX(), e.roomIntoZ(), e.roomHingeRight(), true));
 		put(map, e.roomX(), y0 + 1, e.roomZ(), fireDoor(e.roomIntoX(), e.roomIntoZ(), e.roomHingeRight(), false));
 
@@ -258,10 +267,10 @@ public final class Level2City {
 	public record Spot(int x, int y, int z, float yaw) {
 	}
 
-	/** Where the {@code i}-th arriving player appears: side by side. */
+	/** Where the {@code i}-th arriving player appears: side by side across the lane, 5 to a row. */
 	public static Spot arrival(int i) {
-		int dx = (i % 8) * 2;
-		int dz = (i / 8) * 2;
+		int dx = (i % 5) * 2;
+		int dz = (i / 5) * 2;
 		return new Spot(SPAWN_X + dx, SPAWN_Y, SPAWN_Z + dz, SPAWN_YAW);
 	}
 }

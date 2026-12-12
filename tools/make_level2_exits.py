@@ -2,7 +2,9 @@
 
 A candidate is a ground floor spruce door whose one side is a closed apartment (rooms reachable only through
 this door) and whose other side is a public corridor (contains another kind of door, e.g. the dark oak stairwell
-door). The apartment also needs a windowless 2x2 room (the bathroom) behind its own door: that room becomes the
+door). The buildings of this map are closed (their entrances end in a wall), so the flat gets its own front door in
+the outside wall (a wall block with open ground in front of it for two steps); that is the x z into hinge below.
+The apartment also needs a windowless 2x2 room (the bathroom) behind its own door: that room becomes the
 top of the spiral stairwell down to the basement.
 Writes src/main/resources/backrooms/level2/exits.txt: one line per candidate,
   y x z into hinge  roomDoorX roomDoorZ roomInto roomSide roomHinge  x,z x,z ...
@@ -117,6 +119,34 @@ def bathroom(a, pal, base, y, cells, entrance):
     return None
 
 
+def facade(a, base, y, cells, room):
+    """A wall block of the flat's outside wall that can become its front door: (x, z, into, hinge) or None.
+    In front of it there must be open ground for two steps up (outside floor y - 2, flat floor y - 1)."""
+    H = a.shape[0]
+    rd = (room[0], room[1])
+    best = None
+    for (cx, cz) in sorted(cells):
+        for d, (dx, dz) in D.items():
+            wx, wz = cx + dx, cz + dz
+            if (wx, wz) in cells or (wx, wz) == rd: continue
+            if abs(wx - rd[0]) + abs(wz - rd[1]) <= 3: continue
+            nw = [base[a[yy, wz, wx]] for yy in (y, y + 1, y + 2)]
+            if any(n == 'air' or 'glass' in n or n.endswith('door') or n.endswith('trapdoor') for n in nw): continue
+            ok = True
+            for k in (1, 2):
+                ox, oz = wx + dx * k, wz + dz * k
+                if not (0 <= ox < a.shape[2] and 0 <= oz < a.shape[1]): ok = False; break
+                if base[a[y - 3, oz, ox]] in ('air', 'snow'): ok = False
+                if any(base[a[yy, oz, ox]] not in ('air', 'snow') for yy in range(y - 2, y + 3)): ok = False
+                # and its neighbours along the wall are free too, so the steps don't jut into anything
+            if not ok: continue
+            # stand straight in front: prefer the middle of a wall (both wall neighbours also wall)
+            score = sum(1 for (sx, sz) in ((dz, dx), (-dz, -dx)) if base[a[y, wz + sz, wx + sx]] not in ('air',) and 'glass' not in base[a[y, wz + sz, wx + sx]])
+            if best is None or score > best[0]:
+                best = (score, (wx, wz, OPP[d], 'left'))
+    return None if best is None else best[1]
+
+
 def main():
     s = load_nbt(os.path.join(ROOT, 'city.schem'))
     W, H, L = s['Width'], s['Height'], s['Length']
@@ -179,7 +209,9 @@ def main():
             cellset = set(zip(xx.tolist(), zz.tolist()))
             room = bathroom(a, pal, base, y, cellset, (x, z))
             if room is None: continue
-            out.append('%d %d %d %s %s %d %d %s %s %s %s' % (y, x, z, into, prop(st, 'hinge'), *room,
+            front = facade(a, base, y, cellset, room)
+            if front is None: continue
+            out.append('%d %d %d %s %s %d %d %s %s %s %s' % (y, *front, *room,
                                               ' '.join('%d,%d' % c for c in zip(xx.tolist(), zz.tolist()))))
     with open(os.path.join(ROOT, 'exits.txt'), 'w') as fh:
         fh.write('\n'.join(out) + '\n')

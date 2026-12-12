@@ -8,7 +8,19 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import java.util.Collections;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import com.kskeskin.backrooms.flashlight.FlashlightContent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,8 +53,9 @@ import com.kskeskin.backrooms.world.Level2City;
  * Level 2, the endless snowy city.
  * <ul>
  *   <li>Players come down the Level 1 stairwell and simply appear at the arrival point (side by side).</li>
- *   <li>Building entrance and stairwell doors, trapdoors and gates work. Flat (spruce) doors are locked.
- *       Beds, levers, buttons, furnaces ... can't be used, so nothing changes the city (see also the Level 2 mixins).</li>
+ *   <li>Every door, trapdoor and gate of the city is locked (the buildings are closed anyway); only the exit's
+ *       fire doors and the supply barrel can be used. Nothing changes the city (see also the Level 2 mixins).</li>
+ *   <li>At the arrival point: a barrel with "STAY TOGETHER" on it, a flashlight and a battery per player inside.</li>
  *   <li>Once everybody has arrived, an air-raid siren wails from the exit flat; it is heard all over the city, very
  *       faint far away and louder closer by. It stops for whoever has stepped into the flat.</li>
  *   <li>The exit flat has a fire door. The first player to step in chooses it for the group ("x bir çıkış buldu").
@@ -53,8 +66,9 @@ import com.kskeskin.backrooms.world.Level2City;
  */
 public final class Level2 {
 	/** Ticks after the last player has arrived before the siren starts. */
-	private static final int SIREN_DELAY = 100;
+	private static final int SIREN_DELAY = 40;
 
+	private static final java.util.Random RANDOM = new java.util.Random();
 	private static final Set<UUID> SHOWING_COUNTER = new HashSet<>();
 	private static final Map<UUID, Boolean> SIREN_SENT = new HashMap<>();
 	private static final Map<UUID, Integer> TOLD_SOON = new HashMap<>();
@@ -80,18 +94,60 @@ public final class Level2 {
 		if (level2 != null) {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p.level() == level2) already++;
 		}
+		if (level2 != null) placeBarrel(server, level2);
 		Level2City.Spot s = Level2City.arrival(already);
 		Backrooms.sendToLevel2(server, player, new Vec3(s.x() + 0.5, s.y(), s.z() + 0.5), s.yaw(), true);
+	}
+
+	/**
+	 * The first time anyone arrives: a barrel right in front of the arrival spots with "STAY TOGETHER" on it and a
+	 * flashlight and a battery for every player (scattered over the slots). Only at the real arrival point.
+	 */
+	private static void placeBarrel(MinecraftServer server, ServerLevel level) {
+		if (Boolean.TRUE.equals(level.getAttached(ModAttachments.LEVEL2_BARREL))) return;
+		level.setAttached(ModAttachments.LEVEL2_BARREL, true);
+		int players = 0;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (Backrooms.isBound(p) && (Backrooms.isInLevel1(p) || Backrooms.isInLevel2(p))) players++;
+		}
+		players = Math.max(1, players);
+		BlockPos barrel = new BlockPos(Level2City.BARREL_X, Level2City.SPAWN_Y, Level2City.BARREL_Z);
+		level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		if (level.getBlockEntity(barrel) instanceof BarrelBlockEntity box) {
+			List<ItemStack> items = new ArrayList<>();
+			for (int i = 0; i < players; i++) {
+				items.add(new ItemStack(FlashlightContent.FLASHLIGHT));
+				items.add(new ItemStack(FlashlightContent.BATTERY));
+			}
+			List<Integer> slots = new ArrayList<>();
+			for (int i = 0; i < box.getContainerSize(); i++) slots.add(i);
+			Collections.shuffle(slots, RANDOM);
+			for (int i = 0; i < items.size() && i < slots.size(); i++) box.setItem(slots.get(i), items.get(i));
+			box.setChanged();
+		}
+		// "STAY TOGETHER" on the side facing the arrival spots
+		BlockPos signPos = barrel.south();
+		BlockState sign = Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH);
+		level.setBlockAndUpdate(signPos, sign);
+		if (level.getBlockEntity(signPos) instanceof SignBlockEntity be) {
+			SignText text = new SignText()
+					.setMessage(1, Component.literal("STAY"))
+					.setMessage(2, Component.literal("TOGETHER"))
+					.setColor(DyeColor.WHITE);
+			be.setText(text, true);
+			be.setWaxed(true);
+			be.setChanged();
+			level.sendBlockUpdated(signPos, sign, sign, 3);
+		}
 	}
 
 	/** Right-clicking a block in Level 2. */
 	public static InteractionResult useBlock(Player player, Level level, BlockHitResult hit) {
 		BlockState state = level.getBlockState(hit.getBlockPos());
 		Block block = state.getBlock();
-		if (block instanceof FireDoorBlock) return InteractionResult.PASS;
-		if (block instanceof DoorBlock) {
-			if (!state.is(Blocks.SPRUCE_DOOR)) return InteractionResult.PASS;
-			// somebody's flat: locked
+		if (block instanceof FireDoorBlock || block instanceof BarrelBlock) return InteractionResult.PASS;
+		if (block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock) {
+			// every door of the city is locked; only the fire doors of the exit lead anywhere
 			if (!level.isClientSide() && level.getServer() != null) {
 				BlockPos p = hit.getBlockPos();
 				SilentCommands.run(level.getServer(), "title " + player.getStringUUID()
@@ -101,7 +157,6 @@ public final class Level2 {
 			}
 			return InteractionResult.FAIL;
 		}
-		if (block instanceof TrapDoorBlock || block instanceof FenceGateBlock) return InteractionResult.PASS;
 		return InteractionResult.FAIL;
 	}
 
@@ -271,6 +326,25 @@ public final class Level2 {
 		stairs &= l2.getBlockState(floor).is(ModBlocks.GARAGE_FLOOR) && l2.getBlockState(floor.above()).isAir();
 		sb.append(stairs ? "L2_STAIRS_OK" : "L2_STAIRS_BAD");
 		sb.append(canOpen(l2, flat) && canOpen(l2, top) && !canOpen(l2, bottom) ? " L2_LOCKS_OK" : " L2_LOCKS_BAD");
+		// the steps up to the front door
+		BlockPos step = flat.offset(-e.intoX(), -1, -e.intoZ());
+		sb.append(l2.getBlockState(step).is(Blocks.POLISHED_ANDESITE_STAIRS) ? " L2_STEPS_OK" : " L2_STEPS_BAD " + l2.getBlockState(step));
+		// the barrel at the arrival point: a flashlight and a battery (one player), STAY TOGETHER on the sign
+		placeBarrel(server, l2);
+		BlockPos barrel = new BlockPos(Level2City.BARREL_X, Level2City.SPAWN_Y, Level2City.BARREL_Z);
+		int items = 0;
+		if (l2.getBlockEntity(barrel) instanceof BarrelBlockEntity box) {
+			for (int i = 0; i < box.getContainerSize(); i++) items += box.getItem(i).getCount();
+		}
+		boolean signOk = l2.getBlockEntity(barrel.south()) instanceof SignBlockEntity sbe
+				&& sbe.getFrontText().getMessage(2, false).getString().equals("TOGETHER");
+		sb.append(items == 2 && signOk ? " L2_BARREL_OK" : " L2_BARREL_BAD items=" + items + " sign=" + signOk);
+		// a flashlight spot: the invisible light block gives light
+		BlockPos lp = new BlockPos(Level2City.SPAWN_X, Level2City.SPAWN_Y + 1, Level2City.SPAWN_Z);
+		l2.setBlockAndUpdate(lp, FlashlightContent.BEAM_LIGHT.defaultBlockState().setValue(com.kskeskin.backrooms.flashlight.FlashlightLightBlock.LEVEL, 11));
+		boolean lightOk = l2.getBlockState(lp).getLightEmission() == 11 && l2.getBlockState(lp).getCollisionShape(l2, lp).isEmpty();
+		l2.setBlockAndUpdate(lp, Blocks.AIR.defaultBlockState());
+		sb.append(lightOk ? " L2_FLASHLIGHT_OK" : " L2_FLASHLIGHT_BAD");
 		return sb.toString();
 	}
 }

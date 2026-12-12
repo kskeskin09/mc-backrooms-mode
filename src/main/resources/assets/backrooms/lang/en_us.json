@@ -34,5 +34,9 @@
   "backrooms.exit_found": "%s found an exit.",
   "backrooms.exit_elsewhere": "The others found another exit... this one stays shut.",
   "backrooms.level3.soon": "There is nothing behind this door yet... (Level 3 is coming)",
-  "subtitles.backrooms.siren": "Air-raid siren wails"
+  "subtitles.backrooms.siren": "Siren",
+  "item.backrooms.flashlight": "Flashlight",
+  "item.backrooms.battery": "Battery",
+  "item.backrooms.flashlight.no_battery": "No battery...",
+  "block.backrooms.flashlight_light": "Flashlight Beam"
 }

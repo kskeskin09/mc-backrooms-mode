@@ -69,6 +69,10 @@ public final class ModAttachments {
 	public static final AttachmentType<Float> LEVEL2_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level2_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
 
+	/** On the Level 2 world: the STAY TOGETHER barrel has been put at the arrival point. */
+	public static final AttachmentType<Boolean> LEVEL2_BARREL =
+			AttachmentRegistry.createPersistent(BackroomsMod.id("level2_barrel"), Codec.BOOL);
+
 	/** On players: has stepped into the Level 2 exit flat, so the siren is silent for them from now on. */
 	public static final AttachmentType<Boolean> SIREN_SILENCED = AttachmentRegistry.create(
 			BackroomsMod.id("siren_silenced"), builder -> builder.persistent(Codec.BOOL).copyOnDeath());

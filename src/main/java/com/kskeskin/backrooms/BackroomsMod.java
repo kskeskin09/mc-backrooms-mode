@@ -35,6 +35,7 @@ public class BackroomsMod implements ModInitializer {
 		ModItems.init();
 		ModSounds.init();
 		ModAttachments.init();
+		com.kskeskin.backrooms.flashlight.FlashlightContent.init();
 
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level0"), Level0ChunkGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level1"), Level1ChunkGenerator.CODEC);
