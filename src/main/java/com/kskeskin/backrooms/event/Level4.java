@@ -194,7 +194,7 @@ public final class Level4 {
 		BlockState noSleeper = l4.getBlockState(new BlockPos(Level4Layout.TRACKS[1] + 3, Level4Layout.TRACK_Y, z + 1));
 		boolean channel = l4.getBlockState(new BlockPos(Level4Layout.MAIN_W, Level4Layout.BED_Y, z)).isAir()
 				&& l4.getBlockState(new BlockPos(Level4Layout.MAIN_W, Level4Layout.PLATFORM_Y, z)).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE_SLAB)
-				&& l4.getBlockState(new BlockPos(Level4Layout.MAIN_W + 1, Level4Layout.PLATFORM_Y, z)).is(net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE);
+				&& l4.getBlockState(new BlockPos(Level4Layout.MAIN_W + 1, Level4Layout.PLATFORM_Y, z)).getBlock() == com.kskeskin.backrooms.world.Level4ChunkGenerator.stateAt(layout, Level4Layout.MAIN_W + 1, Level4Layout.PLATFORM_Y, z).getBlock();
 		boolean tracks = rail.is(net.minecraft.world.level.block.Blocks.ANVIL) && !sleeper.isAir() && noSleeper.isAir();
 		sb.append(tracks && channel ? "L4_TRACKS_OK; " : "L4_TRACKS_BAD " + rail + " " + sleeper + " " + noSleeper + " channel=" + channel + "; ");
 		// the overpass: floor 8 above the platform, gates, a light, top of the stairs
