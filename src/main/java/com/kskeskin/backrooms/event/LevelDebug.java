@@ -66,9 +66,9 @@ final class LevelDebug {
 			}
 		}
 		sb.append(lamps > 0 ? "L1_LAMPS_OK " : "L1_LAMPS_BAD ").append(lamps).append("; ");
-		Level1Layout.Region r = layout1.region(1, 0);
-		for (int[] c : new int[][]{{0, 1}, {1, 1}, {-1, 0}, {0, -1}}) {
-			if (!r.hasDoor()) r = layout1.region(c[0], c[1]);
+		Level1Layout.Region r = layout1.region(2, 0);
+		for (int sb = -3; sb <= 3 && !r.hasDoor(); sb++) {
+			for (int rg = -3; rg <= 3 && !r.hasDoor(); rg++) r = layout1.region(sb, rg);
 		}
 		if (r.hasDoor()) {
 			BlockPos d = new BlockPos(r.doorX, 2, r.doorZ);

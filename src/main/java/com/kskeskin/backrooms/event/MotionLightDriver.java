@@ -39,8 +39,8 @@ final class MotionLightDriver {
 	static final int OFF_DELAY = 100;
 	/** Light level of the hidden helper lights beside each lamp (the tube itself is 15). */
 	static final int HELPER_LIGHT = 12;
-	/** Volume 2 = heard up to 32 blocks away. */
-	static final float VOLUME = 2.0F;
+	/** Volume 1.5 = heard up to 24 blocks away. */
+	static final float VOLUME = 1.5F;
 
 	/** Lit light -> server tick when it last saw a player. */
 	private static final Map<BlockPos, Integer> LAST_SEEN = new HashMap<>();
@@ -122,7 +122,7 @@ final class MotionLightDriver {
 		String name = on ? "backrooms:sensor_light_on" : "backrooms:sensor_light_off";
 		String pitch = String.valueOf(0.95F + random.nextFloat() * 0.1F);
 		for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
-			if (p.level() != level || Stairwell.isInside(p) || p.distanceToSqr(Vec3.atCenterOf(pos)) > 40 * 40) continue;
+			if (p.level() != level || Stairwell.isInside(p) || p.distanceToSqr(Vec3.atCenterOf(pos)) > 30 * 30) continue;
 			SilentCommands.run(level.getServer(), "playsound " + name + " block " + p.getStringUUID() + " "
 					+ pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + VOLUME + " " + pitch);
 		}

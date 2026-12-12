@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * blocks, with n1 + n2 = 8 (so on average one junction or corner every 4 parking blocks, never fewer than 2).
  * A <b>region</b> is one superblock x 8 rows. Each region has one solid concrete <b>core</b> (a whole segment);
  * in the parking back wall of the row next to it is the fire exit door, and the stairwell hides inside the core.
- * No door lies within the 168x168 square around the arrival point.
+ * Only every second region (on average) has one; no door lies within the 336x336 square around the arrival point.
  */
 public final class Level1Layout {
 	public static final int ROW = 21;
@@ -49,8 +49,10 @@ public final class Level1Layout {
 
 	/** Arrival point (middle of region 0, 0). */
 	public static final int ARRIVAL_X = SUPER / 2, ARRIVAL_Z = ROW * ROWS_PER_REGION / 2;
-	/** No exit door inside the square of +-84 blocks around the arrival point (168x168). */
-	public static final int DOOR_FREE_HALF = 84;
+	/** No exit door inside the square of +-168 blocks around the arrival point (336x336, the size of 2x2 regions). */
+	public static final int DOOR_FREE_HALF = 168;
+	/** Share of regions that have an exit (one door per two regions). */
+	public static final double DOOR_CHANCE = 0.5;
 
 	/** ROOM: part of the stairwell behind the fire door (see stairPart). */
 	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM }
@@ -159,6 +161,7 @@ public final class Level1Layout {
 	private Region generate(long sb, int rg) {
 		Region r = new Region();
 		Random rnd = new Random(hash(sb, rg, 1));
+		if (chance(sb, rg, 61) >= DOOR_CHANCE) return r;
 		List<int[]> options = new ArrayList<>();
 		for (int s = 0; s < 2; s++) {
 			long k = 2 * sb + s;
