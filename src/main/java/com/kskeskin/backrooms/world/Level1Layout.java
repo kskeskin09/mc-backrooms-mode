@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Two parallel aisles next to each other are sometimes merged (the wall between them removed):
  *       park - road - park park - road - park, and sometimes three or more side by side.</li>
  *   <li>Every region has one solid concrete core cell (like a stair core) with a fire exit door in its wall,
- *       usually at the back of a parking spot; the white room is hidden inside the core. No door is closer
+ *       usually at the back of a parking spot; the stairwell down to the next level is hidden inside the core. No door is closer
  *       than DOOR_MIN_DISTANCE blocks to the arrival point.</li>
  * </ol>
  */
@@ -53,7 +53,8 @@ public final class Level1Layout {
 	public static final int ARRIVAL_X = REGION / 2, ARRIVAL_Z = REGION / 2;
 	public static final int DOOR_MIN_DISTANCE = 70;
 
-	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM, ROOM_SHELL }
+	/** ROOM: part of the stairwell behind the fire door (see stairPart). */
+	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM }
 
 	/** Spot centres along a parking row where a door may go (spots 5-7 and 13-15). */
 	private static final int[] DOOR_SPOTS = {6, 14};
@@ -319,21 +320,72 @@ public final class Level1Layout {
 
 	// ---------------------------------------------------------------- block queries
 
-	/** Part of a white room at (x, z), see {@link WhiteRoom}. */
-	public int roomPart(int x, int z) {
+	// ---------------------------------------------------------------- the stairwell behind the fire door
+
+	public static final int ST_NONE = -1;
+	public static final int ST_DOOR = 0;
+	public static final int ST_LANDING = 1;
+	public static final int ST_BOTTOM = 2;
+	public static final int ST_BOTTOM_DOOR = 3;
+	/** ST_STAIR + k for step k = 1..5. */
+	public static final int ST_STAIR = 10;
+	/** Floor (top block) of the lower area, 5 blocks below the garage floor. */
+	public static final int BOTTOM_FLOOR_Y = FLOOR_Y - 5;
+
+	/**
+	 * The stairwell behind Level 1's fire door, hidden in the core. Seen from the door, looking in:
+	 * <pre>
+	 *  into 9..11  lower area, 4 wide, 5 blocks down; door in its left wall at into 10
+	 *  into 4..8   on the right: 2 wide stairs, 5 steps down (left of them: wall)
+	 *  into 1..3   landing, 4 wide (lat -1..2; the door is at lat 0)
+	 *  into 0      the fire door
+	 * </pre>
+	 * Lateral {@code lat} counts to the right of someone walking in.
+	 */
+	public static int stairPart(int x, int z, int dx, int dz, int ix, int iz) {
+		int rx = -iz, rz = ix; // right hand
+		int into = (x - dx) * ix + (z - dz) * iz;
+		int lat = (x - dx) * rx + (z - dz) * rz;
+		if (into == 0) return lat == 0 ? ST_DOOR : ST_NONE;
+		if (into >= 1 && into <= 3 && lat >= -1 && lat <= 2) return ST_LANDING;
+		if (into >= 4 && into <= 8 && lat >= 1 && lat <= 2) return ST_STAIR + (into - 3);
+		if (into >= 9 && into <= 11 && lat >= -1 && lat <= 2) return ST_BOTTOM;
+		if (into == 10 && lat == -2) return ST_BOTTOM_DOOR;
+		return ST_NONE;
+	}
+
+	/** Part of the stairwell at (x, z), or ST_NONE. */
+	public int stairPart(int x, int z) {
 		Region r = region(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION));
-		if (!r.hasDoor()) return WhiteRoom.NONE;
-		return WhiteRoom.classify(x, z, r.doorX, r.doorZ, r.intoX, r.intoZ);
+		if (!r.hasDoor()) return ST_NONE;
+		return stairPart(x, z, r.doorX, r.doorZ, r.intoX, r.intoZ);
+	}
+
+	/** Is (x, z) inside a solid core cell? */
+	public boolean inCore(int x, int z) {
+		return cellType(Math.floorDiv(x, CELL), Math.floorDiv(z, CELL)) == CellType.CORE;
+	}
+
+	/** Is there a (always on) light in the stairwell ceiling above (x, z)? */
+	public boolean stairLamp(int x, int z) {
+		Region r = region(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION));
+		if (!r.hasDoor()) return false;
+		int rx = -r.intoZ, rz = r.intoX;
+		int into = (x - r.doorX) * r.intoX + (z - r.doorZ) * r.intoZ;
+		int lat = (x - r.doorX) * rx + (z - r.doorZ) * rz;
+		return (into == 2 && (lat == 0 || lat == 1)) || (into == 6 && (lat == 1 || lat == 2)) || (into == 10 && (lat == 0 || lat == 1));
+	}
+
+	/** The door in the lower area of region r's stairwell (its lower block, at the lower area's floor + 1). */
+	public static int[] bottomDoor(Region r) {
+		int rx = -r.intoZ, rz = r.intoX;
+		return new int[]{r.doorX + 10 * r.intoX - 2 * rx, BOTTOM_FLOOR_Y + 1, r.doorZ + 10 * r.intoZ - 2 * rz};
 	}
 
 	public Column column(int x, int z) {
-		int part = roomPart(x, z);
-		if (part != WhiteRoom.NONE) {
-			if (part == WhiteRoom.INTERIOR) return Column.ROOM;
-			if (part == WhiteRoom.DOOR) return Column.EXIT;
-			if (part == WhiteRoom.CORNER) return Column.WALL;
-			return Column.ROOM_SHELL;
-		}
+		int part = stairPart(x, z);
+		if (part == ST_DOOR) return Column.EXIT;
+		if (part != ST_NONE) return Column.ROOM;
 		int gx = Math.floorDiv(x, CELL), gz = Math.floorDiv(z, CELL);
 		int ox = x - gx * CELL, oz = z - gz * CELL;
 		CellType t = cellType(gx, gz);
@@ -375,7 +427,6 @@ public final class Level1Layout {
 
 	/** Is there a (motion sensor) ceiling light above (x, z)? Lights hang over the middle of every road. */
 	public boolean lamp(int x, int z) {
-		if (roomPart(x, z) != WhiteRoom.NONE) return false;
 		int gx = Math.floorDiv(x, CELL), gz = Math.floorDiv(z, CELL);
 		int ox = x - gx * CELL, oz = z - gz * CELL;
 		boolean w = linkW(gx, gz), e = linkW(gx + 1, gz), n = linkN(gx, gz), s = linkN(gx, gz + 1);

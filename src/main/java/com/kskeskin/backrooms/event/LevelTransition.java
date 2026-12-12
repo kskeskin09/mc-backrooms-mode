@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import com.kskeskin.backrooms.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,10 +49,12 @@ public final class LevelTransition {
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(LevelTransition::tick);
 		ServerTickEvents.END_SERVER_TICK.register(MotionLightDriver::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Stairwell::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SHOWING_COUNTER.clear();
 			moving = null;
 			MotionLightDriver.clear();
+			Stairwell.clear();
 		});
 	}
 
@@ -69,12 +74,17 @@ public final class LevelTransition {
 		}
 		if (server.getTickCount() % 4 != 0) return;
 
+		ServerLevel level0 = server.getLevel(Backrooms.LEVEL_0);
+		if (level0 == null) return;
 		List<ServerPlayer> inLevel = new ArrayList<>();
 		List<ServerPlayer> inside = new ArrayList<>();
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (!Backrooms.isInLevel0(p) || p.isSpectator() || !p.isAlive()) continue;
 			inLevel.add(p);
-			if (inWhiteRoom(p)) inside.add(p);
+			if (!inWhiteRoom(p)) continue;
+			// everybody leaves through the same door: the first room somebody steps into
+			int[] d = LayoutHolder.get().exitDoor(p.getBlockX(), p.getBlockZ());
+			if (d != null && Backrooms.claimExit(server, level0, new BlockPos(d[0], Level0ChunkGenerator.FLOOR_Y + 1, d[1]), p)) inside.add(p);
 		}
 
 		// counter for the people waiting in the room; cleared for whoever walks out
@@ -93,7 +103,10 @@ public final class LevelTransition {
 		SHOWING_COUNTER.clear();
 		SHOWING_COUNTER.addAll(now);
 
-		if (!inside.isEmpty() && inside.size() == inLevel.size()) start(server, inside);
+		if (!inside.isEmpty() && inside.size() == inLevel.size()) {
+			level0.removeAttached(ModAttachments.CHOSEN_EXIT);
+			start(server, inside);
+		}
 	}
 
 	private static void start(MinecraftServer server, List<ServerPlayer> players) {

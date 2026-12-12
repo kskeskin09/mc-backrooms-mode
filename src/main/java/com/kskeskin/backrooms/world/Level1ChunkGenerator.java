@@ -36,10 +36,13 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModBlocks;
-import com.kskeskin.backrooms.block.WhiteRoomShellBlock;
+import com.kskeskin.backrooms.block.MotionLightBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 
 /**
- * Chunk generator for Level 1, the abandoned parking garage. Vertical layout (dimension min_y = 0):
+ * Chunk generator for Level 1, the abandoned parking garage. Vertical layout (dimension min_y = -16;
+ * below y=0 everything is solid except the stairwells in the cores, which go down to y=-4):
  * <pre>
  * y=8     ceiling (backing)
  * y=7     concrete ceiling / motion sensor lights
@@ -78,57 +81,104 @@ public class Level1ChunkGenerator extends ChunkGenerator {
 		BlockState wall = ModBlocks.GARAGE_WALL.defaultBlockState();
 		BlockState ceiling = ModBlocks.GARAGE_CEILING.defaultBlockState();
 		BlockState lamp = ModBlocks.MOTION_LIGHT.defaultBlockState();
-		BlockState roomFloor = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
-		BlockState roomLight = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
+		BlockState litLamp = lamp.setValue(MotionLightBlock.LIT, true);
+		BlockState air = Blocks.AIR.defaultBlockState();
 
 		int baseX = chunk.getPos().getMinBlockX();
 		int baseZ = chunk.getPos().getMinBlockZ();
-		LevelChunkSection section = chunk.getSection(chunk.getSectionIndex(0));
+		LevelChunkSection upper = chunk.getSection(chunk.getSectionIndex(0));
+		LevelChunkSection lower = chunk.getSection(chunk.getSectionIndex(-16));
 
 		for (int lx = 0; lx < 16; lx++) {
 			for (int lz = 0; lz < 16; lz++) {
 				int x = baseX + lx, z = baseZ + lz;
-				section.setBlockState(lx, 0, lz, floor, false);
-				BlockState top = layout.lamp(x, z) ? lamp : ceiling;
+				BlockState[] col = new BlockState[CEILING_Y + 2 - BELOW];
+				java.util.Arrays.fill(col, air);
+				for (int y = BELOW; y <= 0; y++) col[y - BELOW] = floor;
+				col[CEILING_Y - BELOW] = layout.lamp(x, z) ? lamp : ceiling;
+				col[CEILING_Y + 1 - BELOW] = ceiling;
+				boolean core = layout.inCore(x, z);
+
 				switch (layout.column(x, z)) {
-					case FLOOR -> section.setBlockState(lx, FLOOR_Y, lz, floor, false);
-					case LINE -> section.setBlockState(lx, FLOOR_Y, lz, line, false);
+					case FLOOR -> col[FLOOR_Y - BELOW] = floor;
+					case LINE -> col[FLOOR_Y - BELOW] = line;
 					case WALL -> {
-						section.setBlockState(lx, FLOOR_Y, lz, floor, false);
-						section.setBlockState(lx, 2, lz, base, false);
-						for (int y = 3; y < CEILING_Y; y++) section.setBlockState(lx, y, lz, wall, false);
-					}
-					case ROOM -> {
-						section.setBlockState(lx, FLOOR_Y, lz, roomFloor, false);
-						top = roomLight;
-					}
-					case ROOM_SHELL -> {
-						Direction face = WhiteRoomShellBlock.direction(layout.roomPart(x, z));
-						section.setBlockState(lx, FLOOR_Y, lz, floor, false);
-						section.setBlockState(lx, 2, lz, ModBlocks.shell(WhiteRoomShellBlock.Style.GARAGE_BASE, face), false);
-						BlockState shell = ModBlocks.shell(WhiteRoomShellBlock.Style.GARAGE_WALL, face);
-						for (int y = 3; y < CEILING_Y; y++) section.setBlockState(lx, y, lz, shell, false);
+						if (core) {
+							// solid core: shaped like garage walls on every level of the stairwell inside it
+							col[Level1Layout.BOTTOM_FLOOR_Y + 1 - BELOW] = base;
+							for (int y = Level1Layout.BOTTOM_FLOOR_Y + 2; y <= FLOOR_Y; y++) col[y - BELOW] = wall;
+						} else {
+							col[FLOOR_Y - BELOW] = floor;
+						}
+						col[2 - BELOW] = base;
+						for (int y = 3; y < CEILING_Y; y++) col[y - BELOW] = wall;
 					}
 					case EXIT -> {
 						// windowless steel fire door; the leaf sits on the garage side of its block,
 						// so the doorway can't be entered without opening the door
 						Level1Layout.Region r = layout.region(Math.floorDiv(x, Level1Layout.REGION), Math.floorDiv(z, Level1Layout.REGION));
-						Direction into = r.intoX > 0 ? Direction.EAST : r.intoX < 0 ? Direction.WEST : r.intoZ > 0 ? Direction.SOUTH : Direction.NORTH;
+						Direction into = dir(r.intoX, r.intoZ);
 						BlockState door = ModBlocks.FIRE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, into);
-						section.setBlockState(lx, FLOOR_Y, lz, floor, false);
-						section.setBlockState(lx, 2, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), false);
-						section.setBlockState(lx, 3, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
-						section.setBlockState(lx, 4, lz, ModBlocks.EXIT_SIGN.defaultBlockState()
-								.setValue(BlockStateProperties.HORIZONTAL_FACING, into.getOpposite()), false);
-						BlockState shell = ModBlocks.shell(WhiteRoomShellBlock.Style.GARAGE_WALL, into);
-						for (int y = 5; y < CEILING_Y; y++) section.setBlockState(lx, y, lz, shell, false);
+						col[FLOOR_Y - BELOW] = floor;
+						col[2 - BELOW] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+						col[3 - BELOW] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
+						col[4 - BELOW] = ModBlocks.EXIT_SIGN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, into.getOpposite());
+						for (int y = 5; y < CEILING_Y; y++) col[y - BELOW] = wall;
 					}
+					case ROOM -> stairwell(layout, x, z, col, floor, base, wall, litLamp);
 				}
-				section.setBlockState(lx, CEILING_Y, lz, top, false);
-				section.setBlockState(lx, CEILING_Y + 1, lz, ceiling, false);
+				for (int y = BELOW; y <= CEILING_Y + 1; y++) {
+					if (y >= 0) upper.setBlockState(lx, y, lz, col[y - BELOW], false);
+					else lower.setBlockState(lx, y + 16, lz, col[y - BELOW], false);
+				}
 			}
 		}
 		return CompletableFuture.completedFuture(chunk);
+	}
+
+	/** Lowest generated block (the stairwell goes 5 blocks below the garage floor). */
+	private static final int BELOW = -8;
+
+	private static Direction dir(int dx, int dz) {
+		return dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
+	}
+
+	/** One column of the stairwell behind the fire door (lights always on, brighter, silent). */
+	private static void stairwell(Level1Layout layout, int x, int z, BlockState[] col, BlockState floor, BlockState base, BlockState wall, BlockState litLamp) {
+		Level1Layout.Region r = layout.region(Math.floorDiv(x, Level1Layout.REGION), Math.floorDiv(z, Level1Layout.REGION));
+		int part = layout.stairPart(x, z);
+		int bottom = Level1Layout.BOTTOM_FLOOR_Y;
+		boolean lampHere = layout.stairLamp(x, z);
+		if (part == Level1Layout.ST_LANDING) {
+			col[FLOOR_Y - BELOW] = floor;
+			if (lampHere) col[CEILING_Y - BELOW] = litLamp;
+		} else if (part >= Level1Layout.ST_STAIR) {
+			int step = part - Level1Layout.ST_STAIR; // 1..5
+			int y = FLOOR_Y + 1 - step;
+			BlockState stair = ModBlocks.GARAGE_STAIRS.defaultBlockState()
+					.setValue(StairBlock.FACING, dir(-r.intoX, -r.intoZ));
+			for (int yy = BELOW; yy < y; yy++) col[yy - BELOW] = floor;
+			col[y - BELOW] = stair;
+			for (int yy = y + 1; yy < CEILING_Y; yy++) col[yy - BELOW] = Blocks.AIR.defaultBlockState();
+			if (lampHere) col[CEILING_Y - BELOW] = litLamp;
+		} else if (part == Level1Layout.ST_BOTTOM) {
+			col[bottom - BELOW] = floor;
+			for (int y = bottom + 1; y <= FLOOR_Y; y++) col[y - BELOW] = Blocks.AIR.defaultBlockState();
+			// low ceiling over the lower area; solid above it
+			BlockState top = lampHere ? litLamp : ModBlocks.GARAGE_CEILING.defaultBlockState();
+			col[FLOOR_Y + 1 - BELOW] = top;
+			for (int y = FLOOR_Y + 2; y < CEILING_Y; y++) col[y - BELOW] = wall;
+		} else if (part == Level1Layout.ST_BOTTOM_DOOR) {
+			// the way on: a fire door in the left wall of the lower area (opens once the upper door is locked)
+			int rx = -r.intoZ, rz = r.intoX;
+			BlockState door = ModBlocks.FIRE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, dir(-rx, -rz));
+			col[bottom - BELOW] = floor;
+			col[bottom + 1 - BELOW] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+			col[bottom + 2 - BELOW] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
+			for (int y = bottom + 3; y <= FLOOR_Y; y++) col[y - BELOW] = wall;
+			col[2 - BELOW] = base;
+			for (int y = 3; y < CEILING_Y; y++) col[y - BELOW] = wall;
+		}
 	}
 
 	@Override
@@ -147,7 +197,7 @@ public class Level1ChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getMinY() {
-		return 0;
+		return -16;
 	}
 
 	@Override

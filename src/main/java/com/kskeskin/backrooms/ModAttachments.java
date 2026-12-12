@@ -24,6 +24,17 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(BackroomsMod.id("meeting_barrel"), BlockPos.CODEC);
 
 	/**
+	 * On a level's world: the exit the group is using (its door, lower half). Everybody has to leave through the
+	 * same door: the first exit room somebody steps into becomes it, the other exit doors stay shut until then.
+	 */
+	public static final AttachmentType<BlockPos> CHOSEN_EXIT =
+			AttachmentRegistry.createPersistent(BackroomsMod.id("chosen_exit"), BlockPos.CODEC);
+
+	/** On the Level 1 world: upper stairwell doors that closed behind a group and are locked for good. */
+	public static final AttachmentType<java.util.List<BlockPos>> LOCKED_STAIRWELLS =
+			AttachmentRegistry.createPersistent(BackroomsMod.id("locked_stairwells"), BlockPos.CODEC.listOf());
+
+	/**
 	 * On players: sanity, 0..20 (shown instead of the hunger bar in the Backrooms). Synced to the owner.
 	 * Level 0 never drains it; deeper levels will.
 	 */

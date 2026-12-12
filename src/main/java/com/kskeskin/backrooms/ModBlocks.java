@@ -10,6 +10,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -58,6 +60,8 @@ public final class ModBlocks {
 	public static final Block GARAGE_LINE = register("garage_line", Block::new, props(MapColor.SNOW, SoundType.STONE));
 	public static final Block GARAGE_WALL_BASE = register("garage_wall_base", Block::new, props(MapColor.COLOR_YELLOW, SoundType.STONE));
 	public static final Block GARAGE_WALL = register("garage_wall", Block::new, props(MapColor.QUARTZ, SoundType.STONE));
+	public static final Block GARAGE_STAIRS = register("garage_stairs",
+			p -> new StairBlock(Blocks.STONE.defaultBlockState(), p), props(MapColor.COLOR_GRAY, SoundType.STONE));
 	public static final Block GARAGE_CEILING = register("garage_ceiling", Block::new, props(MapColor.STONE, SoundType.STONE));
 	/** Fluorescent light with a motion sensor (dark until someone comes near). */
 	public static final Block MOTION_LIGHT = register("motion_light", MotionLightBlock::new,

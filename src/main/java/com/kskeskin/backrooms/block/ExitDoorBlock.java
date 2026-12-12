@@ -8,10 +8,16 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+import com.kskeskin.backrooms.event.Backrooms;
+import com.kskeskin.backrooms.event.SilentCommands;
 
 /**
  * The exit door of Level 0: looks like a plain dark oak door and is unbreakable like everything else.
- * It opens into the white room and then stays open for good (it can't be closed again).
+ * It opens into the white room and then stays open for good (it can't be closed again). Once somebody has
+ * stepped into one white room, the other exit doors of the level stay shut: everyone leaves through that one.
  */
 public class ExitDoorBlock extends DoorBlock {
 	public ExitDoorBlock(Properties properties) {
@@ -20,7 +26,17 @@ public class ExitDoorBlock extends DoorBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (!isOpen(state)) setOpen(player, level, state, pos, true);
+		if (level.isClientSide() || !(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+		if (Backrooms.isExitAllowed(server, lower)) {
+			if (!isOpen(state)) setOpen(player, level, state, pos, true);
+		} else {
+			// somebody already found another exit: everyone leaves together through that one
+			SilentCommands.run(server.getServer(), "title " + player.getStringUUID()
+					+ " actionbar {\"translate\":\"backrooms.exit_elsewhere\"}");
+			SilentCommands.run(server.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
+					+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.6 1.6");
+		}
 		return InteractionResult.SUCCESS;
 	}
 }

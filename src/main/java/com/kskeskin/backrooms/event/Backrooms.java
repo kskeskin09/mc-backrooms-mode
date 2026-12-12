@@ -104,6 +104,28 @@ public final class Backrooms {
 		}
 	}
 
+	/**
+	 * Everyone must use the same exit: returns true if {@code door} (lower half) is the group's exit of {@code level},
+	 * choosing it if none is chosen yet (then the other players in the level hear that {@code finder} found an exit).
+	 */
+	public static boolean claimExit(MinecraftServer server, ServerLevel level, BlockPos door, ServerPlayer finder) {
+		BlockPos chosen = level.getAttached(ModAttachments.CHOSEN_EXIT);
+		if (chosen != null) return chosen.equals(door);
+		level.setAttached(ModAttachments.CHOSEN_EXIT, door);
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (p == finder || p.level() != level) continue;
+			SilentCommands.run(server, "tellraw " + p.getStringUUID() + " {\"translate\":\"backrooms.exit_found\",\"color\":\"gray\",\"italic\":true,\"with\":[\""
+					+ finder.getName().getString() + "\"]}");
+		}
+		return true;
+	}
+
+	/** May this exit door be used? (No other exit chosen in this level yet, or it is this one.) */
+	public static boolean isExitAllowed(ServerLevel level, BlockPos door) {
+		BlockPos chosen = level.getAttached(ModAttachments.CHOSEN_EXIT);
+		return chosen == null || chosen.equals(door);
+	}
+
 	public static boolean isBound(ServerPlayer player) {
 		return Boolean.TRUE.equals(player.getAttached(ModAttachments.BOUND_TO_BACKROOMS));
 	}

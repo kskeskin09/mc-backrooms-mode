@@ -2,7 +2,7 @@
   "parent": "minecraft:block/cube",
   "textures": {
     "north": "backrooms:block/exit_sign",
-    "south": "backrooms:block/white_room",
+    "south": "backrooms:block/garage_wall",
     "east": "backrooms:block/garage_wall",
     "west": "backrooms:block/garage_wall",
     "up": "backrooms:block/garage_wall",

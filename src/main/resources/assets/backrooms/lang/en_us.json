@@ -28,5 +28,9 @@
   "block.backrooms.exit_sign": "Exit Sign",
   "subtitles.backrooms.sensor_light_on": "Light clicks on",
   "subtitles.backrooms.sensor_light_off": "Light clicks off",
-  "subtitles.backrooms.water_drip": "Water drips somewhere"
+  "subtitles.backrooms.water_drip": "Water drips somewhere",
+  "block.backrooms.garage_stairs": "Garage Stairs",
+  "backrooms.level2.soon": "There is nothing behind this door yet... (Level 2 is coming)",
+  "backrooms.exit_found": "%s found an exit.",
+  "backrooms.exit_elsewhere": "The others found another exit... this one stays shut."
 }
