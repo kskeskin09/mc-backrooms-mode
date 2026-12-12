@@ -69,13 +69,31 @@ public final class Flashlight {
 
 	static void toggle(ServerPlayer player) {
 		boolean on = !ON.contains(player.getUUID());
+		click(player, on);
+		if (on && battery(player) == null) {
+			tell(player, "item.backrooms.flashlight.no_battery");
+			return;
+		}
 		if (on) ON.add(player.getUUID());
 		else ON.remove(player.getUUID());
+		tell(player, on ? "item.backrooms.flashlight.on" : "item.backrooms.flashlight.off");
+	}
+
+	private static void click(ServerPlayer player, boolean on) {
 		SilentCommands.run(player.level().getServer(), "playsound minecraft:block.stone_button.click_on player @a "
 				+ player.getX() + " " + player.getY() + " " + player.getZ() + " 0.4 " + (on ? "1.9" : "1.5"));
-		if (on && battery(player) == null) {
-			SilentCommands.run(player.level().getServer(), "title " + player.getStringUUID() + " actionbar {\"translate\":\"item.backrooms.flashlight.no_battery\"}");
-		}
+	}
+
+	/** A short note where the x/n counter shows (it fades away by itself). */
+	private static void tell(ServerPlayer player, String key) {
+		SilentCommands.run(player.level().getServer(), "title " + player.getStringUUID() + " actionbar {\"translate\":\"" + key + "\"}");
+	}
+
+	/** Switched off: it stays off until switched on again. */
+	private static void switchOff(ServerPlayer player, String key) {
+		if (!ON.remove(player.getUUID())) return;
+		click(player, false);
+		tell(player, key);
 	}
 
 	/** The battery with the least charge left (but not empty), or null. */
@@ -100,8 +118,12 @@ public final class Flashlight {
 			seen.add(p.getUUID());
 			Beam beam = BEAMS.computeIfAbsent(p.getUUID(), k -> new Beam());
 			beam.sway(p);
-			boolean shining = ON.contains(p.getUUID()) && holding(p) && p.isAlive() && !p.isSpectator();
+			// out of the hand in any way (another slot, moved, dropped ...): off, and it stays off.
+			// Swapping it between the hands keeps it in a hand, so it stays on.
+			if (ON.contains(p.getUUID()) && (!holding(p) || !p.isAlive())) switchOff(p, "item.backrooms.flashlight.off");
+			boolean shining = ON.contains(p.getUUID()) && !p.isSpectator();
 			ItemStack battery = shining ? battery(p) : null;
+			if (shining && battery == null) switchOff(p, "item.backrooms.flashlight.empty");
 			if (battery == null) {
 				beam.clear(server);
 				continue;

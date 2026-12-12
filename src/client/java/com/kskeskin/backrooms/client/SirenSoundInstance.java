@@ -25,9 +25,14 @@ public class SirenSoundInstance extends AbstractTickableSoundInstance {
 		super(ModSounds.SIREN, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
 		this.looping = true;
 		this.delay = 0;
-		this.volume = 0.0F;
+		// never 0 at the start: the sound engine skips sounds that start silent
+		this.volume = 0.02F;
 		this.relative = false;
 		this.attenuation = SoundInstance.Attenuation.NONE;
+	}
+
+	public boolean canStartSilent() {
+		return true;
 	}
 
 	static void receive(SirenPayload payload) {

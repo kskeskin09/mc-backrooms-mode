@@ -37,6 +37,9 @@
   "subtitles.backrooms.siren": "Siren",
   "item.backrooms.flashlight": "Flashlight",
   "item.backrooms.battery": "Battery",
-  "item.backrooms.flashlight.no_battery": "No battery...",
-  "block.backrooms.flashlight_light": "Flashlight Beam"
+  "item.backrooms.flashlight.no_battery": "No battery",
+  "block.backrooms.flashlight_light": "Flashlight Beam",
+  "item.backrooms.flashlight.on": "On",
+  "item.backrooms.flashlight.off": "Off",
+  "item.backrooms.flashlight.empty": "Battery empty"
 }
