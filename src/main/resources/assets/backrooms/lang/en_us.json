@@ -14,5 +14,19 @@
   "block.backrooms.wall_decal": "Spray Painted Wallpaper",
   "block.backrooms.flickering_light": "Flickering Fluorescent Light",
   "subtitles.backrooms.light_flicker": "Light flickers",
-  "block.backrooms.nervous_flickering_light": "Nervous Fluorescent Light"
+  "block.backrooms.nervous_flickering_light": "Nervous Fluorescent Light",
+  "block.backrooms.white_room_floor": "White Room Floor",
+  "block.backrooms.white_room_light": "White Room Light",
+  "block.backrooms.white_room_shell": "White Room Wall",
+  "block.backrooms.garage_floor": "Garage Floor",
+  "block.backrooms.garage_line": "Road Paint",
+  "block.backrooms.garage_wall_base": "Yellow Garage Wall",
+  "block.backrooms.garage_wall": "Garage Wall",
+  "block.backrooms.garage_ceiling": "Garage Ceiling",
+  "block.backrooms.motion_light": "Motion Sensor Light",
+  "block.backrooms.fire_door": "Fire Door",
+  "block.backrooms.exit_sign": "Exit Sign",
+  "subtitles.backrooms.sensor_light_on": "Light clicks on",
+  "subtitles.backrooms.sensor_light_off": "Light clicks off",
+  "subtitles.backrooms.water_drip": "Water drips somewhere"
 }

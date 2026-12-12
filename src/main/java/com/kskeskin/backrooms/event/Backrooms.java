@@ -24,12 +24,14 @@ import com.kskeskin.backrooms.world.LayoutHolder;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
 import com.kskeskin.backrooms.world.MeetingPoint;
 import com.kskeskin.backrooms.net.WakeUpPayload;
+import com.kskeskin.backrooms.net.TransitionPayload;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /** Helpers for moving players into Level 0. */
 public final class Backrooms {
 	public static final ResourceKey<Level> LEVEL_0 = ResourceKey.create(Registries.DIMENSION, BackroomsMod.id("level0"));
+	public static final ResourceKey<Level> LEVEL_1 = ResourceKey.create(Registries.DIMENSION, BackroomsMod.id("level1"));
 	private static final Random RANDOM = new Random();
 
 	private Backrooms() {
@@ -37,6 +39,69 @@ public final class Backrooms {
 
 	public static boolean isInLevel0(ServerPlayer player) {
 		return player.level().dimension() == LEVEL_0;
+	}
+
+	public static boolean isInLevel1(ServerPlayer player) {
+		return player.level().dimension() == LEVEL_1;
+	}
+
+	/** Any Backrooms level (Level 0, Level 1, ...). */
+	public static boolean isBackrooms(ResourceKey<Level> dimension) {
+		return dimension == LEVEL_0 || dimension == LEVEL_1;
+	}
+
+	public static boolean isInBackrooms(ServerPlayer player) {
+		return isBackrooms(player.level().dimension());
+	}
+
+	/** The level the player belongs to now (0 or 1). */
+	public static int currentLevel(ServerPlayer player) {
+		Integer l = player.getAttached(ModAttachments.CURRENT_LEVEL);
+		return l == null ? 0 : l;
+	}
+
+	/**
+	 * After slipping through reality (dying) a player wakes up again in the level they belong to:
+	 * Level 0 at their first landing spot, Level 1 where they arrived from the white room.
+	 */
+	public static void returnToCurrentLevel(MinecraftServer server, ServerPlayer player, MeetingPoint.@Nullable Spot spot) {
+		BlockPos l1 = player.getAttached(ModAttachments.LEVEL1_SPAWN);
+		if (currentLevel(player) == 1 && l1 != null) {
+			Float yaw = player.getAttached(ModAttachments.LEVEL1_SPAWN_YAW);
+			sendToLevel1(server, player, Vec3.atBottomCenterOf(l1), yaw == null ? 0 : yaw, false);
+		} else {
+			sendToLevel0(server, player, spot);
+		}
+	}
+
+	/**
+	 * Puts the player into Level 1 at {@code pos}. With {@code arriving} (coming through the white room) this becomes
+	 * their Level 1 spawn point and the screen fades in from white; otherwise they wake up there.
+	 */
+	public static void sendToLevel1(MinecraftServer server, ServerPlayer player, Vec3 pos, float yaw, boolean arriving) {
+		ServerLevel level1 = server.getLevel(LEVEL_1);
+		if (level1 == null) {
+			BackroomsMod.LOGGER.error("Level 1 dimension is missing! Is the data pack loaded?");
+			return;
+		}
+		bind(player);
+		player.setAttached(ModAttachments.CURRENT_LEVEL, 1);
+		if (arriving || player.getAttached(ModAttachments.LEVEL1_SPAWN) == null) {
+			player.setAttached(ModAttachments.LEVEL1_SPAWN, BlockPos.containing(pos));
+			player.setAttached(ModAttachments.LEVEL1_SPAWN_YAW, yaw);
+		}
+		player.teleport(new TeleportTransition(level1, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+		player.setDeltaMovement(Vec3.ZERO);
+		player.setHealth(player.getMaxHealth());
+		player.clearFire();
+		player.setAirSupply(player.getMaxAirSupply());
+		if (arriving) {
+			ServerPlayNetworking.send(player, new TransitionPayload(1));
+			setRespawn(server, player, LEVEL_1, pos);
+		} else {
+			ServerPlayNetworking.send(player, new WakeUpPayload());
+			onArrive(server, player);
+		}
 	}
 
 	public static boolean isBound(ServerPlayer player) {
@@ -91,7 +156,8 @@ public final class Backrooms {
 			return;
 		}
 		bind(player);
-		if (!isInLevel0(player)) stripItems(player);
+		if (!isInBackrooms(player)) stripItems(player);
+		player.setAttached(ModAttachments.CURRENT_LEVEL, 0);
 		Vec3 pos;
 		float yaw;
 		BlockPos saved = player.getAttached(ModAttachments.LEVEL0_SPAWN);
@@ -128,20 +194,29 @@ public final class Backrooms {
 		player.inventoryMenu.slotsChanged(player.getInventory());
 	}
 
-	/** Called whenever a player (re)appears in Level 0. */
+	/** Called whenever a player wakes up (again) in a Backrooms level. */
 	public static void onArrive(MinecraftServer server, ServerPlayer player) {
 		String id = player.getStringUUID();
 		// groggy after waking up
 		SilentCommands.run(server, "effect give " + id + " minecraft:slowness 8 2 true");
 		SilentCommands.run(server, "effect give " + id + " minecraft:mining_fatigue 8 2 true");
-		// backup for a real respawn: the Level 0 spawn point (where you first landed)
+		// backup for a real respawn: the spawn point of the level they are in
+		if (isInLevel1(player)) {
+			BlockPos l1 = player.getAttached(ModAttachments.LEVEL1_SPAWN);
+			if (l1 != null) setRespawn(server, player, LEVEL_1, Vec3.atBottomCenterOf(l1));
+			return;
+		}
 		BlockPos saved = player.getAttached(ModAttachments.LEVEL0_SPAWN);
 		if (saved != null) setRespawn(server, player, Vec3.atBottomCenterOf(saved));
 	}
 
 	/** Makes the player respawn at {@code pos} in Level 0 (a forced spawn point, like /spawnpoint). */
 	public static void setRespawn(MinecraftServer server, ServerPlayer player, Vec3 pos) {
-		SilentCommands.run(server, "execute in backrooms:level0 run spawnpoint " + player.getStringUUID()
+		setRespawn(server, player, LEVEL_0, pos);
+	}
+
+	public static void setRespawn(MinecraftServer server, ServerPlayer player, ResourceKey<Level> level, Vec3 pos) {
+		SilentCommands.run(server, "execute in " + (level == LEVEL_1 ? "backrooms:level1" : "backrooms:level0") + " run spawnpoint " + player.getStringUUID()
 				+ " " + (int) Math.floor(pos.x) + " " + (int) Math.floor(pos.y) + " " + (int) Math.floor(pos.z));
 	}
 

@@ -43,6 +43,10 @@ public class HumSoundInstance extends AbstractTickableSoundInstance {
 		// steady hum (like real tubes); only a very slow, barely audible swell
 		float target = 0.55F + 0.03F * (float) Math.sin(age * 0.031);
 		float fadeIn = Math.min(1.0F, age / 60.0F);
+		// white room: the hum swells and rises in pitch until the screen is white
+		float rise = TransitionOverlay.rise();
+		target += 0.45F * rise;
+		pitch = 1.0F + 0.7F * rise * rise;
 		volume += (target * fadeIn - volume) * 0.2F;
 	}
 }

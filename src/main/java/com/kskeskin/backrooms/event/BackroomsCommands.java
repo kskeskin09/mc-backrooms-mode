@@ -46,6 +46,16 @@ public final class BackroomsCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal("MEETING barrel=" + barrel + " spots=" + spots + " items=" + items), false);
 									return 1;
 								}))))
+						.then(Commands.literal("level1").executes(ctx -> {
+							// testing: go through a white room right now
+							ServerPlayer player = ctx.getSource().getPlayerOrException();
+							LevelTransition.forceStart(ctx.getSource().getServer(), java.util.List.of(player));
+							return 1;
+						}))
+						.then(Commands.literal("debug").then(Commands.literal("levels").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(LevelDebug.report(ctx.getSource().getServer())), false);
+							return 1;
+						})))
 						.then(Commands.literal("release").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
 							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN);

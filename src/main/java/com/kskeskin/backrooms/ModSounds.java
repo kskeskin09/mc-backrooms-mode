@@ -11,6 +11,11 @@ public final class ModSounds {
 	/** Flickering tube turning on (tick + buzz) / off (tick); see tools/make_flicker.py. */
 	public static final SoundEvent LIGHT_FLICKER_ON = register("light_flicker_on");
 	public static final SoundEvent LIGHT_FLICKER_OFF = register("light_flicker_off");
+	/** Level 1 motion sensor light: relay click + slightly high "tink" when it turns on, a softer click when off (tools/make_level1_sounds.py). */
+	public static final SoundEvent SENSOR_LIGHT_ON = register("sensor_light_on");
+	public static final SoundEvent SENSOR_LIGHT_OFF = register("sensor_light_off");
+	/** Level 1: muffled water drops far away in the garage. */
+	public static final SoundEvent WATER_DRIP = register("water_drip");
 
 	private ModSounds() {
 	}

@@ -25,7 +25,10 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.world.damagesource.DamageTypes;
 import com.kskeskin.backrooms.net.BlackoutPayload;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
+import com.kskeskin.backrooms.block.ExitDoorBlock;
+import com.kskeskin.backrooms.block.FireDoorBlock;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -78,6 +81,7 @@ public final class RealityCollapse {
 	public static void init() {
 		ServerLevelEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == Backrooms.LEVEL_0) LayoutHolder.setSeed(level.getSeed());
+			if (level.dimension() == Backrooms.LEVEL_1) LayoutHolder.setLevel1Seed(level.getSeed());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ACTIVE.clear();
@@ -89,15 +93,17 @@ public final class RealityCollapse {
 		ServerTickEvents.END_SERVER_TICK.register(FlickerDriver::tick);
 		// During the collapse the void hurts slowly (see Collapse.drain) instead of the vanilla 4 per hit.
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-				!(entity instanceof ServerPlayer player && Backrooms.isBound(player) && !Backrooms.isInLevel0(player)
+				!(entity instanceof ServerPlayer player && Backrooms.isBound(player) && !Backrooms.isInBackrooms(player)
 						&& source.is(DamageTypes.FELL_OUT_OF_WORLD)));
 		// Nothing in the Backrooms can even be hit/mined (no break animation, no client-side ghost break),
 		// survival and creative alike. Everything is unbreakable unless stated otherwise.
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
-				level.dimension() == Backrooms.LEVEL_0 ? InteractionResult.FAIL : InteractionResult.PASS);
-		// Any (vanilla) door in Level 0 is locked too.
+				Backrooms.isBackrooms(level.dimension()) ? InteractionResult.FAIL : InteractionResult.PASS);
+		// Any (vanilla) door in the Backrooms is locked too; the exit doors handle themselves.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.dimension() != Backrooms.LEVEL_0 || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof DoorBlock)) {
+			Block block = level.getBlockState(hit.getBlockPos()).getBlock();
+			if (!Backrooms.isBackrooms(level.dimension()) || !(block instanceof DoorBlock)
+					|| block instanceof ExitDoorBlock || block instanceof FireDoorBlock) {
 				return InteractionResult.PASS;
 			}
 			if (!level.isClientSide() && level.getServer() != null) {
@@ -117,10 +123,10 @@ public final class RealityCollapse {
 			return false;
 		});
 		// Nothing can be broken in the Backrooms, not even the supply barrel (creative included).
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> level.dimension() != Backrooms.LEVEL_0);
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Backrooms.isBackrooms(level.dimension()));
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			if (!Backrooms.isBound(newPlayer)) return;
-			if (Backrooms.isInLevel0(newPlayer)) {
+			if (Backrooms.isInBackrooms(newPlayer)) {
 				ASSIGNED_SPOT.remove(newPlayer.getUUID());
 				Backrooms.onArrive(newPlayer.level().getServer(), newPlayer);
 			} else {
@@ -143,7 +149,7 @@ public final class RealityCollapse {
 	public static void triggerNow(MinecraftServer server) {
 		List<ServerPlayer> targets = new ArrayList<>();
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			if (!Backrooms.isInLevel0(p) && !p.isSpectator()) targets.add(p);
+			if (!Backrooms.isInBackrooms(p) && !p.isSpectator()) targets.add(p);
 		}
 		server.overworld().setAttached(ModAttachments.COLLAPSE_DONE, true);
 		server.overworld().removeAttached(ModAttachments.COLLAPSE_COUNTDOWN);
@@ -216,7 +222,7 @@ public final class RealityCollapse {
 					continue;
 				}
 				if (p.isAlive()) {
-					Backrooms.sendToLevel0(server, p, ASSIGNED_SPOT.remove(e.getKey()));
+					Backrooms.returnToCurrentLevel(server, p, ASSIGNED_SPOT.remove(e.getKey()));
 					it.remove();
 				} else {
 					e.setValue(e.getValue() - 1);
@@ -224,10 +230,10 @@ public final class RealityCollapse {
 			}
 		}
 
-		// 5) Level 0: no hunger (the bar shows sanity instead); sanity does not drain here
+		// 5) Backrooms: no hunger (the bar shows sanity instead); sanity does not drain (yet)
 		if (server.getTickCount() % 20 == 0) {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-				if (!Backrooms.isInLevel0(p)) continue;
+				if (!Backrooms.isInBackrooms(p)) continue;
 				p.getFoodData().setFoodLevel(20);
 				p.getFoodData().setSaturation(5.0F);
 			}
@@ -249,7 +255,7 @@ public final class RealityCollapse {
 			if (t == DURATION) assignSpots(server);
 			for (UUID id : players) {
 				ServerPlayer p = server.getPlayerList().getPlayer(id);
-				if (p == null || !p.isAlive() || Backrooms.isInLevel0(p)) continue;
+				if (p == null || !p.isAlive() || Backrooms.isInBackrooms(p)) continue;
 				ServerLevel level = (ServerLevel) p.level();
 
 				if (t < DURATION) {

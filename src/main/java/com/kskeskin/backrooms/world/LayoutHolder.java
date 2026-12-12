@@ -1,8 +1,9 @@
 package com.kskeskin.backrooms.world;
 
-/** Holds the Level 0 layout for the currently running server (the layout depends on the world seed). */
+/** Holds the level layouts for the currently running server (the layouts depend on the world seed). */
 public final class LayoutHolder {
 	private static volatile Level0Layout layout = new Level0Layout(0L);
+	private static volatile Level1Layout level1 = new Level1Layout(0L);
 
 	private LayoutHolder() {
 	}
@@ -11,7 +12,15 @@ public final class LayoutHolder {
 		return layout;
 	}
 
+	public static Level1Layout level1() {
+		return level1;
+	}
+
 	public static void setSeed(long seed) {
 		if (layout.seed() != seed) layout = new Level0Layout(seed);
+	}
+
+	public static void setLevel1Seed(long seed) {
+		if (level1.seed() != seed) level1 = new Level1Layout(seed);
 	}
 }

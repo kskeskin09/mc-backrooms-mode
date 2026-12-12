@@ -13,7 +13,15 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
 import com.kskeskin.backrooms.block.ExitDoorBlock;
+import com.kskeskin.backrooms.block.FireDoorBlock;
+import com.kskeskin.backrooms.block.MotionLightBlock;
+import com.kskeskin.backrooms.block.WallDecalLikeBlock;
+import com.kskeskin.backrooms.block.WhiteRoomShellBlock;
 import com.kskeskin.backrooms.block.FlickeringLightBlock;
 import com.kskeskin.backrooms.block.WallDecalBlock;
 
@@ -38,7 +46,34 @@ public final class ModBlocks {
 	/** Spray painted arrows and "STAY TOGETHER" on the wallpaper. */
 	public static final Block WALL_DECAL = register("wall_decal", WallDecalBlock::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
 
+	// ---- the white room behind exit doors
+	public static final Block WHITE_ROOM_FLOOR = register("white_room_floor", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block WHITE_ROOM_LIGHT = register("white_room_light", Block::new,
+			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> 15));
+	/** Wall of the white room: white on the inside, ordinary level wall on the outside. */
+	public static final Block WHITE_ROOM_SHELL = register("white_room_shell", WhiteRoomShellBlock::new, props(MapColor.SNOW, SoundType.STONE));
+
+	// ---- Level 1: the parking garage
+	public static final Block GARAGE_FLOOR = register("garage_floor", Block::new, props(MapColor.COLOR_GRAY, SoundType.STONE));
+	public static final Block GARAGE_LINE = register("garage_line", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block GARAGE_WALL_BASE = register("garage_wall_base", Block::new, props(MapColor.COLOR_YELLOW, SoundType.STONE));
+	public static final Block GARAGE_WALL = register("garage_wall", Block::new, props(MapColor.QUARTZ, SoundType.STONE));
+	public static final Block GARAGE_CEILING = register("garage_ceiling", Block::new, props(MapColor.STONE, SoundType.STONE));
+	/** Fluorescent light with a motion sensor (dark until someone comes near). */
+	public static final Block MOTION_LIGHT = register("motion_light", MotionLightBlock::new,
+			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> state.getValue(MotionLightBlock.LIT) ? 15 : 0));
+	public static final Block FIRE_DOOR = register("fire_door", FireDoorBlock::new, props(MapColor.COLOR_RED, SoundType.METAL).noOcclusion());
+	/** Dim green emergency exit sign over the fire door (front = sign, back = white room). */
+	public static final Block EXIT_SIGN = register("exit_sign", WallDecalLikeBlock::new,
+			props(MapColor.COLOR_GREEN, SoundType.STONE).lightLevel(state -> 4));
+
 	private ModBlocks() {
+	}
+
+	public static BlockState shell(WhiteRoomShellBlock.Style style, Direction whiteFace) {
+		return WHITE_ROOM_SHELL.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, whiteFace)
+				.setValue(WhiteRoomShellBlock.STYLE, style);
 	}
 
 	private static BlockBehaviour.Properties props(MapColor color, SoundType sound) {

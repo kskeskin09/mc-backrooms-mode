@@ -22,5 +22,28 @@
       "backrooms:light_flicker_off_2"
     ],
     "subtitle": "subtitles.backrooms.light_flicker"
+  },
+  "sensor_light_on": {
+    "sounds": [
+      "backrooms:sensor_light_on_1",
+      "backrooms:sensor_light_on_2"
+    ],
+    "subtitle": "subtitles.backrooms.sensor_light_on"
+  },
+  "sensor_light_off": {
+    "sounds": [
+      "backrooms:sensor_light_off_1",
+      "backrooms:sensor_light_off_2"
+    ],
+    "subtitle": "subtitles.backrooms.sensor_light_off"
+  },
+  "water_drip": {
+    "sounds": [
+      "backrooms:water_drip_1",
+      "backrooms:water_drip_2",
+      "backrooms:water_drip_3",
+      "backrooms:water_drip_4"
+    ],
+    "subtitle": "subtitles.backrooms.water_drip"
   }
 }

@@ -35,6 +35,7 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.block.WhiteRoomShellBlock;
 
 /**
  * Chunk generator for Level 0. Vertical layout (dimension min_y = 0):
@@ -75,6 +76,8 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 		BlockState broken = ModBlocks.BROKEN_FLUORESCENT_LIGHT.defaultBlockState();
 		BlockState flickering = ModBlocks.FLICKERING_LIGHT.defaultBlockState();
 		BlockState nervous = ModBlocks.NERVOUS_FLICKERING_LIGHT.defaultBlockState();
+		BlockState roomFloor = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
+		BlockState roomLight = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
 
 		int baseX = chunk.getPos().getMinBlockX();
 		int baseZ = chunk.getPos().getMinBlockZ();
@@ -85,6 +88,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 				int x = baseX + lx, z = baseZ + lz;
 				section.setBlockState(lx, 0, lz, carpet, false);
 				section.setBlockState(lx, FLOOR_Y, lz, carpet, false);
+				int part = layout.roomPart(x, z);
 
 				switch (layout.column(x, z)) {
 					case WALL -> {
@@ -92,13 +96,23 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 					}
 					case DOORWAY -> section.setBlockState(lx, 5, lz, wall, false);
 					case EXIT -> {
-						// a plain dark oak door in the wall (locked until the next level exists)
-						Direction facing = Math.floorMod(x, Level0Layout.CELL) == 0 ? Direction.EAST : Direction.SOUTH;
+						// a plain dark oak door in the wall of the sealed cell; the white room lies behind it.
+						// The door leaf sits on the corridor side of its block, so nobody can step into the
+						// door's block without opening it.
+						int[] d = layout.exitDoor(x, z);
+						Direction facing = d == null ? Direction.NORTH : d[2] > 0 ? Direction.EAST : d[2] < 0 ? Direction.WEST
+								: d[3] > 0 ? Direction.SOUTH : Direction.NORTH;
 						BlockState door = ModBlocks.EXIT_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing);
 						section.setBlockState(lx, 2, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), false);
 						section.setBlockState(lx, 3, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
-						section.setBlockState(lx, 4, lz, wall, false);
-						section.setBlockState(lx, 5, lz, wall, false);
+						BlockState above = ModBlocks.shell(WhiteRoomShellBlock.Style.WALLPAPER, facing);
+						section.setBlockState(lx, 4, lz, above, false);
+						section.setBlockState(lx, 5, lz, above, false);
+					}
+					case ROOM -> section.setBlockState(lx, FLOOR_Y, lz, roomFloor, false);
+					case ROOM_SHELL -> {
+						BlockState shell = ModBlocks.shell(WhiteRoomShellBlock.Style.WALLPAPER, WhiteRoomShellBlock.direction(part));
+						for (int y = 2; y <= 5; y++) section.setBlockState(lx, y, lz, shell, false);
 					}
 					case FLOOR -> {
 					}
@@ -109,6 +123,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 					case BROKEN_LIGHT -> broken;
 					case FLICKERING_LIGHT -> flickering;
 					case NERVOUS_LIGHT -> nervous;
+					case ROOM_LIGHT -> roomLight;
 					case TILE -> tile;
 				};
 				section.setBlockState(lx, CEILING_Y, lz, ceiling, false);

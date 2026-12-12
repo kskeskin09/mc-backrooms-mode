@@ -16,6 +16,9 @@ import com.kskeskin.backrooms.net.GlitchPayload;
 import com.kskeskin.backrooms.net.WakeUpPayload;
 import com.kskeskin.backrooms.net.BlackoutPayload;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
+import com.kskeskin.backrooms.world.Level1ChunkGenerator;
+import com.kskeskin.backrooms.net.TransitionPayload;
+import com.kskeskin.backrooms.event.LevelTransition;
 
 public class BackroomsMod implements ModInitializer {
 	public static final String MOD_ID = "backrooms";
@@ -33,13 +36,16 @@ public class BackroomsMod implements ModInitializer {
 		ModAttachments.init();
 
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level0"), Level0ChunkGenerator.CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level1"), Level1ChunkGenerator.CODEC);
 
 		PayloadTypeRegistry.clientboundPlay().register(GlitchPayload.TYPE, GlitchPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BlackoutPayload.TYPE, BlackoutPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TransitionPayload.TYPE, TransitionPayload.CODEC);
 
 		RealityCollapse.init();
 		BackroomsCommands.init();
+		LevelTransition.init();
 
 		LOGGER.info("Backrooms: reality is getting thin...");
 	}

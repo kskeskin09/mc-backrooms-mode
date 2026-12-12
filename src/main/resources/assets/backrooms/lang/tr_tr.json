@@ -14,5 +14,19 @@
   "block.backrooms.wall_decal": "Sprey Boyalı Duvar Kağıdı",
   "block.backrooms.flickering_light": "Yanıp Sönen Floresan Lamba",
   "subtitles.backrooms.light_flicker": "Lamba titriyor",
-  "block.backrooms.nervous_flickering_light": "Huzursuz Floresan Lamba"
+  "block.backrooms.nervous_flickering_light": "Huzursuz Floresan Lamba",
+  "block.backrooms.white_room_floor": "Beyaz Oda Zemini",
+  "block.backrooms.white_room_light": "Beyaz Oda Işığı",
+  "block.backrooms.white_room_shell": "Beyaz Oda Duvarı",
+  "block.backrooms.garage_floor": "Otopark Zemini",
+  "block.backrooms.garage_line": "Yol Boyası",
+  "block.backrooms.garage_wall_base": "Sarı Otopark Duvarı",
+  "block.backrooms.garage_wall": "Otopark Duvarı",
+  "block.backrooms.garage_ceiling": "Otopark Tavanı",
+  "block.backrooms.motion_light": "Sensörlü Lamba",
+  "block.backrooms.fire_door": "Yangın Kapısı",
+  "block.backrooms.exit_sign": "Çıkış Tabelası",
+  "subtitles.backrooms.sensor_light_on": "Lamba tık diye yanıyor",
+  "subtitles.backrooms.sensor_light_off": "Lamba sönüyor",
+  "subtitles.backrooms.water_drip": "Bir yerlerde su damlıyor"
 }

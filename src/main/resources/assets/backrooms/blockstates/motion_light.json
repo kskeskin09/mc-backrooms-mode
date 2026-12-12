@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "backrooms:block/motion_light_on"
+    },
+    "lit=false": {
+      "model": "backrooms:block/motion_light_off"
+    }
+  }
+}

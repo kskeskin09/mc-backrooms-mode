@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,style=wallpaper": {
+      "model": "backrooms:block/white_room_shell_wallpaper"
+    },
+    "facing=east,style=wallpaper": {
+      "model": "backrooms:block/white_room_shell_wallpaper",
+      "y": 90
+    },
+    "facing=south,style=wallpaper": {
+      "model": "backrooms:block/white_room_shell_wallpaper",
+      "y": 180
+    },
+    "facing=west,style=wallpaper": {
+      "model": "backrooms:block/white_room_shell_wallpaper",
+      "y": 270
+    },
+    "facing=north,style=garage_base": {
+      "model": "backrooms:block/white_room_shell_garage_base"
+    },
+    "facing=east,style=garage_base": {
+      "model": "backrooms:block/white_room_shell_garage_base",
+      "y": 90
+    },
+    "facing=south,style=garage_base": {
+      "model": "backrooms:block/white_room_shell_garage_base",
+      "y": 180
+    },
+    "facing=west,style=garage_base": {
+      "model": "backrooms:block/white_room_shell_garage_base",
+      "y": 270
+    },
+    "facing=north,style=garage_wall": {
+      "model": "backrooms:block/white_room_shell_garage_wall"
+    },
+    "facing=east,style=garage_wall": {
+      "model": "backrooms:block/white_room_shell_garage_wall",
+      "y": 90
+    },
+    "facing=south,style=garage_wall": {
+      "model": "backrooms:block/white_room_shell_garage_wall",
+      "y": 180
+    },
+    "facing=west,style=garage_wall": {
+      "model": "backrooms:block/white_room_shell_garage_wall",
+      "y": 270
+    }
+  }
+}

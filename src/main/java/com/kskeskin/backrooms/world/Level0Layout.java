@@ -50,9 +50,9 @@ public final class Level0Layout {
 		}
 	}
 
-	public enum Column { FLOOR, WALL, DOORWAY, EXIT }
+	public enum Column { FLOOR, WALL, DOORWAY, EXIT, ROOM, ROOM_SHELL }
 
-	public enum Ceiling { TILE, LIGHT, BROKEN_LIGHT, FLICKERING_LIGHT, NERVOUS_LIGHT }
+	public enum Ceiling { TILE, LIGHT, BROKEN_LIGHT, FLICKERING_LIGHT, NERVOUS_LIGHT, ROOM_LIGHT }
 
 	/** Generated data for one region. */
 	public static final class Region {
@@ -66,6 +66,17 @@ public final class Level0Layout {
 		/** Exit door: -1 if none, otherwise vertical (true) or horizontal edge index. */
 		public int exitCx = -1, exitCz = -1;
 		public boolean exitVertical;
+		/** Direction from the door into the white room. */
+		public int intoX, intoZ;
+		/**
+		 * The cell behind the exit door is sealed: walls on all four sides, solid inside except for the white
+		 * room, so from everywhere else it just looks like an ordinary block of walls. -1 if none.
+		 */
+		public int sealedCx = -1, sealedCz = -1;
+
+		public boolean isSealed(int cx, int cz) {
+			return cx == sealedCx && cz == sealedCz;
+		}
 
 		Region(Zone zone) {
 			this.zone = zone;
@@ -123,6 +134,16 @@ public final class Level0Layout {
 		Random rnd = new Random(hash(rx, rz, 1));
 		Zone zone = zoneFor(rx, rz);
 		Region r = new Region(zone);
+		// Exit door in roughly one region of three (64x64 blocks each). Exploring a maze you uncover about
+		// 1000 m2 a minute, i.e. a door every ~10-15 minutes. No doors in the 3x3 regions around the landing
+		// area (region 0,0), so the first one takes a while. The cell behind the door is taken out of the maze
+		// (never on the region border, so the maze of the region stays connected around it).
+		boolean hasExit = Math.floorMod(hash(rx, rz, 99), 3) == 0 && !(Math.abs(rx) <= 1 && Math.abs(rz) <= 1);
+		Random exitRnd = new Random(hash(rx, rz, 98));
+		if (hasExit) {
+			r.sealedCx = 1 + exitRnd.nextInt(CELLS - 2);
+			r.sealedCz = 1 + exitRnd.nextInt(CELLS - 2);
+		}
 
 		for (int a = 0; a < CELLS; a++) {
 			for (int b = 0; b < CELLS; b++) {
@@ -145,6 +166,7 @@ public final class Level0Layout {
 		boolean[] inTree = new boolean[edges.size()];
 		for (int i = 0; i < edges.size(); i++) {
 			int[] e = edges.get(i);
+			if (touchesSealed(r, e)) continue;
 			int a = e[1] * CELLS + e[2];
 			int b = e[0] == 0 ? (e[1] - 1) * CELLS + e[2] : e[1] * CELLS + (e[2] - 1);
 			int ra = find(parent, a), rb = find(parent, b);
@@ -169,7 +191,9 @@ public final class Level0Layout {
 		for (int i = 0; i < edges.size(); i++) {
 			int[] e = edges.get(i);
 			Edge state;
-			if (inTree[i] || rnd.nextDouble() < braid) {
+			if (touchesSealed(r, e)) {
+				state = Edge.WALL;
+			} else if (inTree[i] || rnd.nextDouble() < braid) {
 				state = rnd.nextDouble() < doorChance ? Edge.DOOR : Edge.OPEN;
 			} else {
 				state = Edge.WALL;
@@ -188,8 +212,8 @@ public final class Level0Layout {
 			int x0 = rnd.nextInt(CELLS - w + 1), z0 = rnd.nextInt(CELLS - d + 1);
 			for (int cx = x0; cx < x0 + w; cx++) {
 				for (int cz = z0; cz < z0 + d; cz++) {
-					if (cx > x0) r.v[cx][cz] = Edge.OPEN;
-					if (cz > z0) r.h[cx][cz] = Edge.OPEN;
+					if (cx > x0 && !r.isSealed(cx, cz) && !r.isSealed(cx - 1, cz)) r.v[cx][cz] = Edge.OPEN;
+					if (cz > z0 && !r.isSealed(cx, cz) && !r.isSealed(cx, cz - 1)) r.h[cx][cz] = Edge.OPEN;
 				}
 			}
 		}
@@ -212,22 +236,16 @@ public final class Level0Layout {
 			}
 		}
 
-		// 5) exit door in roughly one region of three (64x64 blocks each; never in the spawn region).
-		// Exploring a maze you uncover about 1000 m2 a minute, i.e. a door every ~10-15 minutes.
-		// No doors in the 3x3 regions around the landing area (region 0,0), so the first one takes a while.
-		if (Math.floorMod(hash(rx, rz, 99), 3) == 0 && !(Math.abs(rx) <= 1 && Math.abs(rz) <= 1)) {
-			for (int tries = 0; tries < 40; tries++) {
-				boolean vertical = rnd.nextBoolean();
-				int a = 1 + rnd.nextInt(CELLS - 1), b = rnd.nextInt(CELLS);
-				int cx = vertical ? a : b, cz = vertical ? b : a;
-				Edge e = vertical ? r.v[cx][cz] : r.h[cx][cz];
-				if (e == Edge.WALL) {
-					r.exitCx = cx;
-					r.exitCz = cz;
-					r.exitVertical = vertical;
-					break;
-				}
-			}
+		// 5) the exit door: in one of the four walls of the sealed cell, opening from the cell next to it
+		if (hasExit) {
+			int side = exitRnd.nextInt(4); // 0 = west wall, 1 = east, 2 = north, 3 = south of the sealed cell
+			int sx = r.sealedCx, sz = r.sealedCz;
+			r.exitVertical = side < 2;
+			r.exitCx = side == 1 ? sx + 1 : sx;
+			r.exitCz = side == 3 ? sz + 1 : sz;
+			// the door looks into the sealed cell
+			r.intoX = side == 0 ? 1 : side == 1 ? -1 : 0;
+			r.intoZ = side == 2 ? 1 : side == 3 ? -1 : 0;
 		}
 		return r;
 	}
@@ -245,6 +263,13 @@ public final class Level0Layout {
 			if (vertical) arr[0][i] = state;
 			else arr[i][0] = state;
 		}
+	}
+
+	/** Does internal edge {@code e} (as in the spanning tree list) belong to the sealed cell? */
+	private static boolean touchesSealed(Region r, int[] e) {
+		if (r.sealedCx < 0) return false;
+		if (r.isSealed(e[1], e[2])) return true;
+		return e[0] == 0 ? r.isSealed(e[1] - 1, e[2]) : r.isSealed(e[1], e[2] - 1);
 	}
 
 	private static void set(Region r, int[] e, Edge state) {
@@ -276,18 +301,34 @@ public final class Level0Layout {
 	}
 
 	/**
-	 * Behind every exit door the wall is thickened into a small sealed block (2 deep, 5 wide), so the
-	 * door can only be seen from its front side.
+	 * Behind every exit door is a sealed 3x3 white room (see {@link WhiteRoom}); from the outside it is just a
+	 * block of wall in the cell behind the door, which can only be entered through the door.
+	 * The door faces east (vertical walls) or south (horizontal walls): the room lies west / north of it.
 	 */
-	private boolean isBehindExit(int x, int z) {
+	public int roomPart(int x, int z) {
 		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
 		Region r = region(rx, rz);
-		if (r.exitCx < 0) return false;
+		if (r.exitCx < 0) return WhiteRoom.NONE;
 		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
-		if (r.exitVertical) {
-			return (x == ex - 1 || x == ex - 2) && z >= ez + CENTER - 2 && z <= ez + CENTER + 2;
-		}
-		return (z == ez - 1 || z == ez - 2) && x >= ex + CENTER - 2 && x <= ex + CENTER + 2;
+		if (r.exitVertical) return WhiteRoom.classify(x, z, ex, ez + CENTER, r.intoX, 0);
+		return WhiteRoom.classify(x, z, ex + CENTER, ez, 0, r.intoZ);
+	}
+
+	/** Is (x, z) inside the sealed cell behind an exit door (solid, apart from the white room)? */
+	private boolean inSealedCell(int x, int z) {
+		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
+		Region r = region(rx, rz);
+		if (r.sealedCx < 0) return false;
+		return Math.floorDiv(x - rx * REGION, CELL) == r.sealedCx && Math.floorDiv(z - rz * REGION, CELL) == r.sealedCz;
+	}
+
+	/** The exit door of the region containing (x, z) as {doorX, doorZ, intoX, intoZ}, or null. */
+	public int @org.jspecify.annotations.Nullable [] exitDoor(int x, int z) {
+		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
+		Region r = region(rx, rz);
+		if (r.exitCx < 0) return null;
+		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
+		return r.exitVertical ? new int[]{ex, ez + CENTER, r.intoX, 0} : new int[]{ex + CENTER, ez, 0, r.intoZ};
 	}
 
 	/** Is the node (wall line crossing) at world (nx, nz) free of walls and marked for a thick pillar? */
@@ -301,7 +342,11 @@ public final class Level0Layout {
 	/** What occupies the column at world (x, z) between floor and ceiling. */
 	public Column column(int x, int z) {
 		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);
-		if (isBehindExit(x, z)) return Column.WALL;
+		int part = roomPart(x, z);
+		if (part == WhiteRoom.INTERIOR) return Column.ROOM;
+		if (WhiteRoom.isShell(part)) return Column.ROOM_SHELL;
+		if (part == WhiteRoom.CORNER) return Column.WALL;
+		if (inSealedCell(x, z) && part != WhiteRoom.DOOR) return Column.WALL;
 		// thick 2x2 pillars standing on free wall crossings
 		if (ox <= 1 && oz <= 1 && freePillarAt(x - ox, z - oz)) return Column.WALL;
 		if (ox == 0 && oz == 0) {
@@ -330,6 +375,10 @@ public final class Level0Layout {
 
 	/** Four lights per cell (4 blocks apart, at offsets 2 and 6), like the dense grid of the original. */
 	public Ceiling ceiling(int x, int z) {
+		int part = roomPart(x, z);
+		if (part == WhiteRoom.INTERIOR) return Ceiling.ROOM_LIGHT;
+		if (part != WhiteRoom.NONE && part != WhiteRoom.DOOR) return Ceiling.TILE;
+		if (inSealedCell(x, z)) return Ceiling.TILE;
 		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);
 		if ((ox != 2 && ox != 6) || (oz != 2 && oz != 6)) return Ceiling.TILE;
 		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
@@ -346,11 +395,9 @@ public final class Level0Layout {
 	private static boolean isNearExit(Region r, int rx, int rz, int x, int z) {
 		if (r.exitCx < 0) return false;
 		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
-		if (r.exitVertical) {
-			// door at x = ex, z = ez + CENTER; lights at x = ex +/- 2, z = ez + 2
-			return x == ex + 2 && z == ez + 2;
-		}
-		return z == ez + 2 && x == ex + 2;
+		// lights sit at offsets 2 and 6 of a cell; take the one in the front cell next to the door
+		if (r.exitVertical) return x == ex - 2 * r.intoX && z == ez + 2;
+		return z == ez - 2 * r.intoZ && x == ex + 2;
 	}
 
 	// ---------------------------------------------------------------- cell level queries (global cell coords)

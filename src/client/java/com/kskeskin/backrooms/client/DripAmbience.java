@@ -1,0 +1,44 @@
+package com.kskeskin.backrooms.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+
+import com.kskeskin.backrooms.ModSounds;
+
+/**
+ * Level 1: water dripping somewhere far away in the garage, muffled, about once a second (never on a
+ * steady beat), each drop from a slightly different direction.
+ */
+public final class DripAmbience {
+	private static final RandomSource RANDOM = RandomSource.create();
+	private static int wait = 20;
+
+	private DripAmbience() {
+	}
+
+	static void tick(Minecraft client, boolean inLevel1) {
+		if (!inLevel1 || TransitionOverlay.whiteness() > 0.5F) return;
+		if (--wait > 0) return;
+		// ~1 per second on average: 0.55 .. 1.5 s, sometimes a quick double drop
+		wait = RANDOM.nextFloat() < 0.12F ? 4 + RANDOM.nextInt(5) : 11 + RANDOM.nextInt(20);
+		client.getSoundManager().play(new Drop());
+	}
+
+	private static final class Drop extends AbstractSoundInstance {
+		Drop() {
+			super(ModSounds.WATER_DRIP, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
+			this.relative = true;
+			this.attenuation = SoundInstance.Attenuation.NONE;
+			this.volume = 0.18F + RANDOM.nextFloat() * 0.22F;
+			this.pitch = 0.85F + RANDOM.nextFloat() * 0.3F;
+			// a direction around the listener (for left/right panning)
+			double a = RANDOM.nextDouble() * Math.PI * 2;
+			this.x = Math.cos(a) * 6;
+			this.y = 1;
+			this.z = Math.sin(a) * 6;
+		}
+	}
+}

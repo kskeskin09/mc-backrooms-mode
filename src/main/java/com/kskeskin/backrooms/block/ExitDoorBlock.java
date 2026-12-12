@@ -9,11 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.phys.BlockHitResult;
 
-import com.kskeskin.backrooms.event.SilentCommands;
-
 /**
- * The exit door of Level 0: looks like a plain dark oak door, but is unbreakable like everything
- * else and stays locked until the next level exists.
+ * The exit door of Level 0: looks like a plain dark oak door and is unbreakable like everything else.
+ * It opens into the white room and then stays open for good (it can't be closed again).
  */
 public class ExitDoorBlock extends DoorBlock {
 	public ExitDoorBlock(Properties properties) {
@@ -22,12 +20,7 @@ public class ExitDoorBlock extends DoorBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (!level.isClientSide() && level.getServer() != null) {
-			SilentCommands.run(level.getServer(), "title " + player.getStringUUID()
-					+ " actionbar {\"translate\":\"block.backrooms.exit_door.locked\"}");
-			SilentCommands.run(level.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
-					+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.6 1.6");
-		}
+		if (!isOpen(state)) setOpen(player, level, state, pos, true);
 		return InteractionResult.SUCCESS;
 	}
 }
