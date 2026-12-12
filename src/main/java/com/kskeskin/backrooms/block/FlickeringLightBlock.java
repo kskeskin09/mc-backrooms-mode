@@ -10,11 +10,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
+import com.kskeskin.backrooms.ModBlocks;
 import com.kskeskin.backrooms.ModSounds;
 
 /**
- * A tired fluorescent tube (about 1 in 30 lights). Mostly on, but when a player is near it now and
- * then stutters: a few quick off/on blinks with the classic buzz-click (driven by FlickerDriver).
+ * A fluorescent tube in the middle of a flicker burst: a few quick off/on blinks with the classic
+ * buzz-click. Ordinary lamps become this for one burst and then turn back into plain tubes; the lamp in
+ * front of an exit door is a permanent (nervous) one. Driven by FlickerDriver.
  */
 public class FlickeringLightBlock extends Block {
 	public static final BooleanProperty LIT = BooleanProperty.create("lit");
@@ -61,6 +63,8 @@ public class FlickeringLightBlock extends Block {
 				level.setBlockAndUpdate(pos, state.setValue(LIT, true));
 				sound(level, pos, true, random);
 			}
+			// an ordinary lamp that was picked for one burst goes back to being a plain tube
+			if (!nervous) level.setBlockAndUpdate(pos, ModBlocks.FLUORESCENT_LIGHT.defaultBlockState());
 			return;
 		}
 		boolean lit = !state.getValue(LIT);

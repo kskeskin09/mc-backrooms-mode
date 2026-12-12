@@ -338,8 +338,7 @@ public final class Level0Layout {
 		// one light of the cell may be broken
 		if (isNearExit(r, rx, rz, x, z)) return Ceiling.NERVOUS_LIGHT;
 		if (r.light[cx][cz] == Ceiling.BROKEN_LIGHT && ox == 2 && oz == 6) return Ceiling.BROKEN_LIGHT;
-		// roughly 1 light in 30 is a flickering one
-		if (Math.floorMod(hash(x, z, 77), 30) == 0) return Ceiling.FLICKERING_LIGHT;
+		// ordinary lamps flicker on demand (FlickerDriver swaps one in for a moment)
 		return Ceiling.LIGHT;
 	}
 
