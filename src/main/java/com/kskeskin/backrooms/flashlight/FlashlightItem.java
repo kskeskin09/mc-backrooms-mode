@@ -16,6 +16,7 @@ public class FlashlightItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (player instanceof ServerPlayer sp) Flashlight.toggle(sp);
-		return InteractionResult.SUCCESS;
+		// just the click of the switch: no arm swing
+		return InteractionResult.CONSUME;
 	}
 }

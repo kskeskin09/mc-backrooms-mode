@@ -1,7 +1,9 @@
 {
   "attributes": {
     "minecraft:visual/fog_color": "#b9c0c8",
-    "minecraft:visual/sky_color": "#a7b0ba"
+    "minecraft:visual/sky_color": "#a7b0ba",
+    "minecraft:visual/fog_start_distance": 12.0,
+    "minecraft:visual/fog_end_distance": 110.0
   },
   "carvers": [],
   "downfall": 0.4,

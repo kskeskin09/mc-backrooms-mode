@@ -54,5 +54,38 @@
       }
     ],
     "subtitle": "subtitles.backrooms.siren"
+  },
+  "flashlight_click_on": {
+    "sounds": [
+      "backrooms:flashlight_click_on"
+    ],
+    "subtitle": "subtitles.backrooms.flashlight_click"
+  },
+  "flashlight_click_off": {
+    "sounds": [
+      "backrooms:flashlight_click_off"
+    ],
+    "subtitle": "subtitles.backrooms.flashlight_click"
+  },
+  "breath_heavy": {
+    "sounds": [
+      "backrooms:breath_heavy_1",
+      "backrooms:breath_heavy_2"
+    ],
+    "subtitle": "subtitles.backrooms.breath"
+  },
+  "breath_medium": {
+    "sounds": [
+      "backrooms:breath_medium_1",
+      "backrooms:breath_medium_2"
+    ],
+    "subtitle": "subtitles.backrooms.breath"
+  },
+  "breath_light": {
+    "sounds": [
+      "backrooms:breath_light_1",
+      "backrooms:breath_light_2"
+    ],
+    "subtitle": "subtitles.backrooms.breath"
   }
 }

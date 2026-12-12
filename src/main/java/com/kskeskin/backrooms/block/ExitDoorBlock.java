@@ -29,7 +29,11 @@ public class ExitDoorBlock extends DoorBlock {
 		if (level.isClientSide() || !(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
 		if (Backrooms.isExitAllowed(server, lower)) {
-			if (!isOpen(state)) setOpen(player, level, state, pos, true);
+			if (!isOpen(state)) {
+				setOpen(player, level, state, pos, true);
+				// whoever opens an exit door first chooses it for everyone
+				if (player instanceof net.minecraft.server.level.ServerPlayer sp) Backrooms.claimExit(server.getServer(), server, lower, sp);
+			}
 		} else {
 			// somebody already found another exit: everyone leaves together through that one
 			if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "backrooms.exit_elsewhere");

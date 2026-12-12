@@ -1,20 +1,17 @@
-"""Finds the apartment doors of the Level 2 city schematic that can become the exit.
+"""Finds the building entrances of the Level 2 city schematic that can become the exit.
 
-A candidate is a ground floor spruce door whose one side is a closed apartment (rooms reachable only through
-this door) and whose other side is a public corridor (contains another kind of door, e.g. the dark oak stairwell
-door). The buildings of this map are closed (their entrances end in a wall), so the flat gets its own front door in
-the outside wall (a wall block with open ground in front of it for two steps); that is the x z into hinge below.
-The apartment also needs a windowless 2x2 room (the bathroom) behind its own door: that room becomes the
-top of the spiral stairwell down to the basement.
+The buildings of this map are closed: a ground floor entrance (a double dark oak door, y=5) opens into a one block
+deep vestibule that ends in a wall. A candidate is one leaf of such a door whose wall behind the vestibule can take a
+fire door, with room behind it inside the building (no windows, no outdoors) for a 2x2 spiral staircase and the
+walls around it. The staircase goes down from there into a 3x3 basement under the vestibule.
 Writes src/main/resources/backrooms/level2/exits.txt: one line per candidate,
-  y x z into hinge  roomDoorX roomDoorZ roomInto roomSide roomHinge  x,z x,z ...
-(schematic coordinates; the x,z list = the apartment's floor cells)
-Needs numpy and scipy. Run again whenever city.schem changes:
+  y x z into hinge  fireDoorX fireDoorZ into side fireHinge  x,z
+(schematic coordinates; x z = the dark oak door leaf, x,z at the end = the vestibule cell in front of the fire door)
+Needs numpy. Run again whenever city.schem changes:
   python3 tools/make_level2_exits.py
 """
 import collections, gzip, struct, os
 import numpy as np
-from scipy import ndimage
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'backrooms', 'level2')
 
@@ -74,77 +71,13 @@ def varints(bd):
     return np.array(vals, dtype=np.int32)
 
 
-PASS = set('''air light snow cobweb lever stone_button oak_button birch_button dark_oak_button mangrove_button warped_button
-pale_oak_button polished_blackstone_button oak_wall_sign birch_wall_sign jungle_wall_sign tall_grass short_grass
-small_dripleaf spruce_sapling hanging_roots stone_pressure_plate heavy_weighted_pressure_plate
-polished_blackstone_pressure_plate redstone_wire redstone_wall_torch soul_wall_torch rail ladder gray_carpet cyan_carpet
-sweet_berry_bush torchflower_crop dead_brain_coral dead_horn_coral dead_brain_coral_fan dead_bubble_coral_fan
-dead_fire_coral_fan gray_candle black_candle iron_chain'''.split())
 D = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
-OPP = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+NAME = {v: k for k, v in D.items()}
+Y = 5  # you stand at y=5 in the street and in the vestibules
 
 
 def prop(state, name):
     return state.split(name + '=')[1].split(',')[0].split(']')[0]
-
-
-FLOOR_Y = 6  # only ground floor flats: the stairwell goes down from there into a basement
-
-
-def bathroom(a, pal, base, y, cells, entrance):
-    """A windowless 2x2 room inside the flat, behind its own spruce door: (doorX, doorZ, into, side, hinge) or None."""
-    for (cx, cz) in sorted(cells):
-        for d, (dx, dz) in D.items():
-            x, z = cx + dx, cz + dz
-            if (x, z) in cells or (x, z) == entrance: continue
-            st = pal[a[y, z, x]]
-            if base[a[y, z, x]] != 'spruce_door' or prop(st, 'half') != 'lower': continue
-            r1, r2 = (x + dx, z + dz), (x + 2 * dx, z + 2 * dz)
-            if r1 not in cells or r2 not in cells or (x + 3 * dx, z + 3 * dz) in cells: continue
-            for sd, (sx, sz) in D.items():
-                if (sx, sz) in ((dx, dz), (-dx, -dz)): continue
-                room = {r1, r2, (r1[0] + sx, r1[1] + sz), (r2[0] + sx, r2[1] + sz)}
-                if not room <= cells: continue
-                # closed: every neighbour outside the 2x2 is a wall (not walkable, not glass), except the door
-                closed = True
-                for (rx, rz) in room:
-                    for (ex, ez) in D.values():
-                        q = (rx + ex, rz + ez)
-                        if q in room or q == (x, z): continue
-                        if q in cells: closed = False
-                        for yy in (y, y + 1, y + 2):
-                            if 'glass' in base[a[yy, q[1], q[0]]] or base[a[yy, q[1], q[0]]] == 'air': closed = False
-                if closed:
-                    return x, z, d, sd, prop(st, 'hinge')
-    return None
-
-
-def facade(a, base, y, cells, room):
-    """A wall block of the flat's outside wall that can become its front door: (x, z, into, hinge) or None.
-    In front of it there must be open ground for two steps up (outside floor y - 2, flat floor y - 1)."""
-    H = a.shape[0]
-    rd = (room[0], room[1])
-    best = None
-    for (cx, cz) in sorted(cells):
-        for d, (dx, dz) in D.items():
-            wx, wz = cx + dx, cz + dz
-            if (wx, wz) in cells or (wx, wz) == rd: continue
-            if abs(wx - rd[0]) + abs(wz - rd[1]) <= 3: continue
-            nw = [base[a[yy, wz, wx]] for yy in (y, y + 1, y + 2)]
-            if any(n == 'air' or 'glass' in n or n.endswith('door') or n.endswith('trapdoor') for n in nw): continue
-            ok = True
-            for k in (1, 2):
-                ox, oz = wx + dx * k, wz + dz * k
-                if not (0 <= ox < a.shape[2] and 0 <= oz < a.shape[1]): ok = False; break
-                if base[a[y - 3, oz, ox]] in ('air', 'snow'): ok = False
-                if any(base[a[yy, oz, ox]] not in ('air', 'snow') for yy in range(y - 2, y + 3)): ok = False
-                # and its neighbours along the wall are free too, so the steps don't jut into anything
-            if not ok: continue
-            # stand straight in front: prefer the middle of a wall (both wall neighbours also wall)
-            score = sum(1 for (sx, sz) in ((dz, dx), (-dz, -dx)) if base[a[y, wz + sz, wx + sx]] not in ('air',) and 'glass' not in base[a[y, wz + sz, wx + sx]])
-            if best is None or score > best[0]:
-                best = (score, (wx, wz, OPP[d], 'left'))
-    return None if best is None else best[1]
 
 
 def main():
@@ -153,69 +86,43 @@ def main():
     pal = {v: k for k, v in s['Palette'].items()}
     a = varints(s['BlockData']).reshape(H, L, W)
     base = {k: v.split('[')[0].split(':')[1] for k, v in pal.items()}
-    maxk = max(pal) + 1
-    passable = np.zeros(maxk, bool)
-    door = np.zeros(maxk, np.int8)
-    for k, v in pal.items():
-        n = base[k]
-        if n in PASS: passable[k] = True
-        if n == 'snow' and prop(v, 'layers') not in ('1', '2'): passable[k] = False
-        if n.endswith('_door') and n != 'iron_door': door[k] = 2 if n == 'spruce_door' else 1
+
+    def b(x, y, z):
+        if not (0 <= x < W and 0 <= z < L): return 'air'
+        return base[a[y, z, x]]
+
+    def solid_wall(x, z):
+        return all(b(x, y, z) not in ('air', 'snow') and 'glass' not in b(x, y, z) and not b(x, y, z).endswith('door')
+                   for y in (Y, Y + 1))
+
+    def inside(x, z):
+        # inside the building: its raised floor at y=5, and no window or open air at the height of the stairwell top
+        if b(x, Y, z) in ('air', 'snow'): return False
+        return all('glass' not in b(x, y, z) and 'pane' not in b(x, y, z) for y in range(Y, Y + 4))
+
     out = []
-    for y in (FLOOR_Y,):
-        lo, hi = a[y], a[y + 1]
-        dl = door[lo]
-        open_ = (passable[lo] & passable[hi]) | (dl == 1)
-        lab, n = ndimage.label(open_)
-        sizes = np.bincount(lab.ravel())
-        pub = np.zeros(n + 1, bool)
-        pub[np.unique(lab[dl == 1])] = True
-        pub[sizes > 3000] = True
-        pub[0] = False
-        edges = []
-        for z, x in zip(*np.where(dl == 2)):
-            st = pal[lo[z, x]]
-            if prop(st, 'half') != 'lower' or not (1 <= z < L - 1 and 1 <= x < W - 1): continue
-            dx, dz = D[prop(st, 'facing')]
-            p, q = lab[z - dz, x - dx], lab[z + dz, x + dx]
-            if p and q and p != q: edges.append((int(p), int(q), int(x), int(z), st))
-        par = list(range(n + 1))
-
-        def f(i):
-            while par[i] != i:
-                par[i] = par[par[i]]
-                i = par[i]
-            return i
-
-        for p, q, *_ in edges:
-            if not pub[p] and not pub[q]: par[f(p)] = f(q)
-        groups = collections.defaultdict(list)
-        for c in range(1, n + 1):
-            if not pub[c]: groups[f(c)].append(c)
-        gdoors = collections.defaultdict(list)
-        for e in edges:
-            p, q = e[0], e[1]
-            if pub[p] != pub[q]: gdoors[f(q if pub[p] else p)].append(e)
-        for g, ds in gdoors.items():
-            if len(ds) != 1: continue
-            p, q, x, z, st = ds[0]
-            cells = np.isin(lab, groups[g])
-            size = int(cells.sum())
-            if not (20 <= size <= 500): continue
-            fa = prop(st, 'facing')
-            dx, dz = D[fa]
-            into = fa if not pub[lab[z + dz, x + dx]] else OPP[fa]
-            zz, xx = np.where(cells)
-            cellset = set(zip(xx.tolist(), zz.tolist()))
-            room = bathroom(a, pal, base, y, cellset, (x, z))
-            if room is None: continue
-            front = facade(a, base, y, cellset, room)
-            if front is None: continue
-            out.append('%d %d %d %s %s %d %d %s %s %s %s' % (y, *front, *room,
-                                              ' '.join('%d,%d' % c for c in zip(xx.tolist(), zz.tolist()))))
+    for z, x in zip(*np.where(np.vectorize(lambda k: base[k] == 'dark_oak_door')(a[Y]))):
+        st = pal[a[Y, z, x]]
+        if prop(st, 'half') != 'lower': continue
+        f = prop(st, 'facing')
+        ix, iz = D[f]
+        vx, vz = x + ix, z + iz          # vestibule
+        wx, wz = x + 2 * ix, z + 2 * iz  # wall behind it: the fire door
+        if b(vx, Y, vz) != 'air' or b(vx, Y + 1, vz) != 'air' or not solid_wall(wx, wz): continue
+        for sd, (sx, sz) in D.items():
+            if (sx, sz) in ((ix, iz), (-ix, -iz)): continue
+            ok = True
+            for d in range(1, 4):
+                for o in range(-1, 3):
+                    if not inside(wx + d * ix + o * sx, wz + d * iz + o * sz): ok = False
+            if not ok: continue
+            left = (iz, -ix)  # left of someone looking in the door's direction
+            hinge = 'right' if (sx, sz) == left else 'left'
+            out.append('%d %d %d %s %s %d %d %s %s %s %d,%d' % (Y, x, z, f, prop(st, 'hinge'), wx, wz, f, sd, hinge, vx, vz))
+            break
     with open(os.path.join(ROOT, 'exits.txt'), 'w') as fh:
         fh.write('\n'.join(out) + '\n')
-    print(len(out), 'exit candidates; by floor y:', sorted(collections.Counter(int(o.split()[0]) for o in out).items()))
+    print(len(out), 'exit candidates')
 
 
 if __name__ == '__main__':

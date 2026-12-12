@@ -49,6 +49,7 @@ public class BackroomsClient implements ClientModInitializer {
 				original.extractRenderState(graphics, deltaTracker);
 			}
 		});
+		HudElementRegistry.addLast(BackroomsMod.id("stamina"), Stamina::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("wake_up"), WakeUpOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("white_room"), TransitionOverlay::extractRenderState);
@@ -58,6 +59,7 @@ public class BackroomsClient implements ClientModInitializer {
 
 	private static void tick(Minecraft client) {
 		NoticeQueue.tick(client);
+		Stamina.tick(client);
 		if (client.player == null || client.level == null) {
 			lastDimension = null;
 			return;

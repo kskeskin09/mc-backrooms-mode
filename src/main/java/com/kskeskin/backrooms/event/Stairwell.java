@@ -66,6 +66,12 @@ public final class Stairwell {
 		return locked != null && locked.contains(top);
 	}
 
+	/** Is this the upper door of a stairwell (the first door of the way out)? */
+	public static boolean isTopDoor(BlockPos lower) {
+		Level1Layout.Region r = LayoutHolder.level1().regionAt(lower.getX(), lower.getZ());
+		return r.hasDoor() && lower.equals(topDoor(r));
+	}
+
 	/** May the fire door whose lower half is at {@code lower} be opened now? */
 	public static boolean canOpen(ServerLevel level, BlockPos lower) {
 		Level1Layout layout = LayoutHolder.level1();

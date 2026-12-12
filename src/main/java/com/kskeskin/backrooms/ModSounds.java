@@ -18,6 +18,13 @@ public final class ModSounds {
 	public static final SoundEvent WATER_DRIP = register("water_drip");
 	/** Level 2: air-raid siren from the exit flat (tools/make_siren.py). */
 	public static final SoundEvent SIREN = register("siren");
+	/** Flashlight push switch (tools/make_player_sounds.py). */
+	public static final SoundEvent FLASHLIGHT_CLICK_ON = register("flashlight_click_on");
+	public static final SoundEvent FLASHLIGHT_CLICK_OFF = register("flashlight_click_off");
+	/** Out of breath while stamina refills: one breathing cycle each, heavier = lower stamina (tools/make_player_sounds.py). */
+	public static final SoundEvent BREATH_HEAVY = register("breath_heavy");
+	public static final SoundEvent BREATH_MEDIUM = register("breath_medium");
+	public static final SoundEvent BREATH_LIGHT = register("breath_light");
 
 	private ModSounds() {
 	}

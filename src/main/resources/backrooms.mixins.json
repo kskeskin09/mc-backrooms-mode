@@ -3,6 +3,7 @@
   "package": "com.kskeskin.backrooms.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BlockDropsMixin",
     "FallingBlockMixin",
     "PistonBaseBlockMixin",
     "ServerLevelMixin"

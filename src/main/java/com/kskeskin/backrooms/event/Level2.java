@@ -54,15 +54,15 @@ import com.kskeskin.backrooms.world.Level2City;
  * Level 2, the endless snowy city.
  * <ul>
  *   <li>Players come down the Level 1 stairwell and simply appear at the arrival point (side by side).</li>
- *   <li>Every door, trapdoor and gate of the city is locked (the buildings are closed anyway); only the exit's
- *       fire doors and the supply barrel can be used. Nothing changes the city (see also the Level 2 mixins).</li>
+ *   <li>The dark oak entrance doors open (into a one block vestibule); every other door, trapdoor and gate is locked.
+ *       The exit's fire doors and the supply barrel can be used. Nothing changes the city (see the Level 2 mixins).</li>
  *   <li>At the arrival point: a barrel with "STAY TOGETHER" on it, a flashlight and a battery per player inside.</li>
- *   <li>Once everybody has arrived, an air-raid siren wails from the exit flat; it is heard all over the city, very
- *       faint far away and louder closer by. It stops for whoever has stepped into the flat.</li>
- *   <li>The exit flat has a fire door. The first player to step in chooses it for the group ("x bir çıkış buldu").
- *       In it, the bathroom's fire door leads to a spiral staircase down into a basement. Players down there see x/n;
- *       when the last one is in, the bathroom door shuts by itself (silently) and is locked for good. Only then does
- *       the fire door at the bottom open. Level 3 does not exist yet: behind it there is only a wall.</li>
+ *   <li>Once everybody has arrived, an air-raid siren wails from the exit; it is heard all over the city, very
+ *       faint far away and louder closer by. It stops for whoever has gone down the exit's stairs.</li>
+ *   <li>Behind one dark oak door, the vestibule has a fire door. Whoever opens it first chooses this exit for the
+ *       group ("x bir çıkış buldu"); other exits stay shut. A spiral staircase goes down into a 3x3 basement. Players
+ *       down there see x/n; when the last one is in, the top door shuts by itself (silently) and is locked for good.
+ *       Only then does the fire door at the bottom open. Level 3 does not exist yet: behind it there is only a wall.</li>
  * </ul>
  */
 public final class Level2 {
@@ -145,6 +145,8 @@ public final class Level2 {
 		BlockState state = level.getBlockState(hit.getBlockPos());
 		Block block = state.getBlock();
 		if (block instanceof FireDoorBlock || block instanceof BarrelBlock) return InteractionResult.PASS;
+		// the dark oak doors of the entrances open (one of them hides the exit); every other door stays locked
+		if (block == Blocks.DARK_OAK_DOOR) return InteractionResult.PASS;
 		if (block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock) {
 			// every door of the city is locked; only the fire doors of the exit lead anywhere
 			if (!level.isClientSide() && level.getServer() != null) {
@@ -167,15 +169,19 @@ public final class Level2 {
 		return locked != null && locked.contains(top);
 	}
 
+	/** Is this the top fire door of the exit (the first door of the way out)? */
+	public static boolean isTopDoor(BlockPos lower) {
+		int[] t = LayoutHolder.level2().topDoorNear(lower.getX(), lower.getZ());
+		return t != null && lower.equals(pos(t));
+	}
+
 	/** May the fire door whose lower half is at {@code lower} be opened now? */
 	public static boolean canOpen(ServerLevel level, BlockPos lower) {
 		Level2City city = LayoutHolder.level2();
-		int[] flat = city.flatDoorNear(lower.getX(), lower.getZ());
-		if (flat == null) return false;
-		BlockPos flatDoor = pos(flat);
-		BlockPos top = pos(city.topDoorNear(lower.getX(), lower.getZ()));
-		if (lower.equals(flatDoor)) return Backrooms.isExitAllowed(level, flatDoor);
-		if (lower.equals(top)) return !isLocked(level, top) && Backrooms.isExitAllowed(level, flatDoor);
+		int[] t = city.topDoorNear(lower.getX(), lower.getZ());
+		if (t == null) return false;
+		BlockPos top = pos(t);
+		if (lower.equals(top)) return !isLocked(level, top) && Backrooms.isExitAllowed(level, top);
 		if (lower.equals(pos(city.bottomDoorNear(lower.getX(), lower.getZ())))) return isLocked(level, top);
 		return false;
 	}
@@ -193,15 +199,11 @@ public final class Level2 {
 			if (!Backrooms.isInLevel2(p) || p.isSpectator() || !p.isAlive()) continue;
 			inLevel.add(p);
 			int x = p.getBlockX(), y = p.getBlockY(), z = p.getBlockZ();
-			boolean inFlat = city.inExitApartment(x, y, z);
-			boolean inStairs = city.inStairwell(x, y, z);
-			if (inFlat || inStairs) {
+			if (city.inStairwell(x, y, z)) {
 				if (!Boolean.TRUE.equals(p.getAttached(ModAttachments.SIREN_SILENCED))) p.setAttached(ModAttachments.SIREN_SILENCED, true);
-				// everybody leaves through the same flat: the first one somebody steps into
-				BlockPos flat = pos(city.flatDoorNear(x, z));
-				if (Backrooms.claimExit(server, level, flat, p) && inStairs) {
-					down.computeIfAbsent(pos(city.topDoorNear(x, z)), k -> new ArrayList<>()).add(p);
-				}
+				// everybody leaves through the same stairwell: the one whose door was opened first
+				BlockPos top = pos(city.topDoorNear(x, z));
+				if (Backrooms.claimExit(server, level, top, p)) down.computeIfAbsent(top, k -> new ArrayList<>()).add(p);
 			}
 			atBottomDoor(server, level, city, p);
 		}
@@ -302,12 +304,11 @@ public final class Level2 {
 		Level2City city = LayoutHolder.level2();
 		CitySchematic.Exit e = city.exit();
 		if (e == null) return sb.append("L2_NO_EXIT").toString();
-		BlockPos flat = pos(city.flatDoorNear(0, 0));
+		BlockPos flat = pos(city.entranceNear(0, 0));
 		BlockPos top = pos(city.topDoorNear(0, 0));
 		BlockPos bottom = pos(city.bottomDoorNear(0, 0));
-		boolean doors = l2.getBlockState(flat).is(ModBlocks.FIRE_DOOR) && l2.getBlockState(top).is(ModBlocks.FIRE_DOOR)
-				&& l2.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
-				&& city.inExitApartment(e.x() + e.intoX(), e.y(), e.z() + e.intoZ());
+		boolean doors = l2.getBlockState(flat).is(Blocks.DARK_OAK_DOOR) && l2.getBlockState(top).is(ModBlocks.FIRE_DOOR)
+				&& l2.getBlockState(bottom).is(ModBlocks.FIRE_DOOR) && city.inStairwell(top.getX() + e.roomIntoX(), top.getY(), top.getZ() + e.roomIntoZ());
 		sb.append(doors ? "L2_EXIT_OK " : "L2_EXIT_BAD ").append(flat).append(' ').append(l2.getBlockState(flat))
 				.append(" top=").append(top).append(' ').append(l2.getBlockState(top)).append(" bottom=").append(bottom).append(' ').append(l2.getBlockState(bottom)).append("; ");
 		// walk the spiral: every step a stair with 3 blocks of air above it, ending on the basement floor
@@ -323,10 +324,14 @@ public final class Level2 {
 		BlockPos floor = new BlockPos(e.roomX() - e.roomIntoX(), Level2City.BASEMENT_FLOOR, e.roomZ() - e.roomIntoZ());
 		stairs &= l2.getBlockState(floor).is(ModBlocks.GARAGE_FLOOR) && l2.getBlockState(floor.above()).isAir();
 		sb.append(stairs ? "L2_STAIRS_OK" : "L2_STAIRS_BAD");
-		sb.append(canOpen(l2, flat) && canOpen(l2, top) && !canOpen(l2, bottom) ? " L2_LOCKS_OK" : " L2_LOCKS_BAD");
-		// the steps up to the front door
-		BlockPos step = flat.offset(-e.intoX(), -1, -e.intoZ());
-		sb.append(l2.getBlockState(step).is(Blocks.POLISHED_ANDESITE_STAIRS) ? " L2_STEPS_OK" : " L2_STEPS_BAD " + l2.getBlockState(step));
+		sb.append(canOpen(l2, top) && !canOpen(l2, bottom) && useBlock(null, l2, new BlockHitResult(Vec3.atCenterOf(flat), Direction.UP, flat, false)) == InteractionResult.PASS
+				? " L2_LOCKS_OK" : " L2_LOCKS_BAD");
+		// the vestibule between the dark oak door and the fire door is free, the stairwell is walled in and roofed
+		BlockPos vest = flat.offset(e.intoX(), 0, e.intoZ());
+		BlockPos roof = top.offset(e.roomIntoX(), 2, e.roomIntoZ());
+		boolean steps = l2.getBlockState(vest).isAir() && l2.getBlockState(vest.above()).isAir() && l2.getBlockState(roof).is(ModBlocks.GARAGE_CEILING)
+				&& l2.getBlockState(top.offset(3 * e.roomIntoX(), 0, 3 * e.roomIntoZ())).is(ModBlocks.GARAGE_WALL);
+		sb.append(steps ? " L2_STEPS_OK" : " L2_STEPS_BAD " + l2.getBlockState(vest) + " " + l2.getBlockState(roof));
 		// the barrel at the arrival point: a flashlight and a battery (one player), STAY TOGETHER on the sign
 		placeBarrel(server, l2);
 		BlockPos barrel = new BlockPos(Level2City.BARREL_X, Level2City.SPAWN_Y, Level2City.BARREL_Z);

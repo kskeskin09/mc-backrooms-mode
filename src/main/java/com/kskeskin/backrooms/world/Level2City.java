@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import com.kskeskin.backrooms.ModBlocks;
@@ -23,14 +25,11 @@ import com.kskeskin.backrooms.block.MotionLightBlock;
  * walks straight into the next copy (no teleport, no loading screen). World x/z = tile * size + schematic x/z,
  * world y = schematic y; below the city (y &lt; 0) is solid rock.
  * <p>
- * The exit is one ground floor flat, chosen per world from the seed, at the same spot in every copy:
- * <ul>
- *   <li>its front door is a fire door in the building's outside wall, two steps up from the street (the buildings of
- *       the map are closed: their entrances end in a wall);</li>
- *   <li>its windowless 2x2 bathroom is behind a second fire door: a spiral staircase in it goes down
- *       ({@link #STEPS} steps) into a small basement (3 wide, 4 long) under the building, with the bottom fire door
- *       in its end wall. None of it can be seen from outside.</li>
- * </ul>
+ * The exit is behind one of the dark oak entrance doors (chosen per world from the seed, at the same spot in every
+ * copy). The entrances of this map are closed: the dark oak door opens into a one block deep vestibule that ends in a
+ * wall. At the exit, that wall has a fire door; behind it a walled-in spiral staircase goes down ({@link #STEPS}
+ * steps) into a 3x3 basement under the vestibule, with the bottom fire door in its end wall. None of it can be seen
+ * from outside. Whatever the city had where the exit is built goes (half doors included), so nothing is in the way.
  */
 public final class Level2City {
 	/** Arrival point (Kerem's choice): in the lane between the two rows of garages, facing north. */
@@ -44,8 +43,10 @@ public final class Level2City {
 
 	/** Steps of the spiral staircase (4 per turn); it ends on the basement floor. */
 	public static final int STEPS = 9;
+	/** You stand at this height in the street, the vestibules and the doorway of the top fire door. */
+	public static final int EXIT_Y = 5;
 	/** The basement floor block (you stand at BASEMENT_FLOOR + 1). */
-	public static final int BASEMENT_FLOOR = 5 - STEPS;
+	public static final int BASEMENT_FLOOR = EXIT_Y - 1 - STEPS;
 
 	private final long seed;
 	private volatile CitySchematic.Exit exit;
@@ -90,13 +91,13 @@ public final class Level2City {
 		return new int[]{tx * city().width + sx, y, tz * city().length + sz};
 	}
 
-	/** Front door of the exit flat (lower half) in the copy that contains (x, z). */
-	public int[] flatDoorNear(int x, int z) {
+	/** The dark oak door in front of the exit (lower half) in the copy that contains (x, z). */
+	public int[] entranceNear(int x, int z) {
 		CitySchematic.Exit e = exit();
 		return e == null ? null : near(x, z, e.x(), e.y(), e.z());
 	}
 
-	/** The bathroom (top) door of the stairwell, lower half. */
+	/** The top fire door of the stairwell (in the wall of the vestibule), lower half. */
 	public int[] topDoorNear(int x, int z) {
 		CitySchematic.Exit e = exit();
 		return e == null ? null : near(x, z, e.roomX(), e.y(), e.roomZ());
@@ -106,16 +107,10 @@ public final class Level2City {
 	public int[] bottomDoorNear(int x, int z) {
 		CitySchematic.Exit e = exit();
 		if (e == null) return null;
-		return near(x, z, e.roomX() - 4 * e.roomIntoX(), BASEMENT_FLOOR + 1, e.roomZ() - 4 * e.roomIntoZ());
+		return near(x, z, e.roomX() - 3 * e.roomIntoX(), BASEMENT_FLOOR + 1, e.roomZ() - 3 * e.roomIntoZ());
 	}
 
-	/** Is the block position inside the exit flat (any copy)? */
-	public boolean inExitApartment(int x, int y, int z) {
-		CitySchematic.Exit e = exit();
-		return e != null && y >= e.y() && y <= e.y() + 2 && e.contains(localX(x), localZ(z));
-	}
-
-	/** Past the bathroom door: in the bathroom, on the stairs or in the basement (any copy). */
+	/** Past the top fire door: on the stairs or in the basement (any copy). */
 	public boolean inStairwell(int x, int y, int z) {
 		if (exit() == null) return false;
 		overrides();
@@ -124,16 +119,12 @@ public final class Level2City {
 		return basementCells.contains(k) && y > BASEMENT_FLOOR && y <= BASEMENT_FLOOR + 3;
 	}
 
-	/** Where the siren sounds from: the middle of the exit flat (schematic coordinates). */
+	/** Where the siren sounds from: the top of the spiral staircase, just behind the fire door (schematic coordinates). */
 	public double[] sirenSource() {
 		CitySchematic.Exit e = exit();
 		if (e == null) return null;
-		double sx = 0, sz = 0;
-		for (long k : e.cells()) {
-			sx += (int) (k >> 32);
-			sz += (int) k;
-		}
-		return new double[]{sx / e.cells().size() + 0.5, e.y() + 1.5, sz / e.cells().size() + 0.5};
+		return new double[]{e.roomX() + 0.5 + 1.5 * e.roomIntoX() + 0.5 * e.sideX(), EXIT_Y + 1.5,
+				e.roomZ() + 0.5 + 1.5 * e.roomIntoZ() + 0.5 * e.sideZ()};
 	}
 
 	/** Blocks that replace the city's own at this schematic column (y -> state), or null. */
@@ -179,28 +170,21 @@ public final class Level2City {
 		BlockState lamp = ModBlocks.MOTION_LIGHT.defaultBlockState().setValue(MotionLightBlock.LIT, true);
 		BlockState air = Blocks.AIR.defaultBlockState();
 		BlockState light = Blocks.LIGHT.defaultBlockState();
-		int y0 = e.y();          // you stand at y0 on the ground floor; its floor block is y0 - 1
+		int y0 = EXIT_Y;         // you stand at y0 in the vestibule; its floor block is y0 - 1
 		int top = y0 - 2;        // highest block under the floor that we may rebuild
 
-		// front door of the flat and the bathroom door: fire doors
-		put(map, e.x(), y0, e.z(), fireDoor(e.intoX(), e.intoZ(), e.hingeRight(), true));
-		put(map, e.x(), y0 + 1, e.z(), fireDoor(e.intoX(), e.intoZ(), e.hingeRight(), false));
-		// two steps up from the street to the door in the outside wall
-		BlockState step = Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, dir(e.intoX(), e.intoZ()));
-		put(map, e.x() - e.intoX(), y0 - 1, e.z() - e.intoZ(), step);
-		put(map, e.x() - e.intoX(), y0 - 2, e.z() - e.intoZ(), Blocks.POLISHED_ANDESITE.defaultBlockState());
-		put(map, e.x() - 2 * e.intoX(), y0 - 2, e.z() - 2 * e.intoZ(), step);
+		// the top fire door, in the wall at the back of the vestibule
 		put(map, e.roomX(), y0, e.roomZ(), fireDoor(e.roomIntoX(), e.roomIntoZ(), e.roomHingeRight(), true));
 		put(map, e.roomX(), y0 + 1, e.roomZ(), fireDoor(e.roomIntoX(), e.roomIntoZ(), e.roomHingeRight(), false));
 
 		int ix = e.roomIntoX(), iz = e.roomIntoZ(), sx = e.sideX(), sz = e.sideZ();
 		int dx = e.roomX(), dz = e.roomZ();
-		// the 2x2 bathroom, walked round in this order going down: R1, R2, R2+side, R1+side
+		// the 2x2 stairwell behind the door, walked round in this order going down: R1, R2, R2+side, R1+side
 		int[][] cyc = {{dx + ix, dz + iz}, {dx + 2 * ix, dz + 2 * iz}, {dx + 2 * ix + sx, dz + 2 * iz + sz}, {dx + ix + sx, dz + iz + sz}};
-		// basement: 3 wide, 4 long, from under the bathroom door back under the flat
-		int[][] base = new int[12][];
+		// basement: 3x3, from under the fire door back under the vestibule
+		int[][] base = new int[9][];
 		int n = 0;
-		for (int t = 0; t < 4; t++) {
+		for (int t = 0; t < 3; t++) {
 			for (int l = -1; l <= 1; l++) base[n++] = new int[]{dx - t * ix + l * sx, dz - t * iz + l * sz};
 		}
 		// 1. a solid box of concrete around everything below the floor (one block thicker than the stairwell)
@@ -222,11 +206,19 @@ public final class Level2City {
 				put(map, cx, y, cz, wall);
 			}
 		}
-		// 2. the bathroom is emptied (fittings gone); its floor stays only where nothing goes through it
+		// 2. the top of the stairwell: emptied, walled in (inside the building, whatever was there) and roofed
 		for (int[] c : cyc) {
 			room.add(CitySchematic.key(c[0], c[1]));
 			put(map, c[0], y0, c[1], air);
 			put(map, c[0], y0 + 1, c[1], air);
+			put(map, c[0], y0 + 2, c[1], ceiling);
+		}
+		for (int d = 1; d <= 3; d++) {
+			for (int o = -1; o <= 2; o++) {
+				if (d <= 2 && o >= 0 && o <= 1) continue;
+				int cx = dx + d * ix + o * sx, cz = dz + d * iz + o * sz;
+				for (int y = y0 - 1; y <= y0 + 2; y++) put(map, cx, y, cz, wall);
+			}
 		}
 		// 3. the spiral: step k (1..STEPS) has its stair block at y0 - 1 - k and 3 blocks of headroom
 		for (int k = 1; k <= STEPS; k++) {
@@ -248,16 +240,50 @@ public final class Level2City {
 			basement.add(CitySchematic.key(c[0], c[1]));
 			put(map, c[0], BASEMENT_FLOOR, c[1], floor);
 			for (int y = BASEMENT_FLOOR + 1; y <= BASEMENT_FLOOR + 3; y++) put(map, c[0], y, c[1], air);
-			boolean lampHere = i % 3 == 1 && (i / 3 == 0 || i / 3 == 2);
+			boolean lampHere = i == 4;
 			put(map, c[0], BASEMENT_FLOOR + 4, c[1], lampHere ? lamp : ceiling);
 		}
 		// 5. the way on: a fire door in the end wall (locked until everyone is down and the top door has shut)
-		int bx = dx - 4 * ix, bz = dz - 4 * iz;
+		int bx = dx - 3 * ix, bz = dz - 3 * iz;
 		put(map, bx, BASEMENT_FLOOR + 1, bz, fireDoor(-ix, -iz, false, true));
 		put(map, bx, BASEMENT_FLOOR + 2, bz, fireDoor(-ix, -iz, false, false));
+		clearPartners(map);
 		roomCells = room;
 		basementCells = basement;
 		return map;
+	}
+
+	/**
+	 * Half of a door (or of a tall plant, a bed ...) of the city whose other half was replaced would break as soon as
+	 * something next to it updates, and drop an item: the other half goes too.
+	 */
+	private static void clearPartners(Map<Long, Map<Integer, BlockState>> map) {
+		CitySchematic city = city();
+		BlockState air = Blocks.AIR.defaultBlockState();
+		List<int[]> extra = new java.util.ArrayList<>();
+		for (Map.Entry<Long, Map<Integer, BlockState>> col : map.entrySet()) {
+			int x = (int) (col.getKey() >> 32), z = (int) (long) col.getKey();
+			if (x < 0 || z < 0 || x >= city.width || z >= city.length) continue;
+			for (Map.Entry<Integer, BlockState> e : col.getValue().entrySet()) {
+				int y = e.getKey();
+				if (y < 0 || y >= city.height) continue;
+				BlockState old = city.get(x, y, z);
+				if (old.equals(e.getValue())) continue;
+				if (old.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+					int py = old.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? y + 1 : y - 1;
+					extra.add(new int[]{x, py, z});
+				}
+				if (old.hasProperty(BlockStateProperties.BED_PART)) {
+					Direction f = old.getValue(BlockStateProperties.HORIZONTAL_FACING);
+					if (old.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD) f = f.getOpposite();
+					extra.add(new int[]{x + f.getStepX(), y, z + f.getStepZ()});
+				}
+			}
+		}
+		for (int[] p : extra) {
+			Map<Integer, BlockState> col = map.get(CitySchematic.key(p[0], p[2]));
+			if (col == null || !col.containsKey(p[1])) put(map, p[0], p[1], p[2], air);
+		}
 	}
 
 	private static void put(Map<Long, Map<Integer, BlockState>> map, int x, int y, int z, BlockState state) {

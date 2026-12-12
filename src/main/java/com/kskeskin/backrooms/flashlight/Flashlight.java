@@ -81,8 +81,9 @@ public final class Flashlight {
 	}
 
 	private static void click(ServerPlayer player, boolean on) {
-		SilentCommands.run(player.level().getServer(), "playsound minecraft:block.stone_button.click_on player @a "
-				+ player.getX() + " " + player.getY() + " " + player.getZ() + " 0.4 " + (on ? "1.9" : "1.5"));
+		player.level().playSound(null, player.getX(), player.getY() + 1.2, player.getZ(),
+				on ? com.kskeskin.backrooms.ModSounds.FLASHLIGHT_CLICK_ON : com.kskeskin.backrooms.ModSounds.FLASHLIGHT_CLICK_OFF,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.95F + RANDOM.nextFloat() * 0.1F);
 	}
 
 	/** A short note where the x/n counter shows (it fades away by itself). */
@@ -134,7 +135,7 @@ public final class Flashlight {
 			float charge = 1.0F - (float) battery.getDamageValue() / battery.getMaxDamage();
 			if (battery.getDamageValue() >= battery.getMaxDamage()) battery.shrink(1);
 			beam.flicker(charge);
-			if (server.getTickCount() % 2 == 0 || beam.level != p.level().dimension()) beam.shine(server, p);
+			beam.shine(server, p);
 		}
 		for (Iterator<Map.Entry<UUID, Beam>> it = BEAMS.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Beam> e = it.next();
@@ -145,6 +146,10 @@ public final class Flashlight {
 			}
 		}
 	}
+
+	/** Light levels a spot gains / loses per tick while the beam moves on. */
+	private static final int FADE_IN = 3;
+	private static final int FADE_OUT = 2;
 
 	private static final class Beam {
 		ResourceKey<Level> level;
@@ -207,26 +212,32 @@ public final class Flashlight {
 				double a = Math.PI * 2 * i / 6;
 				ray(lvl, p, eye, yaw + (float) (8 * Math.cos(a)), pitch + (float) (8 * Math.sin(a)), 2, want);
 			}
-			// switch: remove what is no longer lit, light what is new
-			for (Map.Entry<BlockPos, Integer> e : lights.entrySet()) {
-				if (want.containsKey(e.getKey())) continue;
-				unlit(lvl, e.getKey());
-			}
+			// cross-fade: spots the beam leaves fade out, new ones fade in, a few light levels a tick
+			// (so the lit patch glides along instead of jumping from block to block)
+			Set<BlockPos> all = new HashSet<>(lights.keySet());
+			all.addAll(want.keySet());
 			Set<BlockPos> lit = LIT.computeIfAbsent(level, k -> new HashSet<>());
-			for (Map.Entry<BlockPos, Integer> e : want.entrySet()) {
-				BlockPos pos = e.getKey();
-				int lv = e.getValue();
+			for (BlockPos pos : all) {
+				int cur = lights.getOrDefault(pos, 0), target = want.getOrDefault(pos, 0);
+				int lv = target > cur ? Math.min(target, cur + FADE_IN) : Math.max(target, cur - FADE_OUT);
+				if (lv <= 0) {
+					lights.remove(pos);
+					unlit(lvl, pos);
+					continue;
+				}
 				BlockState s = lvl.getBlockState(pos);
 				boolean ours = s.is(FlashlightContent.BEAM_LIGHT);
-				if (!ours && !s.isAir()) continue;
+				if (!ours && !s.isAir()) {
+					lights.remove(pos);
+					continue;
+				}
+				lights.put(pos, lv);
 				lit.add(pos);
 				if (ours && s.getValue(FlashlightLightBlock.LEVEL) == lv) continue;
 				lvl.setBlock(pos, FlashlightContent.BEAM_LIGHT.defaultBlockState().setValue(FlashlightLightBlock.LEVEL, lv),
 						Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				if (!ours) lvl.scheduleTick(pos, FlashlightContent.BEAM_LIGHT, FlashlightLightBlock.CHECK_TICKS);
 			}
-			lights.clear();
-			lights.putAll(want);
 		}
 
 		private void ray(ServerLevel lvl, ServerPlayer p, Vec3 eye, float yaw, float pitch, int weaker, Map<BlockPos, Integer> want) {

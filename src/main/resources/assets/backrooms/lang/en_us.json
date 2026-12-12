@@ -41,5 +41,7 @@
   "block.backrooms.flashlight_light": "Flashlight Beam",
   "item.backrooms.flashlight.on": "On",
   "item.backrooms.flashlight.off": "Off",
-  "item.backrooms.flashlight.empty": "Battery empty"
+  "item.backrooms.flashlight.empty": "Battery empty",
+  "subtitles.backrooms.flashlight_click": "Flashlight clicks",
+  "subtitles.backrooms.breath": "Out of breath"
 }

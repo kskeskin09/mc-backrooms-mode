@@ -41,5 +41,7 @@
   "block.backrooms.flashlight_light": "Fener Işığı",
   "item.backrooms.flashlight.on": "Açıldı",
   "item.backrooms.flashlight.off": "Kapatıldı",
-  "item.backrooms.flashlight.empty": "Pil bitti"
+  "item.backrooms.flashlight.empty": "Pil bitti",
+  "subtitles.backrooms.flashlight_click": "El feneri tıklar",
+  "subtitles.backrooms.breath": "Nefes nefese"
 }
