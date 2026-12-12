@@ -86,23 +86,40 @@ public final class MeetingPoint {
 		Collections.shuffle(candidates, rnd);
 
 		Map<Long, Direction> painted = new HashMap<>(); // cell -> face of the painted wall
+		Set<Long> decided = new HashSet<>(); // cells already considered for a sign
 		List<Spot> spawns = new ArrayList<>();
 		for (int i = 0; i < players; i++) {
 			int[] start = candidates.get(i % candidates.size());
 
 			// walk the route to the meeting room and paint arrows in each room on the way
 			long cur = key(start[0], start[1]);
+			// signs: at the start, on every turn, right after every turn, and otherwise only every
+			// other room along a straight stretch
 			Direction incoming = null;
+			boolean prevTurn = false;
+			int sinceSign = 0;
 			while (true) {
 				long[] info = parent.get(cur);
 				if (info == null || info[0] == Long.MIN_VALUE) break;
 				long next = info[0];
 				int cx = unkeyX(cur), cz = unkeyZ(cur), nx = unkeyX(next), nz = unkeyZ(next);
 				Direction out = dir(nx - cx, nz - cz);
-				if (!painted.containsKey(cur)) {
+				boolean turn = incoming != null && incoming != out;
+				boolean want = incoming == null || turn || prevTurn || sinceSign >= 1;
+				if (painted.containsKey(cur)) {
+					sinceSign = 0;
+				} else if (want && decided.add(cur)) {
 					Direction face = paintRoute(level, layout, cx, cz, incoming, out);
-					if (face != null) painted.put(cur, face);
+					if (face != null) {
+						painted.put(cur, face);
+						sinceSign = 0;
+					} else {
+						sinceSign++;
+					}
+				} else {
+					sinceSign++;
 				}
+				prevTurn = turn;
 				incoming = out;
 				cur = next;
 			}
@@ -154,7 +171,7 @@ public final class MeetingPoint {
 			for (int i = 0; i < 4; i++) {
 				set(level, wall.get(i).atY(Y_TEXT), face, WallDecalBlock.TEXT_FIRST + i);
 			}
-			for (int i = 0; i < 4; i++) {
+			for (int i = 1; i < 3; i++) { // 2 arrows under the middle of the text
 				set(level, wall.get(i).atY(Y_ARROW), face, arrow);
 			}
 			return face;
