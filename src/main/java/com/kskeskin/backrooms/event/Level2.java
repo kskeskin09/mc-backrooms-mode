@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import com.kskeskin.backrooms.flashlight.FlashlightContent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -130,11 +131,9 @@ public final class Level2 {
 		BlockState sign = Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH);
 		level.setBlockAndUpdate(signPos, sign);
 		if (level.getBlockEntity(signPos) instanceof SignBlockEntity be) {
-			SignText text = new SignText()
-					.setMessage(1, Component.literal("STAY"))
-					.setMessage(2, Component.literal("TOGETHER"))
-					.setColor(DyeColor.WHITE);
-			be.setText(text, true);
+			List<Component> lines = List.of(Component.empty(), Component.literal("STAY"), Component.literal("TOGETHER"), Component.empty());
+			SignText text = new SignText(lines, lines, DyeColor.WHITE, false);
+			be.setText(text, SignTextSlot.FRONT);
 			be.setWaxed(true);
 			be.setChanged();
 			level.sendBlockUpdated(signPos, sign, sign, 3);
@@ -337,7 +336,7 @@ public final class Level2 {
 			for (int i = 0; i < box.getContainerSize(); i++) items += box.getItem(i).getCount();
 		}
 		boolean signOk = l2.getBlockEntity(barrel.south()) instanceof SignBlockEntity sbe
-				&& sbe.getFrontText().getMessage(2, false).getString().equals("TOGETHER");
+				&& sbe.getText(SignTextSlot.FRONT).getMessage(2, false).getString().equals("TOGETHER");
 		sb.append(items == 2 && signOk ? " L2_BARREL_OK" : " L2_BARREL_BAD items=" + items + " sign=" + signOk);
 		// a flashlight spot: the invisible light block gives light
 		BlockPos lp = new BlockPos(Level2City.SPAWN_X, Level2City.SPAWN_Y + 1, Level2City.SPAWN_Z);

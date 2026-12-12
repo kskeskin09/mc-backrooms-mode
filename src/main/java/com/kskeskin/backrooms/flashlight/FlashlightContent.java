@@ -7,7 +7,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.PushReaction;
 
 import com.kskeskin.backrooms.BackroomsMod;
 
@@ -23,7 +22,6 @@ public final class FlashlightContent {
 					.noLootTable()
 					.noOcclusion()
 					.strength(-1.0F, 3600000.0F)
-					.pushReaction(PushReaction.DESTROY)
 					.lightLevel(state -> state.getValue(FlashlightLightBlock.LEVEL)));
 
 	public static final Item FLASHLIGHT = registerItem("flashlight", FlashlightItem::new, new Item.Properties().stacksTo(1));

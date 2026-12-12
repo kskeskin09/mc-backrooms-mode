@@ -23,6 +23,12 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: show Minecraft API (debug)
+        if: always()
+        run: |
+          J=$(find ~/.gradle/caches .gradle -name "minecraft-*.jar" 2>/dev/null | grep -v sources | head -20)
+          echo "$J"
+          for j in $J; do for c in net/minecraft/world/level/block/entity/SignBlockEntity net/minecraft/world/level/block/entity/SignTextSlot net/minecraft/world/level/block/entity/SignText; do unzip -l $j "$c.class" >/dev/null 2>&1 && javap -cp $j ${c//\//.} | grep -E "public|SignTextSlot" | head -40; done; done || true
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: upload jar
