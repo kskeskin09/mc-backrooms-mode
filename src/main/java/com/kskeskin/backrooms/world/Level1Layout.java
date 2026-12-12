@@ -247,8 +247,12 @@ public final class Level1Layout {
 	public static final int ST_BOTTOM_DOOR = 3;
 	/** ST_STAIR + k for step k = 1..5. */
 	public static final int ST_STAIR = 10;
-	/** Floor (top block) of the lower area, 5 blocks below the garage floor. */
-	public static final int BOTTOM_FLOOR_Y = FLOOR_Y - 5;
+	/** Floor (top block) of the upper area, 5 blocks above the garage floor. */
+	public static final int UPPER_FLOOR_Y = FLOOR_Y + 5;
+	/** Ceiling of the stairs and the upper area (5 high inside, like the garage). */
+	public static final int UPPER_CEILING_Y = UPPER_FLOOR_Y + 6;
+	/** Top of the solid core around the stairwell. */
+	public static final int CORE_TOP_Y = UPPER_CEILING_Y + 1;
 
 	/**
 	 * The stairwell behind Level 1's fire door, hidden in the core. Seen from the door, looking in:
@@ -289,10 +293,10 @@ public final class Level1Layout {
 		return (into == 2 && (lat == 0 || lat == 1)) || (into == 6 && (lat == 1 || lat == 2)) || (into == 10 && (lat == 0 || lat == 1));
 	}
 
-	/** The door in the lower area of region r's stairwell (its lower block, at the lower area's floor + 1). */
+	/** The door in the upper area of region r's stairwell (its lower block, at the upper area's floor + 1). */
 	public static int[] bottomDoor(Region r) {
 		int rx = -r.intoZ, rz = r.intoX;
-		return new int[]{r.doorX + 10 * r.intoX - 2 * rx, BOTTOM_FLOOR_Y + 1, r.doorZ + 10 * r.intoZ - 2 * rz};
+		return new int[]{r.doorX + 10 * r.intoX - 2 * rx, UPPER_FLOOR_Y + 1, r.doorZ + 10 * r.intoZ - 2 * rz};
 	}
 
 	/** Is (x, z) inside a solid core? */
