@@ -14,7 +14,8 @@ package com.kskeskin.backrooms.world;
  *  -9         gap (catenary poles, overpass columns)
  *  -8..-2     track 2
  *  -1         edge
- *   0..11     main platform, 12 wide: 0/11 top slab over a 1-deep channel, 1/10 yellow line, roof, columns, benches
+ *   0..11     main platform, 12 wide: 0/11 top slab over a 1-deep channel, 1/10 yellow line, benches; a slightly
+ *             arched roof on columns over the half of the line around each overpass, lamp posts on the other half
  *   12        edge
  *   13..19    track 3
  *   20        gap
@@ -198,7 +199,7 @@ public final class Level4Layout {
 	 *  ' ' air          'S' rock / fill        'W' retaining wall     'f' mesh fence (along z)
 	 *  'g' ballast      'd' edge ground        'A' rail (anvil)       'l' sleeper (slab)
 	 *  'c' channel floor 'e' platform edge (top slab)  'P' platform floor  'Y' yellow line
-	 *  'R' platform roof 'B' roof beam         'C' platform column    'L' fluorescent light
+	 *  'R' platform roof 'q' roof edge (top slab) 's' outer roof edge (bottom slab, a block lower)  'B' roof beam         'C' platform column    'L' fluorescent light
 	 *  '>' bench, back to the east (sits facing west)   '<' bench, back to the west
 	 *  'N' sign (left half) 'n' sign (right half)  'K' clock   '|' hanging chain (vertical)
 	 *  'p' catenary pole 'i' catenary arm (bars along x)  'w' contact wire (chain along z)
@@ -287,36 +288,60 @@ public final class Level4Layout {
 		return ' ';
 	}
 
+	/** Half the line has a roof over the main platform: the half around each overpass (the one with the stairs). */
+	public static final int ROOF_HALF_LENGTH = HALL_SPACING / 4;
+
+	public boolean roofed(int z) {
+		int i0 = Math.floorDiv(z + HALL_SPACING / 2, HALL_SPACING);
+		for (int i = i0 - 1; i <= i0 + 1; i++) {
+			if (Math.abs(z - (hallZ(i) + HALL_DEPTH / 2)) <= ROOF_HALF_LENGTH) return true;
+		}
+		return false;
+	}
+
 	private char mainPlatform(int x, int y, int z, int h) {
 		boolean edge = x == MAIN_W || x == MAIN_E;
 		if (y == BED_Y) return edge ? ' ' : 'S';
 		if (y < BED_Y) return 'S';
 		if (y == PLATFORM_Y) return edge ? 'e' : (x == MAIN_W + 1 || x == MAIN_E - 1) ? 'Y' : 'P';
 		boolean near = nearHall(h);
+		boolean roof = roofed(z);
 		int zr = Math.floorMod(z, COLUMN_EVERY);
-		// roof over the whole platform (not over the stair opening, not under the overpass)
-		boolean stairOpening = h >= BAY_S - 9 && h < 0 && x >= (h >= BAY_S ? BAY_W : BLOCK_W) && x <= (h >= BAY_S ? BAY_E : BLOCK_E);
 		boolean underHall = h >= 0 && h < HALL_DEPTH;
-		if (y == 12) {
-			if (stairOpening || underHall) return ' ';
-			if ((x == 2 || x == 9) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
-			return 'R';
-		}
-		if (y > 12) return ' ';
+		// the stair opening (and the protrusion over it) stays free of roof
+		boolean stairOpening = h >= BAY_S - 9 && h < 0 && x >= (h >= BAY_S ? BAY_W : BLOCK_W) && x <= (h >= BAY_S ? BAY_E : BLOCK_E);
 		if (underHall || stairOpening) return ' ';
+		int fromEdge = Math.min(x - MAIN_W, MAIN_E - x);
+		if (roof) {
+			// 12 wide, slightly arched: the middle at y 12, the two outer blocks on each side half a block and a block lower
+			if (y == 12) {
+				if (fromEdge <= 1) return ' ';
+				if ((x == 2 || x == 9) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
+				return 'R';
+			}
+			if (y == 11) {
+				if (fromEdge == 1) return 'q';
+				if (fromEdge == 0) return 's';
+				if (!near && zr == 0) return 'B';
+			}
+			if (y > 12) return ' ';
+			if (!near) {
+				// the roof stands on the columns
+				if (zr == 0 && (x == 3 || x == 8) && y >= 7) return 'C';
+				// clock under a beam, in the middle (the model hangs half into the block to the west)
+				if (y == 10 && x == 6 && Math.floorMod(z, CLOCK_EVERY) == CLOCK_EVERY / 2 && zr == 0) return 'K';
+				// track signs, hanging on chains
+				if (Math.floorMod(z, SIGN_EVERY) == SIGN_EVERY / 2 && (x == 5 || x == 6)) {
+					if (y == 11) return '|';
+					if (y == 10) return x == 5 ? 'N' : 'n';
+				}
+			}
+		} else if (!near && zr == 0 && (x == 3 || x == 8)) {
+			// no roof: lamp posts where the columns would be
+			if (y >= 7 && y <= 10) return 'J';
+			if (y == 11) return 'j';
+		}
 		if (!near) {
-			// columns and beams
-			if (zr == 0) {
-				if (y == 11) return 'B';
-				if ((x == 3 || x == 8) && y >= 7) return 'C';
-			}
-			// clock under a beam, in the middle (the model hangs half into the block to the west)
-			if (y == 10 && x == 6 && Math.floorMod(z, CLOCK_EVERY) == CLOCK_EVERY / 2 && zr == 0) return 'K';
-			// track signs, hanging on chains
-			if (Math.floorMod(z, SIGN_EVERY) == SIGN_EVERY / 2 && (x == 5 || x == 6)) {
-				if (y == 11) return '|';
-				if (y == 10) return x == 5 ? 'N' : 'n';
-			}
 			// benches back to back in the middle, 2 long, between the columns
 			int br = Math.floorMod(z, BENCH_EVERY);
 			if (y == 7 && (br == 5 || br == 6)) {

@@ -126,7 +126,9 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['e'] = Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 		p['P'] = Blocks.SMOOTH_STONE.defaultBlockState();
 		p['Y'] = vanilla("yellow_concrete", Blocks.STONE);
-		p['R'] = vanilla("white_concrete", Blocks.STONE);
+		p['R'] = vanilla("smooth_quartz", Blocks.STONE);
+		p['q'] = vanilla("smooth_quartz_slab", Blocks.SMOOTH_STONE_SLAB).setValue(SlabBlock.TYPE, SlabType.TOP);
+		p['s'] = vanilla("smooth_quartz_slab", Blocks.SMOOTH_STONE_SLAB).setValue(SlabBlock.TYPE, SlabType.BOTTOM);
 		p['B'] = vanilla("green_terracotta", Blocks.STONE);
 		p['C'] = vanilla("green_terracotta", Blocks.STONE);
 		p['L'] = ModBlocks.FLUORESCENT_LIGHT.defaultBlockState();
