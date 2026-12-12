@@ -35,11 +35,13 @@ public class BackroomsMod implements ModInitializer {
 		ModItems.init();
 		ModSounds.init();
 		ModAttachments.init();
+		ModEntities.init();
 		com.kskeskin.backrooms.flashlight.FlashlightContent.init();
 
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level0"), Level0ChunkGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level1"), Level1ChunkGenerator.CODEC);
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level2"), com.kskeskin.backrooms.world.Level2ChunkGenerator.CODEC);
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("level3"), com.kskeskin.backrooms.world.Level3ChunkGenerator.CODEC);
 
 		PayloadTypeRegistry.clientboundPlay().register(GlitchPayload.TYPE, GlitchPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);
@@ -48,6 +50,8 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.NoticePayload.TYPE, com.kskeskin.backrooms.net.NoticePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.SirenPayload.TYPE, com.kskeskin.backrooms.net.SirenPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StairwellPayload.TYPE, StairwellPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.CaughtPayload.TYPE, com.kskeskin.backrooms.net.CaughtPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, com.kskeskin.backrooms.net.Level3LightsPayload.CODEC);
 
 		RealityCollapse.init();
 		BackroomsCommands.init();

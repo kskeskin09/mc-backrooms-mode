@@ -68,6 +68,25 @@ public final class Flashlight {
 		return s != null && s.contains(pos);
 	}
 
+	/** Is the player's flashlight switched on (with a battery)? */
+	public static boolean isOn(ServerPlayer player) {
+		return ON.contains(player.getUUID()) && holding(player) && battery(player) != null;
+	}
+
+	/** Is the player's flashlight shining right now (on, and not in the middle of a weak-battery waver)? */
+	public static boolean beaming(ServerPlayer player) {
+		if (!isOn(player)) return false;
+		Beam b = BEAMS.get(player.getUUID());
+		return b == null || !b.dim;
+	}
+
+	/** Where the beam points right now (look direction plus the sway), or null if it is off. */
+	public static Vec3 beamDirection(ServerPlayer player) {
+		Beam b = BEAMS.get(player.getUUID());
+		if (b == null) return Vec3.directionFromRotation(player.getXRot(), player.getYRot());
+		return Vec3.directionFromRotation(player.getXRot() + b.pitchOff, player.getYRot() + b.yawOff);
+	}
+
 	static void toggle(ServerPlayer player) {
 		boolean on = !ON.contains(player.getUUID());
 		click(player, on);

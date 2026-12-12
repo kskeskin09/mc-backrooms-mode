@@ -30,7 +30,7 @@ public final class ModAttachments {
 	public static final AttachmentType<BlockPos> CHOSEN_EXIT =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("chosen_exit"), BlockPos.CODEC);
 
-	/** On the Level 1 and Level 2 worlds: upper stairwell doors that closed behind a group and are locked for good. */
+	/** On the Level 1, 2 and 3 worlds: first exit doors (upper stairwell doors) that closed behind a group and are locked for good. */
 	public static final AttachmentType<java.util.List<BlockPos>> LOCKED_STAIRWELLS =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("locked_stairwells"), BlockPos.CODEC.listOf());
 
@@ -53,7 +53,7 @@ public final class ModAttachments {
 	public static final AttachmentType<Float> LEVEL0_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level0_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
 
-	/** On players: the level they are in now (0 = Level 0, 1 = Level 1, 2 = Level 2). There is no way back to a previous level. */
+	/** On players: the level they are in now (0 = Level 0, 1 = Level 1, 2 = Level 2, 3 = Level 3). There is no way back to a previous level. */
 	public static final AttachmentType<Integer> CURRENT_LEVEL = AttachmentRegistry.create(
 			BackroomsMod.id("current_level"), builder -> builder.persistent(Codec.INT).copyOnDeath());
 
@@ -68,6 +68,16 @@ public final class ModAttachments {
 			BackroomsMod.id("level2_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
 	public static final AttachmentType<Float> LEVEL2_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level2_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
+
+	/** On players: their spawn point in Level 3 = where they appeared after the Level 2 exit. */
+	public static final AttachmentType<BlockPos> LEVEL3_SPAWN = AttachmentRegistry.create(
+			BackroomsMod.id("level3_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
+	public static final AttachmentType<Float> LEVEL3_SPAWN_YAW = AttachmentRegistry.create(
+			BackroomsMod.id("level3_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
+
+	/** On the Level 3 world: the STAY TOGETHER barrel has been put at the arrival point. */
+	public static final AttachmentType<Boolean> LEVEL3_BARREL =
+			AttachmentRegistry.createPersistent(BackroomsMod.id("level3_barrel"), Codec.BOOL);
 
 	/** On the Level 2 world: the STAY TOGETHER barrel has been put at the arrival point. */
 	public static final AttachmentType<Boolean> LEVEL2_BARREL =

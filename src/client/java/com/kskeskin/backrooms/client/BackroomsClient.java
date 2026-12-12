@@ -28,6 +28,11 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(StairwellPayload.TYPE, (payload, context) -> DripAmbience.setMuted(payload.inside()));
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.NoticePayload.TYPE, (payload, context) -> NoticeQueue.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.SirenPayload.TYPE, (payload, context) -> SirenSoundInstance.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.CaughtPayload.TYPE, (payload, context) -> CaughtOverlay.receive(payload));
+		com.kskeskin.backrooms.entity.WeeperEntity.voiceChanged = WeeperVoice::changed;
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, (payload, context) -> Level3Client.receive(payload));
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.WEEPER,
+				com.kskeskin.backrooms.client.render.WeeperRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
 			if (payload.phase() == 0) TransitionOverlay.startRise();
 			else TransitionOverlay.arrive();
@@ -50,6 +55,7 @@ public class BackroomsClient implements ClientModInitializer {
 			}
 		});
 		HudElementRegistry.addLast(BackroomsMod.id("stamina"), Stamina::extractRenderState);
+		HudElementRegistry.addLast(BackroomsMod.id("caught"), CaughtOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("wake_up"), WakeUpOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("white_room"), TransitionOverlay::extractRenderState);
@@ -70,13 +76,17 @@ public class BackroomsClient implements ClientModInitializer {
 
 		// No music during the collapse (it cuts the moment reality cracks) and none in the Backrooms.
 		boolean inLevel2 = dim == Backrooms.LEVEL_2;
-		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
+		boolean inLevel3 = dim == Backrooms.LEVEL_3;
+		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
 		if (!inLevel0 && !client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
 		lastDimension = dim;
 
 		GlitchEffect.tick(client);
 		WakeUpOverlay.tick();
-		HumSoundInstance.tickAmbience(client, inLevel0);
+		Level3Client.tick(client);
+		CaughtOverlay.tick(client);
+		// the hum: always in Level 0; in Level 3 only while the lights are on (it dies with them)
+		HumSoundInstance.tickAmbience(client, inLevel0 || (inLevel3 && Level3Client.lightsOn()));
 		DripAmbience.tick(client, inLevel1);
 		SirenSoundInstance.tickSiren(client, inLevel2);
 	}

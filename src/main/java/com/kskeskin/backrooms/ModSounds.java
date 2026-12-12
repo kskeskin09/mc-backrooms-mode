@@ -26,6 +26,15 @@ public final class ModSounds {
 	public static final SoundEvent BREATH_MEDIUM = register("breath_medium");
 	public static final SoundEvent BREATH_LIGHT = register("breath_light");
 
+	/** Level 3: the Weeping's crying (4-5 s, heard 80 blocks away) and its steps, like dry twigs cracking (tools/make_level3_sounds.py). */
+	public static final SoundEvent WEEPER_CRY = register("weeper_cry");
+	public static final SoundEvent WEEPER_STEP = register("weeper_step");
+	/** Level 3: the Weeping catching someone: the same weeping/moaning voice, much louder (heard 128 blocks away). */
+	public static final SoundEvent WEEPER_SCREAM = register("weeper_scream");
+	/** Level 3: the power cut (a heavy "pat" as everything goes dark) and the power coming back. */
+	public static final SoundEvent POWER_CUT = register("power_cut");
+	public static final SoundEvent POWER_ON = register("power_on");
+
 	private ModSounds() {
 	}
 

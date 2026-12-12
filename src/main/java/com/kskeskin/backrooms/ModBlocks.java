@@ -71,6 +71,20 @@ public final class ModBlocks {
 	public static final Block EXIT_SIGN = register("exit_sign", WallDecalLikeBlock::new,
 			props(MapColor.COLOR_GREEN, SoundType.STONE).lightLevel(state -> 4));
 
+	// ---- Level 3: the shelter
+	public static final Block BUNKER_FLOOR = register("bunker_floor", Block::new, props(MapColor.STONE, SoundType.STONE));
+	/** Lower half of the tunnel walls: dark green paint. */
+	public static final Block BUNKER_WALL = register("bunker_wall", Block::new, props(MapColor.COLOR_GREEN, SoundType.STONE));
+	/** Upper half of the tunnel walls: dirty white paint. */
+	public static final Block BUNKER_WALL_UPPER = register("bunker_wall_upper", Block::new, props(MapColor.QUARTZ, SoundType.STONE));
+	public static final Block BUNKER_CEILING = register("bunker_ceiling", Block::new, props(MapColor.STONE, SoundType.STONE));
+	/** Middle tube of a ceiling fitting: gives the light. */
+	public static final Block BUNKER_LIGHT = register("bunker_light", com.kskeskin.backrooms.block.BunkerLightBlock::new,
+			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> state.getValue(com.kskeskin.backrooms.block.BunkerLightBlock.LIT) ? 15 : 0));
+	/** Side tubes of a fitting (they glow but give no light of their own). */
+	public static final Block BUNKER_LIGHT_SIDE = register("bunker_light_side", com.kskeskin.backrooms.block.BunkerLightBlock::new,
+			props(MapColor.SNOW, SoundType.GLASS));
+
 	private ModBlocks() {
 	}
 

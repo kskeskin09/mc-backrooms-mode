@@ -54,7 +54,7 @@ import com.kskeskin.backrooms.world.Level2City;
  * Level 2, the endless snowy city.
  * <ul>
  *   <li>Players come down the Level 1 stairwell and simply appear at the arrival point (side by side).</li>
- *   <li>The dark oak entrance doors open (into a one block vestibule); every other door, trapdoor and gate is locked.
+ *   <li>The dark oak entrance doors open and close freely (into a one block vestibule); every other door, trapdoor and gate is locked.
  *       The exit's fire doors and the supply barrel can be used. Nothing changes the city (see the Level 2 mixins).</li>
  *   <li>At the arrival point: a barrel with "STAY TOGETHER" on it, a flashlight and a battery per player inside.</li>
  *   <li>Once everybody has arrived, an air-raid siren wails from the exit; it is heard all over the city, very
@@ -62,7 +62,7 @@ import com.kskeskin.backrooms.world.Level2City;
  *   <li>Behind one dark oak door, the vestibule has a fire door. Whoever opens it first chooses this exit for the
  *       group ("x bir çıkış buldu"); other exits stay shut. A spiral staircase goes down into a 3x3 basement. Players
  *       down there see x/n; when the last one is in, the top door shuts by itself (silently) and is locked for good.
- *       Only then does the fire door at the bottom open. Level 3 does not exist yet: behind it there is only a wall.</li>
+ *       Only then does the fire door at the bottom open; through it, one by one, into Level 3.</li>
  * </ul>
  */
 public final class Level2 {
@@ -145,7 +145,8 @@ public final class Level2 {
 		BlockState state = level.getBlockState(hit.getBlockPos());
 		Block block = state.getBlock();
 		if (block instanceof FireDoorBlock || block instanceof BarrelBlock) return InteractionResult.PASS;
-		// the dark oak doors of the entrances open (one of them hides the exit); every other door stays locked
+		// the dark oak doors of the entrances open AND close freely (Kerem: only the game's exit doors stay open);
+		// one of them hides the exit. Every other door stays locked
 		if (block == Blocks.DARK_OAK_DOOR) return InteractionResult.PASS;
 		if (block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock) {
 			// every door of the city is locked; only the fire doors of the exit lead anywhere
@@ -250,15 +251,12 @@ public final class Level2 {
 		}
 	}
 
-	/** Through the open bottom door: Level 3 is not there yet. */
+	/** Through the open bottom door: on to Level 3, one by one. */
 	private static void atBottomDoor(MinecraftServer server, ServerLevel level, Level2City city, ServerPlayer p) {
 		int[] b = city.bottomDoorNear(p.getBlockX(), p.getBlockZ());
 		if (b == null || p.getBlockX() != b[0] || p.getBlockZ() != b[2] || Math.abs(p.getBlockY() - b[1]) > 1) return;
-		int now = server.getTickCount();
-		Integer last = TOLD_SOON.get(p.getUUID());
-		if (last != null && now - last < 100) return;
-		TOLD_SOON.put(p.getUUID(), now);
-		Notices.translated(p, "backrooms.level3.soon");
+		if (!isLocked(level, pos(city.topDoorNear(p.getBlockX(), p.getBlockZ())))) return;
+		Level3.arrive(server, p);
 	}
 
 	/** The siren: on once everybody is in Level 2 (after a short pause), off for whoever has found the flat. */

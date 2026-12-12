@@ -1,0 +1,455 @@
+package com.kskeskin.backrooms.world;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Pure (Minecraft-independent) layout of Level 3, the civil defence shelter: endless, long tunnels.
+ *
+ * <h2>Tunnels</h2>
+ * Tunnels run along a jittered grid: row j runs east-west at z = {@link #rowZ}(j), column i runs north-south at
+ * x = {@link #colX}(i); rows and columns are about {@link #CELL} blocks apart (each one shifted by up to
+ * {@link #JITTER}). Where a row meets a column is a <b>node</b>. The stretch of a row between two neighbouring nodes is
+ * an H edge, the stretch of a column a V edge; an edge is a tunnel or solid rock. Every node has at least two tunnels,
+ * so there are no dead ends: a node is a turn, a T (fork), a crossing (4 ways, now and then) or, rarely, just a
+ * straight tunnel. So you meet a fork or a turn about every 150 blocks.
+ * <p>
+ * A tunnel is {@link #WIDTH} wide (interior) and 5 high (y = FLOOR_Y + 1 .. CEILING_Y - 1). On the ceiling, every 4
+ * blocks a fluorescent fitting 3 tubes wide across the tunnel (1 lamp, 3 dark).
+ *
+ * <h2>Exits</h2>
+ * Some tunnels (edges) have a steel exit door in one side wall at a random spot; none inside the 800x800 square around
+ * the arrival point. Behind it: a small bright room ({@link #ROOM_DEPTH} deep) with a second door in its back wall.
+ *
+ * <h2>Regions</h2>
+ * A region is one grid cell: node (i, j) with the tunnels east and south of it. A region may be home to one of the
+ * Weeping (the entity), standing somewhere in one of those two tunnels.
+ */
+public final class Level3Layout {
+	public static final int CELL = 150;
+	public static final int JITTER = 25;
+	public static final int WIDTH = 5;
+	/** Half the width: the interior is centre - HALF .. centre + HALF. */
+	public static final int HALF = 2;
+	public static final int FLOOR_Y = 1;
+	public static final int CEILING_Y = 7;
+	public static final int LAMP_STEP = 4;
+	/** Chance that the tunnel between two neighbouring nodes is there. */
+	public static final double OPEN = 0.65;
+	/** Chance that a tunnel has an exit door (outside the exit-free square). */
+	public static final double EXIT_CHANCE = 0.06;
+	/** No exit door within +-400 blocks of the arrival point (an 800x800 square). */
+	public static final int EXIT_FREE_HALF = 400;
+	/** Chance that a region is home to one of the Weeping (none in the 3x3 regions around the arrival). */
+	public static final double WEEPER_CHANCE = 0.4;
+
+	/** Exit room: door in the tunnel wall, 3 wide, ROOM_DEPTH deep, 3 high inside, second door in the back wall. */
+	public static final int ROOM_DEPTH = 4;
+	public static final int ROOM_HEIGHT = 3;
+
+	private final long seed;
+
+	public Level3Layout(long seed) {
+		this.seed = seed;
+	}
+
+	public long seed() {
+		return seed;
+	}
+
+	// ---------------------------------------------------------------- hashing
+
+	private static long mix(long z) {
+		z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
+		z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
+		return z ^ (z >>> 31);
+	}
+
+	private long hash(long a, long b, long salt) {
+		return mix(seed ^ 0x3B0B3L ^ mix(a * 0x9E3779B97F4A7C15L + b * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L));
+	}
+
+	/** 0..1 */
+	private double chance(long a, long b, long salt) {
+		return (hash(a, b, salt) >>> 11) * 0x1.0p-53;
+	}
+
+	// ---------------------------------------------------------------- grid
+
+	public int rowZ(long j) {
+		return (int) (j * CELL) + (int) Math.floorMod(hash(j, 0, 1), 2 * JITTER + 1) - JITTER;
+	}
+
+	public int colX(long i) {
+		return (int) (i * CELL) + (int) Math.floorMod(hash(i, 0, 2), 2 * JITTER + 1) - JITTER;
+	}
+
+	/** Edge kinds. */
+	public static final int H = 0, V = 1;
+
+	private boolean rawOpen(int kind, long i, long j) {
+		// the arrival tunnel (east of node 0,0) is always there
+		if (kind == H && i == 0 && j == 0) return true;
+		return chance(i, j, kind == H ? 11 : 12) < OPEN;
+	}
+
+	/** The four edges at node (i, j): east, west, south, north as {kind, i, j}. */
+	private static long[][] edgesAt(long i, long j) {
+		return new long[][]{{H, i, j}, {H, i - 1, j}, {V, i, j}, {V, i, j - 1}};
+	}
+
+	/** Edges a node with fewer than two tunnels opens on its own (so nothing is a dead end or cut off). */
+	private boolean forcedBy(long ni, long nj, int kind, long i, long j) {
+		long[][] es = edgesAt(ni, nj);
+		int deg = 0;
+		for (long[] e : es) if (rawOpen((int) e[0], e[1], e[2])) deg++;
+		if (deg >= 2) return false;
+		// closed edges in a fixed random order; the first (2 - deg) of them open
+		long[][] order = es.clone();
+		java.util.Arrays.sort(order, java.util.Comparator.comparingLong(e -> hash(ni * 4 + e[0] * 2 + (e[1] - ni) + 7, nj * 4 + (e[2] - nj) + 3, 13)));
+		int need = 2 - deg;
+		for (long[] e : order) {
+			if (need <= 0) break;
+			if (rawOpen((int) e[0], e[1], e[2])) continue;
+			if (e[0] == kind && e[1] == i && e[2] == j) return true;
+			need--;
+		}
+		return false;
+	}
+
+	public boolean open(int kind, long i, long j) {
+		if (rawOpen(kind, i, j)) return true;
+		long bi = kind == H ? i + 1 : i, bj = kind == H ? j : j + 1;
+		return forcedBy(i, j, kind, i, j) || forcedBy(bi, bj, kind, i, j);
+	}
+
+	/** Number of tunnels at node (i, j) (2..4). */
+	public int degree(long i, long j) {
+		int d = 0;
+		for (long[] e : edgesAt(i, j)) if (open((int) e[0], e[1], e[2])) d++;
+		return d;
+	}
+
+	/** Grid rows (or columns) whose centre line may be within {@code reach} of coordinate v. */
+	private long[] near(int v, boolean rows, int reach) {
+		long c = Math.floorDiv(v + CELL / 2, CELL);
+		List<Long> out = new ArrayList<>(3);
+		for (long k = c - 1; k <= c + 1; k++) {
+			int line = rows ? rowZ(k) : colX(k);
+			if (Math.abs(v - line) <= reach) out.add(k);
+		}
+		long[] r = new long[out.size()];
+		for (int n = 0; n < r.length; n++) r[n] = out.get(n);
+		return r;
+	}
+
+	/** Index of the column (row) interval containing x (z): colX(i) <= x < colX(i + 1). */
+	private long colIndex(int x) {
+		long i = Math.floorDiv(x, CELL);
+		while (colX(i) > x) i--;
+		while (colX(i + 1) <= x) i++;
+		return i;
+	}
+
+	private long rowIndex(int z) {
+		long j = Math.floorDiv(z, CELL);
+		while (rowZ(j) > z) j--;
+		while (rowZ(j + 1) <= z) j++;
+		return j;
+	}
+
+	/** Is (x, z) inside a tunnel (or a node where tunnels meet)? */
+	public boolean isTunnel(int x, int z) {
+		for (long j : near(z, true, HALF)) {
+			// on row j: inside an open H edge (including the node squares at its ends)
+			long i = colIndex(x);
+			for (long k = i - 1; k <= i + 1; k++) {
+				int a = colX(k), b = colX(k + 1);
+				if (x >= a - HALF && x <= b + HALF && open(H, k, j)) return true;
+			}
+		}
+		for (long i : near(x, false, HALF)) {
+			long j = rowIndex(z);
+			for (long k = j - 1; k <= j + 1; k++) {
+				int a = rowZ(k), b = rowZ(k + 1);
+				if (z >= a - HALF && z <= b + HALF && open(V, i, k)) return true;
+			}
+		}
+		return false;
+	}
+
+	// ---------------------------------------------------------------- lamps
+
+	/** 0 = no lamp, 1 = the middle tube of a fitting (gives the light), 2 = a side tube. */
+	public int lamp(int x, int z) {
+		int best = 0;
+		for (long j : near(z, true, 1)) {
+			long i = colIndex(x);
+			for (long k = i - 1; k <= i + 1; k++) {
+				if (!open(H, k, j)) continue;
+				int a = colX(k), b = colX(k + 1);
+				if (x < a || x > b - 3 || (x - a) % LAMP_STEP != 0) continue;
+				int d = Math.abs(z - rowZ(j));
+				best = Math.max(best, d == 0 ? 2 : 1);
+			}
+		}
+		for (long i : near(x, false, 1)) {
+			long j = rowIndex(z);
+			for (long k = j - 1; k <= j + 1; k++) {
+				if (!open(V, i, k)) continue;
+				int a = rowZ(k), b = rowZ(k + 1);
+				if (z < a || z > b - 3 || (z - a) % LAMP_STEP != 0) continue;
+				int d = Math.abs(x - colX(i));
+				best = Math.max(best, d == 0 ? 2 : 1);
+			}
+		}
+		return best == 2 ? 1 : best == 1 ? 2 : 0;
+	}
+
+	/** Every lamp tube (x, z) within the square of +-r around (cx, cz). */
+	public List<int[]> lampsNear(int cx, int cz, int r) {
+		List<int[]> out = new ArrayList<>();
+		long j0 = rowIndex(cz - r), j1 = rowIndex(cz + r) + 1;
+		long i0 = colIndex(cx - r), i1 = colIndex(cx + r) + 1;
+		for (long j = j0; j <= j1; j++) {
+			int z = rowZ(j);
+			if (Math.abs(z - cz) > r + 1) continue;
+			for (long i = i0 - 1; i <= i1; i++) {
+				if (!open(H, i, j)) continue;
+				int a = colX(i), b = colX(i + 1);
+				for (int x = a; x <= b - 3; x += LAMP_STEP) {
+					if (Math.abs(x - cx) > r) continue;
+					for (int dz = -1; dz <= 1; dz++) out.add(new int[]{x, z + dz});
+				}
+			}
+		}
+		for (long i = i0; i <= i1; i++) {
+			int x = colX(i);
+			if (Math.abs(x - cx) > r + 1) continue;
+			for (long j = j0 - 1; j <= j1; j++) {
+				if (!open(V, i, j)) continue;
+				int a = rowZ(j), b = rowZ(j + 1);
+				for (int z = a; z <= b - 3; z += LAMP_STEP) {
+					if (Math.abs(z - cz) > r) continue;
+					for (int dx = -1; dx <= 1; dx++) out.add(new int[]{x + dx, z});
+				}
+			}
+		}
+		return out;
+	}
+
+	// ---------------------------------------------------------------- exits
+
+	/**
+	 * An exit: the door (lower half at x, FLOOR_Y + 1, z) in the side wall of a tunnel, {@code intoX/intoZ} = from the
+	 * tunnel into the room. The room is 3 wide (across: x +- 1 or z +- 1) and ROOM_DEPTH deep; the second door is in
+	 * its back wall, straight across from the first; behind it a one block deep alcove.
+	 */
+	public record Exit(int x, int z, int intoX, int intoZ) {
+		public int[] bottomDoor() {
+			return new int[]{x + (ROOM_DEPTH + 1) * intoX, FLOOR_Y + 1, z + (ROOM_DEPTH + 1) * intoZ};
+		}
+
+		/** Position (depth along into, offset across) of (px, pz) relative to the door, or null if far. */
+		int[] local(int px, int pz) {
+			int d = (px - x) * intoX + (pz - z) * intoZ;
+			int a = (px - x) * intoZ + (pz - z) * intoX;
+			return new int[]{d, a};
+		}
+	}
+
+	/** The exit door of tunnel (kind, i, j), or null. */
+	public Exit exit(int kind, long i, long j) {
+		if (!open(kind, i, j) || chance(i, j, kind == H ? 21 : 22) >= EXIT_CHANCE) return null;
+		Random rnd = new Random(hash(i, j, kind == H ? 23 : 24));
+		int side = rnd.nextBoolean() ? 1 : -1;
+		Exit e;
+		if (kind == H) {
+			int a = colX(i), b = colX(i + 1);
+			int x = a + 12 + rnd.nextInt(Math.max(1, b - a - 24));
+			e = new Exit(x, rowZ(j) + side * (HALF + 1), 0, side);
+		} else {
+			int a = rowZ(j), b = rowZ(j + 1);
+			int z = a + 12 + rnd.nextInt(Math.max(1, b - a - 24));
+			e = new Exit(colX(i) + side * (HALF + 1), z, side, 0);
+		}
+		if (Math.abs(e.x() - arrivalX()) < EXIT_FREE_HALF && Math.abs(e.z() - arrivalZ()) < EXIT_FREE_HALF) return null;
+		return e;
+	}
+
+	/** Exits whose room might contain (x, z). */
+	public List<Exit> exitsNear(int x, int z) {
+		List<Exit> out = new ArrayList<>(2);
+		int reach = HALF + ROOM_DEPTH + 4;
+		for (long j : near(z, true, reach)) {
+			long i = colIndex(x);
+			for (long k = i - 1; k <= i + 1; k++) {
+				Exit e = exit(H, k, j);
+				if (e != null && Math.abs(e.x() - x) <= 3) out.add(e);
+			}
+		}
+		for (long i : near(x, false, reach)) {
+			long j = rowIndex(z);
+			for (long k = j - 1; k <= j + 1; k++) {
+				Exit e = exit(V, i, k);
+				if (e != null && Math.abs(e.z() - z) <= 3) out.add(e);
+			}
+		}
+		return out;
+	}
+
+	/** Parts of an exit, for the chunk generator. */
+	public static final int R_NONE = 0, R_DOOR = 1, R_ROOM = 2, R_BOTTOM_DOOR = 3, R_ALCOVE = 4, R_SHELL = 5;
+
+	/** What of an exit is at column (x, z): R_* and the exit (or null). */
+	public Object[] roomPart(int x, int z) {
+		for (Exit e : exitsNear(x, z)) {
+			int[] l = e.local(x, z);
+			int d = l[0], a = l[1];
+			if (d == 0 && a == 0) return new Object[]{R_DOOR, e};
+			if (d >= 1 && d <= ROOM_DEPTH && Math.abs(a) <= 1) return new Object[]{R_ROOM, e};
+			if (d == ROOM_DEPTH + 1 && a == 0) return new Object[]{R_BOTTOM_DOOR, e};
+			if (d == ROOM_DEPTH + 2 && a == 0) return new Object[]{R_ALCOVE, e};
+			if (d >= 0 && d <= ROOM_DEPTH + 3 && Math.abs(a) <= 2) return new Object[]{R_SHELL, e};
+		}
+		return new Object[]{R_NONE, null};
+	}
+
+	/** The exit whose room (past the first door) contains (x, z), or null. */
+	public Exit roomAt(int x, int z) {
+		for (Exit e : exitsNear(x, z)) {
+			int[] l = e.local(x, z);
+			if (l[0] >= 1 && l[0] <= ROOM_DEPTH + 2 && Math.abs(l[1]) <= 1) return e;
+		}
+		return null;
+	}
+
+	/** The exit whose first door's lower half is at (x, z), or null. */
+	public Exit exitWithDoor(int x, int z) {
+		for (Exit e : exitsNear(x, z)) if (e.x() == x && e.z() == z) return e;
+		return null;
+	}
+
+	/** The exit whose second (bottom) door's lower half is at (x, z), or null. */
+	public Exit exitWithBottomDoor(int x, int z) {
+		for (Exit e : exitsNear(x, z)) {
+			int[] b = e.bottomDoor();
+			if (b[0] == x && b[2] == z) return e;
+		}
+		return null;
+	}
+
+	/** The nearest exit to (x, z) found within the given number of cells (testing). */
+	public Exit nearestExit(int x, int z, int cells) {
+		long ci = colIndex(x), cj = rowIndex(z);
+		Exit best = null;
+		long bestD = Long.MAX_VALUE;
+		for (long i = ci - cells; i <= ci + cells; i++) {
+			for (long j = cj - cells; j <= cj + cells; j++) {
+				for (int kind = H; kind <= V; kind++) {
+					Exit e = exit(kind, i, j);
+					if (e == null) continue;
+					long d = (long) (e.x() - x) * (e.x() - x) + (long) (e.z() - z) * (e.z() - z);
+					if (d < bestD) {
+						bestD = d;
+						best = e;
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	// ---------------------------------------------------------------- arrival
+
+	public int arrivalX() {
+		return colX(0) + 6;
+	}
+
+	public int arrivalZ() {
+		return rowZ(0);
+	}
+
+	/** Spot for the n-th arriving player: side by side across the tunnel, facing east (then the next row behind). */
+	public int[] arrival(int n) {
+		int across = n % WIDTH, back = n / WIDTH;
+		return new int[]{arrivalX() - back, arrivalZ() - HALF + across};
+	}
+
+	public static final float ARRIVAL_YAW = -90.0F;
+
+	/** The STAY TOGETHER barrel in front of the arrival spots. */
+	public int[] barrel() {
+		return new int[]{arrivalX() + 3, arrivalZ()};
+	}
+
+	// ---------------------------------------------------------------- regions and the Weeping
+
+	/** Region (cell) of a position: the node north-west of it. */
+	public long[] regionOf(int x, int z) {
+		return new long[]{colIndex(x), rowIndex(z)};
+	}
+
+	/** Where region (i, j)'s Weeping first stands, or null if the region has none. */
+	public int[] weeperHome(long i, long j) {
+		if (Math.abs(i) <= 1 && Math.abs(j) <= 1) return null;
+		if (chance(i, j, 31) >= WEEPER_CHANCE) return null;
+		Random rnd = new Random(hash(i, j, 32));
+		boolean h = open(H, i, j), v = open(V, i, j);
+		if (!h && !v) return null;
+		int kind = h && v ? (rnd.nextBoolean() ? H : V) : h ? H : V;
+		int off = rnd.nextInt(3) - 1;
+		if (kind == H) {
+			int a = colX(i), b = colX(i + 1);
+			return new int[]{a + 10 + rnd.nextInt(Math.max(1, b - a - 20)), rowZ(j) + off};
+		}
+		int a = rowZ(j), b = rowZ(j + 1);
+		return new int[]{colX(i) + off, a + 10 + rnd.nextInt(Math.max(1, b - a - 20))};
+	}
+
+	/** Centre of node (i, j) (always inside a tunnel). */
+	public int[] node(long i, long j) {
+		return new int[]{colX(i), rowZ(j)};
+	}
+
+	/** Centre of the node nearest to (x, z). */
+	public int[] nearestNode(int x, int z) {
+		long i = colIndex(x), j = rowIndex(z);
+		if (Math.abs(colX(i + 1) - x) < Math.abs(colX(i) - x)) i++;
+		if (Math.abs(rowZ(j + 1) - z) < Math.abs(rowZ(j) - z)) j++;
+		return node(i, j);
+	}
+
+	/** Is (x, z) on the centre line (+-HALF) of a row, a column, or both? Returns {onRow, onColumn}. */
+	public boolean[] lines(int x, int z) {
+		return new boolean[]{near(z, true, HALF).length > 0, near(x, false, HALF).length > 0};
+	}
+
+	/** The tunnel stretch that (x, z) is in, as the nodes at its two ends {i0, j0, i1, j1}, or null. */
+	public long[] edgeAt(int x, int z) {
+		for (long j : near(z, true, HALF)) {
+			long i = colIndex(x);
+			for (long k = i - 1; k <= i + 1; k++) {
+				if (x >= colX(k) - HALF && x <= colX(k + 1) + HALF && open(H, k, j)) return new long[]{k, j, k + 1, j};
+			}
+		}
+		for (long i : near(x, false, HALF)) {
+			long j = rowIndex(z);
+			for (long k = j - 1; k <= j + 1; k++) {
+				if (z >= rowZ(k) - HALF && z <= rowZ(k + 1) + HALF && open(V, i, k)) return new long[]{i, k, i, k + 1};
+			}
+		}
+		return null;
+	}
+
+	/** The nodes connected to node (i, j) by a tunnel. */
+	public List<long[]> neighbours(long i, long j) {
+		List<long[]> out = new ArrayList<>(4);
+		if (open(H, i, j)) out.add(new long[]{i + 1, j});
+		if (open(H, i - 1, j)) out.add(new long[]{i - 1, j});
+		if (open(V, i, j)) out.add(new long[]{i, j + 1});
+		if (open(V, i, j - 1)) out.add(new long[]{i, j - 1});
+		return out;
+	}
+}

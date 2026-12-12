@@ -83,6 +83,7 @@ public final class RealityCollapse {
 			if (level.dimension() == Backrooms.LEVEL_0) LayoutHolder.setSeed(level.getSeed());
 			if (level.dimension() == Backrooms.LEVEL_1) LayoutHolder.setLevel1Seed(level.getSeed());
 			if (level.dimension() == Backrooms.LEVEL_2) LayoutHolder.setLevel2Seed(level.getSeed());
+			if (level.dimension() == Backrooms.LEVEL_3) LayoutHolder.setLevel3Seed(level.getSeed());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ACTIVE.clear();

@@ -62,6 +62,24 @@ public final class BackroomsCommands {
 							ctx.getSource().sendSuccess(() -> Component.literal(Level2.report(ctx.getSource().getServer())), false);
 							return 1;
 						})))
+						.then(Commands.literal("level3").executes(ctx -> {
+							// testing: walk out of the Level 2 exit right now
+							Level3.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
+						.then(Commands.literal("debug").then(Commands.literal("level3").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Level3.report(ctx.getSource().getServer())), false);
+							return 1;
+						})))
+						.then(Commands.literal("debug").then(Commands.literal("level3exit").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Level3.exitReport(ctx.getSource().getServer())), false);
+							return 1;
+						})))
+						.then(Commands.literal("debug").then(Commands.literal("level3where").executes(ctx -> {
+							var d = Level3.debugExit();
+							ctx.getSource().sendSuccess(() -> Component.literal("L3_EXIT_AT " + (d == null ? "none" : d.getX() + " " + d.getZ())), false);
+							return 1;
+						})))
 						.then(Commands.literal("debug").then(Commands.literal("levels").executes(ctx -> {
 							ctx.getSource().sendSuccess(() -> Component.literal(LevelDebug.report(ctx.getSource().getServer())), false);
 							return 1;

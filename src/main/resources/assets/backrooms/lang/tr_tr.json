@@ -43,5 +43,18 @@
   "item.backrooms.flashlight.off": "Kapatıldı",
   "item.backrooms.flashlight.empty": "Pil bitti",
   "subtitles.backrooms.flashlight_click": "El feneri tıklar",
-  "subtitles.backrooms.breath": "Nefes nefese"
+  "subtitles.backrooms.breath": "Nefes nefese",
+  "block.backrooms.bunker_floor": "Sığınak Zemini",
+  "block.backrooms.bunker_wall": "Sığınak Duvarı",
+  "block.backrooms.bunker_wall_upper": "Sığınak Duvarı (Üst)",
+  "block.backrooms.bunker_ceiling": "Sığınak Tavanı",
+  "block.backrooms.bunker_light": "Sığınak Floresanı",
+  "block.backrooms.bunker_light_side": "Sığınak Floresanı (Yan)",
+  "entity.backrooms.weeper": "Ağlayan",
+  "backrooms.level4.soon": "Bu kapının ardında henüz bir şey yok... (Level 4 yakında)",
+  "subtitles.backrooms.weeper_cry": "Biri ağlıyor",
+  "subtitles.backrooms.weeper_step": "Dallar çatırdıyor",
+  "subtitles.backrooms.power_cut": "Elektrik kesiliyor",
+  "subtitles.backrooms.power_on": "Elektrik geliyor",
+  "subtitles.backrooms.weeper_scream": "Ağlayan çığlık atıyor"
 }

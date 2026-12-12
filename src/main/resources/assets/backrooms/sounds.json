@@ -87,5 +87,48 @@
       "backrooms:breath_light_2"
     ],
     "subtitle": "subtitles.backrooms.breath"
+  },
+  "weeper_cry": {
+    "sounds": [
+      {
+        "name": "backrooms:weeper_cry_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "backrooms:weeper_cry_2",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.backrooms.weeper_cry"
+  },
+  "weeper_step": {
+    "sounds": [
+      "backrooms:weeper_step_1",
+      "backrooms:weeper_step_2",
+      "backrooms:weeper_step_3",
+      "backrooms:weeper_step_4"
+    ],
+    "subtitle": "subtitles.backrooms.weeper_step"
+  },
+  "power_cut": {
+    "sounds": [
+      "backrooms:power_cut"
+    ],
+    "subtitle": "subtitles.backrooms.power_cut"
+  },
+  "power_on": {
+    "sounds": [
+      "backrooms:power_on"
+    ],
+    "subtitle": "subtitles.backrooms.power_on"
+  },
+  "weeper_scream": {
+    "sounds": [
+      {
+        "name": "backrooms:weeper_scream",
+        "attenuation_distance": 128
+      }
+    ],
+    "subtitle": "subtitles.backrooms.weeper_scream"
   }
 }

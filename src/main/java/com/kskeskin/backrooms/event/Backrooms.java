@@ -33,6 +33,7 @@ public final class Backrooms {
 	public static final ResourceKey<Level> LEVEL_0 = ResourceKey.create(Registries.DIMENSION, BackroomsMod.id("level0"));
 	public static final ResourceKey<Level> LEVEL_1 = ResourceKey.create(Registries.DIMENSION, BackroomsMod.id("level1"));
 	public static final ResourceKey<Level> LEVEL_2 = ResourceKey.create(Registries.DIMENSION, BackroomsMod.id("level2"));
+	public static final ResourceKey<Level> LEVEL_3 = ResourceKey.create(Registries.DIMENSION, BackroomsMod.id("level3"));
 	private static final Random RANDOM = new Random();
 
 	private Backrooms() {
@@ -50,9 +51,13 @@ public final class Backrooms {
 		return player.level().dimension() == LEVEL_2;
 	}
 
+	public static boolean isInLevel3(ServerPlayer player) {
+		return player.level().dimension() == LEVEL_3;
+	}
+
 	/** Any Backrooms level (Level 0, Level 1, ...). */
 	public static boolean isBackrooms(ResourceKey<Level> dimension) {
-		return dimension == LEVEL_0 || dimension == LEVEL_1 || dimension == LEVEL_2;
+		return dimension == LEVEL_0 || dimension == LEVEL_1 || dimension == LEVEL_2 || dimension == LEVEL_3;
 	}
 
 	public static boolean isInBackrooms(ServerPlayer player) {
@@ -70,6 +75,12 @@ public final class Backrooms {
 	 * Level 0 at their first landing spot, Level 1 where they arrived from the white room.
 	 */
 	public static void returnToCurrentLevel(MinecraftServer server, ServerPlayer player, MeetingPoint.@Nullable Spot spot) {
+		BlockPos l3 = player.getAttached(ModAttachments.LEVEL3_SPAWN);
+		if (currentLevel(player) == 3 && l3 != null) {
+			Float yaw = player.getAttached(ModAttachments.LEVEL3_SPAWN_YAW);
+			sendToLevel3(server, player, Vec3.atBottomCenterOf(l3), yaw == null ? 0 : yaw, false);
+			return;
+		}
 		BlockPos l2 = player.getAttached(ModAttachments.LEVEL2_SPAWN);
 		if (currentLevel(player) == 2 && l2 != null) {
 			Float yaw = player.getAttached(ModAttachments.LEVEL2_SPAWN_YAW);
@@ -138,6 +149,35 @@ public final class Backrooms {
 		player.setAirSupply(player.getMaxAirSupply());
 		if (arriving) {
 			setRespawn(server, player, LEVEL_2, pos);
+		} else {
+			ServerPlayNetworking.send(player, new WakeUpPayload());
+			onArrive(server, player);
+		}
+	}
+
+	/**
+	 * Puts the player into Level 3 at {@code pos}. With {@code arriving} (coming through the Level 2 exit) this becomes
+	 * their Level 3 spawn point and they simply appear there; otherwise they wake up there.
+	 */
+	public static void sendToLevel3(MinecraftServer server, ServerPlayer player, Vec3 pos, float yaw, boolean arriving) {
+		ServerLevel level3 = server.getLevel(LEVEL_3);
+		if (level3 == null) {
+			BackroomsMod.LOGGER.error("Level 3 dimension is missing! Is the data pack loaded?");
+			return;
+		}
+		bind(player);
+		player.setAttached(ModAttachments.CURRENT_LEVEL, 3);
+		if (arriving || player.getAttached(ModAttachments.LEVEL3_SPAWN) == null) {
+			player.setAttached(ModAttachments.LEVEL3_SPAWN, BlockPos.containing(pos));
+			player.setAttached(ModAttachments.LEVEL3_SPAWN_YAW, yaw);
+		}
+		player.teleport(new TeleportTransition(level3, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
+		player.setDeltaMovement(Vec3.ZERO);
+		player.setHealth(player.getMaxHealth());
+		player.clearFire();
+		player.setAirSupply(player.getMaxAirSupply());
+		if (arriving) {
+			setRespawn(server, player, LEVEL_3, pos);
 		} else {
 			ServerPlayNetworking.send(player, new WakeUpPayload());
 			onArrive(server, player);
@@ -263,6 +303,11 @@ public final class Backrooms {
 		SilentCommands.run(server, "effect give " + id + " minecraft:slowness 8 2 true");
 		SilentCommands.run(server, "effect give " + id + " minecraft:mining_fatigue 8 2 true");
 		// backup for a real respawn: the spawn point of the level they are in
+		if (isInLevel3(player)) {
+			BlockPos l3 = player.getAttached(ModAttachments.LEVEL3_SPAWN);
+			if (l3 != null) setRespawn(server, player, LEVEL_3, Vec3.atBottomCenterOf(l3));
+			return;
+		}
 		if (isInLevel2(player)) {
 			BlockPos l2 = player.getAttached(ModAttachments.LEVEL2_SPAWN);
 			if (l2 != null) setRespawn(server, player, LEVEL_2, Vec3.atBottomCenterOf(l2));
@@ -283,7 +328,7 @@ public final class Backrooms {
 	}
 
 	public static void setRespawn(MinecraftServer server, ServerPlayer player, ResourceKey<Level> level, Vec3 pos) {
-		SilentCommands.run(server, "execute in " + (level == LEVEL_2 ? "backrooms:level2" : level == LEVEL_1 ? "backrooms:level1" : "backrooms:level0") + " run spawnpoint " + player.getStringUUID()
+		SilentCommands.run(server, "execute in " + (level == LEVEL_3 ? "backrooms:level3" : level == LEVEL_2 ? "backrooms:level2" : level == LEVEL_1 ? "backrooms:level1" : "backrooms:level0") + " run spawnpoint " + player.getStringUUID()
 				+ " " + (int) Math.floor(pos.x) + " " + (int) Math.floor(pos.y) + " " + (int) Math.floor(pos.z));
 	}
 

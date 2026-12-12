@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AvatarRendererMixin",
+    "FogRendererMixin",
     "HudAccessor",
     "LocalPlayerMixin"
   ],

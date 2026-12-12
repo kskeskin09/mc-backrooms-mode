@@ -1,0 +1,697 @@
+package com.kskeskin.backrooms.event;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+import com.kskeskin.backrooms.ModAttachments;
+import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.ModEntities;
+import com.kskeskin.backrooms.block.BunkerLightBlock;
+import com.kskeskin.backrooms.block.FireDoorBlock;
+import com.kskeskin.backrooms.entity.WeeperEntity;
+import com.kskeskin.backrooms.flashlight.Flashlight;
+import com.kskeskin.backrooms.flashlight.FlashlightContent;
+import com.kskeskin.backrooms.ModItems;
+import com.kskeskin.backrooms.net.CaughtPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import com.kskeskin.backrooms.net.Level3LightsPayload;
+import com.kskeskin.backrooms.net.WakeUpPayload;
+import com.kskeskin.backrooms.world.LayoutHolder;
+import com.kskeskin.backrooms.world.Level3Layout;
+
+/**
+ * Level 3, the shelter.
+ * <ul>
+ *   <li><b>Power cuts:</b> the lights stay on for about a minute (30-100 s, usually around 60), then flicker and go
+ *       out with a heavy "pat". They stay out for about 20 s (10-40 s), then come back. While they are on: the
+ *       fluorescent hum, and sanity does not drop. In the dark: no hum, 5 blocks of sight without a flashlight, and
+ *       sanity drops 4 % a minute (0.8 of the 20 points, so 0.4 of the 10 brains).</li>
+ *   <li><b>The Weeping</b> (WeeperEntity): a region (grid cell) is home to one with a chance of 40 %, none in the
+ *       3x3 regions around the arrival. They are put into the world when a player comes within a region of their home
+ *       (out of sight, at least 40 blocks away), taken out again when nobody is within 200 blocks, and come back where
+ *       they were left. Catching (within 2 blocks): see WeeperEntity; the caught player wakes up at the level's spawn
+ *       point with only their worn hazmat suit, one flashlight and their fullest battery.</li>
+ *   <li><b>Exit:</b> a steel door in the side wall of some tunnel, never inside the 800x800 square around the
+ *       arrival. Whoever opens it first chooses it for everyone ("x bir çıkış buldu"). Inside a small bright room: x/n;
+ *       when the last one is in, the door shuts by itself and locks, and the second door opens. Level 4 does not
+ *       exist yet.</li>
+ *   <li><b>Arrival:</b> side by side across the tunnel, a barrel with STAY TOGETHER and two batteries per player.</li>
+ * </ul>
+ */
+public final class Level3 {
+	/** Lamps within this many blocks of a player are switched with the power. */
+	private static final int LAMP_RANGE = 64;
+	/** 4 % of 20 sanity points a minute, applied every second. */
+	private static final float DARK_DRAIN_PER_SECOND = 0.8F / 60.0F;
+
+	private static final Random RANDOM = new Random();
+
+	private enum Phase { ON, FLICKER, OFF, RESTORE }
+
+	private static Phase phase = Phase.ON;
+	private static int phaseLeft = -1;
+	/** Alternating off/on durations of the current flicker (FLICKER: starts with off; RESTORE: starts with on). */
+	private static int[] pattern = new int[0];
+	private static int patternIndex;
+	private static boolean lightsOn = true;
+	private static final Set<BlockPos> DARK_LAMPS = new HashSet<>();
+
+	private static final Map<UUID, Integer> SENT = new HashMap<>();
+	private static final Set<UUID> SHOWING_COUNTER = new HashSet<>();
+	private static final Map<UUID, Integer> TOLD_SOON = new HashMap<>();
+	/** Players a Weeping is holding right now -> where they were caught. */
+	private static final Map<UUID, Vec3> CATCHES = new HashMap<>();
+	private static final Map<Long, Weeper> WEEPERS = new HashMap<>();
+
+	private static final class Weeper {
+		double x, y, z;
+		float yaw;
+		WeeperEntity entity;
+
+		Weeper(double x, double y, double z, float yaw) {
+			this.x = x;
+			this.y = y;
+			this.z = z;
+			this.yaw = yaw;
+		}
+	}
+
+	private Level3() {
+	}
+
+	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(Level3::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			phase = Phase.ON;
+			phaseLeft = -1;
+			lightsOn = true;
+			DARK_LAMPS.clear();
+			SENT.clear();
+			SHOWING_COUNTER.clear();
+			TOLD_SOON.clear();
+			CATCHES.clear();
+			WEEPERS.clear();
+		});
+	}
+
+	/** Are the tunnel lights on at this moment (false during a power cut and in the dark moments of a flicker)? */
+	public static boolean lightsOn() {
+		return lightsOn;
+	}
+
+	// ---------------------------------------------------------------- arrival
+
+	/** Through the open bottom door of the Level 2 exit: appear in Level 3, side by side. */
+	public static void arrive(MinecraftServer server, ServerPlayer player) {
+		ServerLevel level3 = server.getLevel(Backrooms.LEVEL_3);
+		if (level3 == null) return;
+		int already = 0;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p.level() == level3) already++;
+		placeBarrel(server, level3);
+		int[] s = LayoutHolder.level3().arrival(already);
+		Backrooms.sendToLevel3(server, player, new Vec3(s[0] + 0.5, Level3Layout.FLOOR_Y + 1, s[1] + 0.5), Level3Layout.ARRIVAL_YAW, true);
+	}
+
+	/** Once: a barrel in front of the arrival spots, STAY TOGETHER on it, two batteries per player inside. */
+	private static void placeBarrel(MinecraftServer server, ServerLevel level) {
+		if (Boolean.TRUE.equals(level.getAttached(ModAttachments.LEVEL3_BARREL))) return;
+		level.setAttached(ModAttachments.LEVEL3_BARREL, true);
+		int players = 0;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (Backrooms.isBound(p) && (Backrooms.isInLevel2(p) || Backrooms.isInLevel3(p))) players++;
+		}
+		players = Math.max(1, players);
+		int[] b = LayoutHolder.level3().barrel();
+		BlockPos barrel = new BlockPos(b[0], Level3Layout.FLOOR_Y + 1, b[1]);
+		level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		if (level.getBlockEntity(barrel) instanceof BarrelBlockEntity box) {
+			List<Integer> slots = new ArrayList<>();
+			for (int i = 0; i < box.getContainerSize(); i++) slots.add(i);
+			Collections.shuffle(slots, RANDOM);
+			for (int i = 0; i < 2 * players && i < slots.size(); i++) box.setItem(slots.get(i), new ItemStack(FlashlightContent.BATTERY));
+			box.setChanged();
+		}
+		// "STAY TOGETHER" on the side facing the arrival spots (west)
+		BlockPos signPos = barrel.west();
+		BlockState sign = Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.WEST);
+		level.setBlockAndUpdate(signPos, sign);
+		if (level.getBlockEntity(signPos) instanceof SignBlockEntity be) {
+			List<Component> lines = List.of(Component.empty(), Component.literal("STAY"), Component.literal("TOGETHER"), Component.empty());
+			SignText text = new SignText(lines, lines, DyeColor.WHITE, false);
+			be.setText(text, SignTextSlot.FRONT);
+			be.setWaxed(true);
+			be.setChanged();
+			level.sendBlockUpdated(signPos, sign, sign, 3);
+		}
+	}
+
+	// ---------------------------------------------------------------- exit doors
+
+	private static BlockPos doorPos(Level3Layout.Exit e) {
+		return new BlockPos(e.x(), Level3Layout.FLOOR_Y + 1, e.z());
+	}
+
+	public static boolean isLocked(ServerLevel level, BlockPos top) {
+		List<BlockPos> locked = level.getAttached(ModAttachments.LOCKED_STAIRWELLS);
+		return locked != null && locked.contains(top);
+	}
+
+	/** Is this the first door of an exit? */
+	public static boolean isTopDoor(BlockPos lower) {
+		return lower.getY() == Level3Layout.FLOOR_Y + 1 && LayoutHolder.level3().exitWithDoor(lower.getX(), lower.getZ()) != null;
+	}
+
+	/** May the fire door whose lower half is at {@code lower} be opened now? */
+	public static boolean canOpen(ServerLevel level, BlockPos lower) {
+		Level3Layout layout = LayoutHolder.level3();
+		if (lower.getY() != Level3Layout.FLOOR_Y + 1) return false;
+		if (layout.exitWithDoor(lower.getX(), lower.getZ()) != null) return !isLocked(level, lower) && Backrooms.isExitAllowed(level, lower);
+		Level3Layout.Exit e = layout.exitWithBottomDoor(lower.getX(), lower.getZ());
+		return e != null && isLocked(level, doorPos(e));
+	}
+
+	/** Everyone is in: the first door swings shut without a sound and is locked from now on. */
+	private static void lock(ServerLevel level, BlockPos top) {
+		List<BlockPos> locked = new ArrayList<>();
+		List<BlockPos> old = level.getAttached(ModAttachments.LOCKED_STAIRWELLS);
+		if (old != null) locked.addAll(old);
+		locked.add(top);
+		level.setAttached(ModAttachments.LOCKED_STAIRWELLS, locked);
+		BlockState state = level.getBlockState(top);
+		if (state.getBlock() instanceof FireDoorBlock && state.getValue(DoorBlock.OPEN)) {
+			level.setBlock(top, state.setValue(DoorBlock.OPEN, false), 3);
+			BlockState upper = level.getBlockState(top.above());
+			if (upper.getBlock() instanceof FireDoorBlock) {
+				level.setBlock(top.above(), upper.setValue(DoorBlock.OPEN, false).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- tick
+
+	private static void tick(MinecraftServer server) {
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_3);
+		if (level == null) return;
+		List<ServerPlayer> inLevel = new ArrayList<>();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (Backrooms.isInLevel3(p) && !p.isSpectator() && p.isAlive()) inLevel.add(p);
+		}
+		int now = server.getTickCount();
+
+		power(server, level, inLevel);
+		sendState(server, level);
+		holdCaught(server);
+		if (now % 20 == 0) {
+			sanity(level, inLevel);
+			weepers(level, inLevel);
+			if (lightsOn && !DARK_LAMPS.isEmpty()) applyLamps(level, inLevel, true, true);
+		}
+		if (now % 4 == 0) exits(server, level, inLevel);
+	}
+
+	// ---------------------------------------------------------------- power cuts
+
+	private static int seconds(double mean, double sd, int min, int max) {
+		double v = mean + sd * RANDOM.nextGaussian();
+		return 20 * (int) Math.round(Math.max(min, Math.min(max, v)));
+	}
+
+	private static void power(MinecraftServer server, ServerLevel level, List<ServerPlayer> inLevel) {
+		if (inLevel.isEmpty()) {
+			// nobody here: everything back to normal for whoever comes next
+			if (phase != Phase.ON || !lightsOn) {
+				phase = Phase.ON;
+				phaseLeft = -1;
+				setLights(level, inLevel, true);
+			}
+			return;
+		}
+		if (phaseLeft < 0) phaseLeft = seconds(60, 15, 30, 100);
+		switch (phase) {
+			case ON -> {
+				if (--phaseLeft > 0) return;
+				// the power fails: a few quick flickers, then out
+				int blinks = 3 + RANDOM.nextInt(3);
+				pattern = new int[2 * blinks];
+				for (int i = 0; i < blinks; i++) {
+					pattern[2 * i] = 2 + RANDOM.nextInt(4);
+					pattern[2 * i + 1] = 2 + RANDOM.nextInt(6);
+				}
+				patternIndex = 0;
+				phase = Phase.FLICKER;
+				phaseLeft = pattern[0];
+				setLights(level, inLevel, false);
+				sound(level, inLevel, "backrooms:light_flicker_off", 0.6F, true);
+			}
+			case FLICKER -> {
+				if (--phaseLeft > 0) return;
+				patternIndex++;
+				if (patternIndex >= pattern.length) {
+					// "pat": everything goes dark
+					phase = Phase.OFF;
+					phaseLeft = seconds(20, 6, 10, 40);
+					setLights(level, inLevel, false);
+					sound(level, inLevel, "backrooms:power_cut", 1.0F, false);
+					return;
+				}
+				boolean on = patternIndex % 2 == 1;
+				phaseLeft = pattern[patternIndex];
+				// the last on-moment of the flicker is cut short: then the final "pat"
+				setLights(level, inLevel, on);
+				sound(level, inLevel, on ? "backrooms:light_flicker_on" : "backrooms:light_flicker_off", 0.6F, true);
+			}
+			case OFF -> {
+				if (--phaseLeft > 0) {
+					// lamps that come into range in the dark go dark too
+					if (phaseLeft % 10 == 0) applyLamps(level, inLevel, false, false);
+					return;
+				}
+				// the power comes back: a thunk, the tubes strike (one quick stutter), the hum returns
+				pattern = new int[]{3, 2};
+				patternIndex = 0;
+				phase = Phase.RESTORE;
+				phaseLeft = pattern[0];
+				setLights(level, inLevel, true);
+				sound(level, inLevel, "backrooms:power_on", 1.0F, false);
+			}
+			case RESTORE -> {
+				if (--phaseLeft > 0) return;
+				patternIndex++;
+				if (patternIndex >= pattern.length) {
+					phase = Phase.ON;
+					phaseLeft = seconds(60, 15, 30, 100);
+					setLights(level, inLevel, true);
+					return;
+				}
+				phaseLeft = pattern[patternIndex];
+				setLights(level, inLevel, patternIndex % 2 == 0);
+			}
+		}
+	}
+
+	private static void setLights(ServerLevel level, List<ServerPlayer> inLevel, boolean on) {
+		lightsOn = on;
+		applyLamps(level, inLevel, on, on);
+	}
+
+	/**
+	 * Switches the lamps within range of the players; with {@code restoreAll} also every lamp still dark from before
+	 * (anywhere, if its chunk is loaded).
+	 */
+	private static void applyLamps(ServerLevel level, List<ServerPlayer> inLevel, boolean on, boolean restoreAll) {
+		Level3Layout layout = LayoutHolder.level3();
+		if (on && restoreAll) {
+			for (Iterator<BlockPos> it = DARK_LAMPS.iterator(); it.hasNext(); ) {
+				BlockPos pos = it.next();
+				if (!level.isLoaded(pos)) continue;
+				switchLamp(level, pos, true);
+				it.remove();
+			}
+		}
+		Set<BlockPos> done = new HashSet<>();
+		for (ServerPlayer p : inLevel) {
+			for (int[] l : layout.lampsNear(p.getBlockX(), p.getBlockZ(), LAMP_RANGE)) {
+				BlockPos pos = new BlockPos(l[0], Level3Layout.CEILING_Y, l[1]);
+				if (!done.add(pos) || !level.isLoaded(pos)) continue;
+				if (switchLamp(level, pos, on)) {
+					if (on) DARK_LAMPS.remove(pos);
+					else DARK_LAMPS.add(pos);
+				}
+			}
+		}
+	}
+
+	private static boolean switchLamp(ServerLevel level, BlockPos pos, boolean on) {
+		BlockState s = level.getBlockState(pos);
+		if (!(s.getBlock() instanceof BunkerLightBlock)) return false;
+		if (s.getValue(BunkerLightBlock.LIT) != on) level.setBlock(pos, s.setValue(BunkerLightBlock.LIT, on), Block.UPDATE_CLIENTS);
+		return true;
+	}
+
+	/** A sound for every player in the level: at the ceiling right above them (lamp clicks), or all around (power). */
+	private static void sound(ServerLevel level, List<ServerPlayer> inLevel, String name, float volume, boolean overhead) {
+		for (ServerPlayer p : inLevel) {
+			if (LayoutHolder.level3().roomAt(p.getBlockX(), p.getBlockZ()) != null) continue;
+			double y = overhead ? Level3Layout.CEILING_Y - 0.5 : p.getEyeY();
+			String pitch = String.valueOf(0.95F + RANDOM.nextFloat() * 0.1F);
+			SilentCommands.run(level.getServer(), "playsound " + name + " ambient " + p.getStringUUID() + " "
+					+ p.getX() + " " + y + " " + p.getZ() + " " + volume + " " + pitch);
+		}
+	}
+
+	/** Tell each client whether the lights are on and whether its own flashlight is (only when that changes). */
+	private static void sendState(MinecraftServer server, ServerLevel level) {
+		Set<UUID> present = new HashSet<>();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (!Backrooms.isInLevel3(p)) continue;
+			present.add(p.getUUID());
+			boolean torch = Flashlight.isOn(p);
+			int state = (lightsOn ? 1 : 0) | (torch ? 2 : 0);
+			Integer old = SENT.get(p.getUUID());
+			if (old != null && old == state) continue;
+			SENT.put(p.getUUID(), state);
+			ServerPlayNetworking.send(p, new Level3LightsPayload(lightsOn, torch));
+		}
+		SENT.keySet().retainAll(present);
+	}
+
+	private static void sanity(ServerLevel level, List<ServerPlayer> inLevel) {
+		if (lightsOn) return;
+		for (ServerPlayer p : inLevel) {
+			if (LayoutHolder.level3().roomAt(p.getBlockX(), p.getBlockZ()) != null) continue;
+			addSanity(p, -DARK_DRAIN_PER_SECOND);
+		}
+	}
+
+	private static void addSanity(ServerPlayer p, float delta) {
+		Float v = p.getAttached(ModAttachments.SANITY);
+		float s = v == null ? 20.0F : v;
+		p.setAttached(ModAttachments.SANITY, Math.max(0.0F, Math.min(20.0F, s + delta)));
+	}
+
+	// ---------------------------------------------------------------- the Weeping
+
+	private static long key(long i, long j) {
+		return (i << 32) ^ (j & 0xffffffffL);
+	}
+
+	private static void weepers(ServerLevel level, List<ServerPlayer> inLevel) {
+		Level3Layout layout = LayoutHolder.level3();
+		// keep track of where they are; take out the ones nobody is near
+		for (Weeper w : WEEPERS.values()) {
+			if (w.entity == null) continue;
+			if (!w.entity.isRemoved()) {
+				w.x = w.entity.getX();
+				w.y = w.entity.getY();
+				w.z = w.entity.getZ();
+				w.yaw = w.entity.getYRot();
+			}
+			boolean near = false;
+			for (ServerPlayer p : inLevel) near |= p.distanceToSqr(w.x, w.y, w.z) < 200 * 200;
+			if (w.entity.isRemoved()) {
+				w.entity = null;
+			} else if (!near) {
+				w.entity.discard();
+				w.entity = null;
+			}
+		}
+		// regions around each player: put their Weeping (back) into the world, out of sight
+		for (ServerPlayer p : inLevel) {
+			long[] r = layout.regionOf(p.getBlockX(), p.getBlockZ());
+			for (long i = r[0] - 1; i <= r[0] + 1; i++) {
+				for (long j = r[1] - 1; j <= r[1] + 1; j++) {
+					int[] home = layout.weeperHome(i, j);
+					if (home == null) continue;
+					Weeper w = WEEPERS.computeIfAbsent(key(i, j), k -> new Weeper(home[0] + 0.5, Level3Layout.FLOOR_Y + 1, home[1] + 0.5, RANDOM.nextInt(4) * 90.0F));
+					if (w.entity != null) continue;
+					BlockPos pos = BlockPos.containing(w.x, w.y, w.z);
+					if (!level.isLoaded(pos) || !level.isPositionEntityTicking(pos)) continue;
+					boolean tooClose = false;
+					for (ServerPlayer q : inLevel) tooClose |= q.distanceToSqr(w.x, w.y, w.z) < 40 * 40;
+					if (tooClose) continue;
+					WeeperEntity e = new WeeperEntity(ModEntities.WEEPER, level);
+					e.snapTo(w.x, w.y, w.z, w.yaw, 0.0F);
+					e.setYHeadRot(w.yaw);
+					e.setYBodyRot(w.yaw);
+					if (level.addFreshEntity(e)) w.entity = e;
+				}
+			}
+		}
+	}
+
+	private static final Identifier CAUGHT_MODIFIER = com.kskeskin.backrooms.BackroomsMod.id("caught");
+
+	/** Is a Weeping holding this player right now? */
+	public static boolean isBeingCaught(ServerPlayer p) {
+		return CATCHES.containsKey(p.getUUID());
+	}
+
+	/** A Weeping got the player: they can't move or jump; the client turns them to it and the black dust pours. */
+	public static void startCatch(MinecraftServer server, ServerPlayer p, WeeperEntity by) {
+		CATCHES.put(p.getUUID(), p.position());
+		setHeld(p, true);
+		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.START, by.getId()));
+	}
+
+	/** The lights came on in time: the player is free again. */
+	public static void rescue(MinecraftServer server, ServerPlayer p, WeeperEntity by) {
+		if (CATCHES.remove(p.getUUID()) == null) return;
+		setHeld(p, false);
+		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.RESCUED, by.getId()));
+	}
+
+	/**
+	 * Taken: the player wakes up (eyes opening) at their Level 3 spawn point. They keep only the hazmat suit pieces
+	 * they wear, one flashlight (if they had one) and their fullest battery (if any); everything else is gone for good.
+	 */
+	public static void finishCatch(MinecraftServer server, ServerPlayer p, WeeperEntity by) {
+		if (CATCHES.remove(p.getUUID()) == null) return;
+		setHeld(p, false);
+		keepOnlyEssentials(p);
+		BlockPos spawn = p.getAttached(ModAttachments.LEVEL3_SPAWN);
+		Float yaw = p.getAttached(ModAttachments.LEVEL3_SPAWN_YAW);
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_3);
+		if (level != null) {
+			Vec3 to;
+			if (spawn != null) {
+				to = Vec3.atBottomCenterOf(spawn);
+			} else {
+				int[] s = LayoutHolder.level3().arrival(0);
+				to = new Vec3(s[0] + 0.5, Level3Layout.FLOOR_Y + 1, s[1] + 0.5);
+			}
+			p.teleport(new TeleportTransition(level, to, Vec3.ZERO, yaw == null ? Level3Layout.ARRIVAL_YAW : yaw, 0.0F, TeleportTransition.DO_NOTHING));
+			p.setDeltaMovement(Vec3.ZERO);
+		}
+		ServerPlayNetworking.send(p, new WakeUpPayload());
+		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.TAKEN, by.getId()));
+	}
+
+	private static void setHeld(ServerPlayer p, boolean held) {
+		for (var attr : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
+			AttributeInstance inst = p.getAttribute(attr);
+			if (inst == null) continue;
+			inst.removeModifier(CAUGHT_MODIFIER);
+			if (held) inst.addTransientModifier(new AttributeModifier(CAUGHT_MODIFIER, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		if (held) p.setDeltaMovement(Vec3.ZERO);
+	}
+
+	/** Worn hazmat pieces, one flashlight, the fullest battery: nothing else stays. */
+	private static void keepOnlyEssentials(ServerPlayer p) {
+		Inventory inv = p.getInventory();
+		Map<EquipmentSlot, ItemStack> suit = new HashMap<>();
+		for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+			ItemStack worn = p.getItemBySlot(slot);
+			if (worn.is(ModItems.HAZMAT_HELMET) || worn.is(ModItems.HAZMAT_CHESTPLATE) || worn.is(ModItems.HAZMAT_LEGGINGS) || worn.is(ModItems.HAZMAT_BOOTS)) {
+				suit.put(slot, worn.copy());
+			}
+		}
+		ItemStack flashlight = ItemStack.EMPTY, battery = ItemStack.EMPTY;
+		List<ItemStack> all = new ArrayList<>();
+		for (int i = 0; i < inv.getContainerSize(); i++) all.add(inv.getItem(i));
+		all.add(p.getOffhandItem());
+		for (ItemStack s : all) {
+			if (s.isEmpty()) continue;
+			if (flashlight.isEmpty() && s.is(FlashlightContent.FLASHLIGHT)) flashlight = s.copyWithCount(1);
+			if (s.is(FlashlightContent.BATTERY) && s.getDamageValue() < s.getMaxDamage()
+					&& (battery.isEmpty() || s.getDamageValue() < battery.getDamageValue())) battery = s.copyWithCount(1);
+		}
+		inv.clearContent();
+		for (EquipmentSlot slot : EquipmentSlot.values()) p.setItemSlot(slot, ItemStack.EMPTY);
+		for (Map.Entry<EquipmentSlot, ItemStack> e : suit.entrySet()) p.setItemSlot(e.getKey(), e.getValue());
+		if (!flashlight.isEmpty()) inv.setItem(0, flashlight);
+		if (!battery.isEmpty()) inv.setItem(1, battery);
+		p.inventoryMenu.slotsChanged(inv);
+		p.containerMenu.broadcastChanges();
+	}
+
+	/** Held players stay where they were caught. */
+	private static void holdCaught(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, Vec3>> it = CATCHES.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, Vec3> e = it.next();
+			ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+			if (p == null || !Backrooms.isInLevel3(p)) {
+				if (p != null) setHeld(p, false);
+				it.remove();
+				continue;
+			}
+			p.setDeltaMovement(Vec3.ZERO);
+			if (p.position().distanceToSqr(e.getValue()) > 0.04) Backrooms.snap(p, e.getValue());
+		}
+	}
+
+	// ---------------------------------------------------------------- exit rooms
+
+	private static void exits(MinecraftServer server, ServerLevel level, List<ServerPlayer> inLevel) {
+		Level3Layout layout = LayoutHolder.level3();
+		Map<BlockPos, List<ServerPlayer>> inside = new HashMap<>();
+		for (ServerPlayer p : inLevel) {
+			int y = p.getBlockY();
+			if (y < Level3Layout.FLOOR_Y + 1 || y > Level3Layout.FLOOR_Y + Level3Layout.ROOM_HEIGHT) continue;
+			Level3Layout.Exit e = layout.roomAt(p.getBlockX(), p.getBlockZ());
+			if (e == null) continue;
+			BlockPos top = doorPos(e);
+			if (Backrooms.claimExit(server, level, top, p)) inside.computeIfAbsent(top, k -> new ArrayList<>()).add(p);
+			atBottomDoor(server, e, p);
+		}
+		Set<UUID> now = new HashSet<>();
+		for (Map.Entry<BlockPos, List<ServerPlayer>> en : inside.entrySet()) {
+			BlockPos top = en.getKey();
+			List<ServerPlayer> group = en.getValue();
+			boolean locked = isLocked(level, top);
+			if (!locked && inLevel.size() > 1) {
+				for (ServerPlayer p : group) {
+					now.add(p.getUUID());
+					Notices.counter(p, group.size(), inLevel.size());
+				}
+			}
+			if (!locked && group.size() == inLevel.size()) lock(level, top);
+		}
+		for (UUID id : SHOWING_COUNTER) {
+			if (now.contains(id)) continue;
+			ServerPlayer p = server.getPlayerList().getPlayer(id);
+			if (p != null) Notices.clearCounter(p);
+		}
+		SHOWING_COUNTER.clear();
+		SHOWING_COUNTER.addAll(now);
+	}
+
+	/** Through the open second door: Level 4 is not there yet. */
+	private static void atBottomDoor(MinecraftServer server, Level3Layout.Exit e, ServerPlayer p) {
+		int[] b = e.bottomDoor();
+		int d = (p.getBlockX() - e.x()) * e.intoX() + (p.getBlockZ() - e.z()) * e.intoZ();
+		boolean inLine = p.getBlockX() * Math.abs(e.intoZ()) + p.getBlockZ() * Math.abs(e.intoX()) == b[0] * Math.abs(e.intoZ()) + b[2] * Math.abs(e.intoX());
+		if (!inLine || d < Level3Layout.ROOM_DEPTH + 1) return;
+		int now = server.getTickCount();
+		Integer last = TOLD_SOON.get(p.getUUID());
+		if (last != null && now - last < 100) return;
+		TOLD_SOON.put(p.getUUID(), now);
+		Notices.translated(p, "backrooms.level4.soon");
+	}
+
+	// ---------------------------------------------------------------- testing
+
+	/** Checks for the CI smoke test (/backrooms debug level3). Needs the area around the arrival loaded. */
+	static String report(MinecraftServer server) {
+		ServerLevel l3 = server.getLevel(Backrooms.LEVEL_3);
+		if (l3 == null) return "L3_MISSING";
+		Level3Layout layout = LayoutHolder.level3();
+		StringBuilder sb = new StringBuilder();
+		boolean spawnOk = true;
+		for (int n = 0; n < 6; n++) {
+			int[] s = layout.arrival(n);
+			BlockPos p = new BlockPos(s[0], Level3Layout.FLOOR_Y + 1, s[1]);
+			spawnOk &= l3.getBlockState(p).isAir() && l3.getBlockState(p.above()).isAir() && l3.getBlockState(p.below()).is(ModBlocks.BUNKER_FLOOR);
+		}
+		sb.append(spawnOk ? "L3_SPAWN_OK; " : "L3_SPAWN_BAD; ");
+		// tunnel cross-section at the arrival: 5 wide, 5 high, walls and ceiling around it
+		int ax = layout.arrivalX() + 1, az = layout.arrivalZ();
+		boolean shape = true;
+		for (int dz = -2; dz <= 2; dz++) for (int y = 2; y <= 6; y++) shape &= l3.getBlockState(new BlockPos(ax, y, az + dz)).isAir();
+		shape &= l3.getBlockState(new BlockPos(ax, 2, az - 3)).is(ModBlocks.BUNKER_WALL) && l3.getBlockState(new BlockPos(ax, 5, az + 3)).is(ModBlocks.BUNKER_WALL_UPPER);
+		sb.append(shape ? "L3_TUNNEL_OK; " : "L3_TUNNEL_BAD; ");
+		// lamps: 1 of 4 rows along the tunnel, 3 tubes across, the middle one gives light
+		int lamps = 0, lit = 0;
+		for (int[] l : layout.lampsNear(ax, az, 24)) {
+			BlockState s = l3.getBlockState(new BlockPos(l[0], Level3Layout.CEILING_Y, l[1]));
+			if (s.getBlock() instanceof BunkerLightBlock) lamps++;
+			if (s.is(ModBlocks.BUNKER_LIGHT) && s.getLightEmission() == 15) lit++;
+		}
+		sb.append(lamps > 10 && lit > 3 ? "L3_LAMPS_OK " : "L3_LAMPS_BAD ").append(lamps).append('/').append(lit).append("; ");
+		// switching the power: the lamps go dark (no light) and come back
+		BlockPos one = null;
+		for (int[] l : layout.lampsNear(ax, az, 24)) {
+			BlockPos pos = new BlockPos(l[0], Level3Layout.CEILING_Y, l[1]);
+			if (l3.getBlockState(pos).is(ModBlocks.BUNKER_LIGHT)) {
+				one = pos;
+				break;
+			}
+		}
+		boolean power = one != null && switchLamp(l3, one, false) && l3.getBlockState(one).getLightEmission() == 0
+				&& switchLamp(l3, one, true) && l3.getBlockState(one).getLightEmission() == 15;
+		sb.append(power ? "L3_POWER_OK; " : "L3_POWER_BAD; ");
+		// the barrel: two batteries for one player
+		placeBarrel(server, l3);
+		int[] b = layout.barrel();
+		BlockPos barrel = new BlockPos(b[0], Level3Layout.FLOOR_Y + 1, b[1]);
+		int items = 0;
+		if (l3.getBlockEntity(barrel) instanceof BarrelBlockEntity box) {
+			for (int i = 0; i < box.getContainerSize(); i++) items += box.getItem(i).getCount();
+		}
+		sb.append(items == 2 ? "L3_BARREL_OK; " : "L3_BARREL_BAD " + items + "; ");
+		// the Weeping: can be created, frozen in the light, takes no damage
+		WeeperEntity w = new WeeperEntity(ModEntities.WEEPER, l3);
+		w.snapTo(ax + 0.5, Level3Layout.FLOOR_Y + 1, az + 0.5, 0, 0);
+		boolean added = l3.addFreshEntity(w);
+		boolean hurt = w.hurtServer(l3, l3.damageSources().generic(), 10);
+		sb.append(added && !hurt && w.isFrozen() ? "L3_WEEPER_OK; " : "L3_WEEPER_BAD added=" + added + " hurt=" + hurt + "; ");
+		w.discard();
+		// the nearest exit: outside the 800x800 square, door + room + second door generated
+		Level3Layout.Exit e = layout.nearestExit(layout.arrivalX(), layout.arrivalZ(), 5);
+		if (e == null) return sb.append("L3_NO_EXIT").toString();
+		boolean far = Math.abs(e.x() - layout.arrivalX()) >= Level3Layout.EXIT_FREE_HALF || Math.abs(e.z() - layout.arrivalZ()) >= Level3Layout.EXIT_FREE_HALF;
+		sb.append(far ? "L3_EXIT_FAR_OK " : "L3_EXIT_FAR_BAD ").append(e);
+		return sb.toString();
+	}
+
+	/** Testing: the nearest exit's first door, as x y z (to load and check it). */
+	static BlockPos debugExit() {
+		Level3Layout layout = LayoutHolder.level3();
+		Level3Layout.Exit e = layout.nearestExit(layout.arrivalX(), layout.arrivalZ(), 5);
+		return e == null ? null : doorPos(e);
+	}
+
+	static String exitReport(MinecraftServer server) {
+		ServerLevel l3 = server.getLevel(Backrooms.LEVEL_3);
+		BlockPos top = debugExit();
+		if (l3 == null || top == null) return "L3_EXITROOM_NONE";
+		Level3Layout.Exit e = LayoutHolder.level3().exitWithDoor(top.getX(), top.getZ());
+		int[] bd = e.bottomDoor();
+		BlockPos bottom = new BlockPos(bd[0], bd[1], bd[2]);
+		BlockPos inRoom = top.offset(2 * e.intoX(), 0, 2 * e.intoZ());
+		boolean ok = l3.getBlockState(top).is(ModBlocks.FIRE_DOOR) && l3.getBlockState(bottom).is(ModBlocks.FIRE_DOOR)
+				&& l3.getBlockState(inRoom).isAir() && l3.getBlockState(top.offset(-e.intoX(), 0, -e.intoZ())).isAir()
+				&& l3.getBlockState(top.above(2)).is(ModBlocks.EXIT_SIGN)
+				&& canOpen(l3, top) && !canOpen(l3, bottom);
+		return (ok ? "L3_EXITROOM_OK " : "L3_EXITROOM_BAD ") + top + " " + l3.getBlockState(top) + " bottom " + l3.getBlockState(bottom) + " room " + l3.getBlockState(inRoom);
+	}
+}

@@ -43,5 +43,18 @@
   "item.backrooms.flashlight.off": "Off",
   "item.backrooms.flashlight.empty": "Battery empty",
   "subtitles.backrooms.flashlight_click": "Flashlight clicks",
-  "subtitles.backrooms.breath": "Out of breath"
+  "subtitles.backrooms.breath": "Out of breath",
+  "block.backrooms.bunker_floor": "Shelter Floor",
+  "block.backrooms.bunker_wall": "Shelter Wall",
+  "block.backrooms.bunker_wall_upper": "Shelter Wall (Upper)",
+  "block.backrooms.bunker_ceiling": "Shelter Ceiling",
+  "block.backrooms.bunker_light": "Shelter Tube Light",
+  "block.backrooms.bunker_light_side": "Shelter Tube Light (Side)",
+  "entity.backrooms.weeper": "The Weeping",
+  "backrooms.level4.soon": "There is nothing behind this door yet... (Level 4 is coming)",
+  "subtitles.backrooms.weeper_cry": "Someone weeps",
+  "subtitles.backrooms.weeper_step": "Twigs crack",
+  "subtitles.backrooms.power_cut": "Power cuts out",
+  "subtitles.backrooms.power_on": "Power returns",
+  "subtitles.backrooms.weeper_scream": "The Weeping screams"
 }
