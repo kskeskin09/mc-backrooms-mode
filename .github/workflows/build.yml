@@ -23,6 +23,22 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: probe
+        run: |
+          ./gradlew compileJava --no-daemon -q || true
+          j=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/minecraft-clientonly-deobf-26.3.jar
+          c=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-common*deobf*.jar' -o -name 'minecraft-common-*.jar' | head -1); echo "$c"
+          javap -p -cp "$j:$c" net.minecraft.client.player.LocalPlayer | grep -i "sprint\|aiStep\|hasEnoughFood\|canStart\|Manoeuv"
+          javap -p -cp "$c" net.minecraft.world.InteractionResult | head -30
+          javap -p -cp "$c" 'net.minecraft.world.InteractionResult$Success' | head -20
+          javap -p -cp "$c" 'net.minecraft.world.InteractionResult$SwingSource' | head
+          javap -p -cp "$c" net.minecraft.world.attribute.EnvironmentAttributes | grep -i "fog\|sky_color" || unzip -l "$c" | grep -i environmentattrib
+          unzip -p "$c" 2>/dev/null | true
+          javap -p -cp "$j:$c" net.minecraft.client.resources.sounds.SimpleSoundInstance | grep "SimpleSoundInstance(\|static"
+          javap -p -cp "$j:$c" net.minecraft.client.renderer.fog.FogRenderer 2>/dev/null | head -40
+          ls $(dirname $c)
+      - name: stop
+        run: exit 1
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: upload jar
