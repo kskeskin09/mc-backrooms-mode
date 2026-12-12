@@ -133,15 +133,12 @@ public final class Stairwell {
 		}
 	}
 
-	/** Through the open lower door: on to Level 2 (not there yet). */
+	/** Through the open lower door: on to Level 2, one by one. */
 	private static void stepIntoBottomDoor(MinecraftServer server, ServerLevel level, ServerPlayer p) {
 		Level1Layout layout = LayoutHolder.level1();
 		if (layout.stairPart(p.getBlockX(), p.getBlockZ()) != Level1Layout.ST_BOTTOM_DOOR) return;
-		int now = server.getTickCount();
-		Integer last = TOLD_SOON.get(p.getUUID());
-		if (last != null && now - last < 100) return;
-		TOLD_SOON.put(p.getUUID(), now);
-		SilentCommands.run(server, "title " + p.getStringUUID() + " actionbar {\"translate\":\"backrooms.level2.soon\"}");
+		if (p.getBlockY() > Level1Layout.BOTTOM_FLOOR_Y + 2) return;
+		Level2.arrive(server, p);
 	}
 
 	/** Testing: the stairwell nearest to the arrival point, as {upper door, lower door}. */

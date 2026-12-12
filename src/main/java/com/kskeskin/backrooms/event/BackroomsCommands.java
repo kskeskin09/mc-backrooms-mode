@@ -14,6 +14,7 @@ import com.kskeskin.backrooms.world.MeetingPoint;
 /**
  * /backrooms collapse  - start the reality collapse now (for testing)
  * /backrooms enter     - wake up in Level 0 right away
+ * /backrooms level2    - go to Level 2 right away (testing)
  * /backrooms release   - go back to the overworld and stop being bound to the Backrooms
  */
 public final class BackroomsCommands {
@@ -52,6 +53,15 @@ public final class BackroomsCommands {
 							LevelTransition.forceStart(ctx.getSource().getServer(), java.util.List.of(player));
 							return 1;
 						}))
+						.then(Commands.literal("level2").executes(ctx -> {
+							// testing: walk out of the Level 1 stairwell right now
+							Level2.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
+						.then(Commands.literal("debug").then(Commands.literal("level2").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Level2.report(ctx.getSource().getServer())), false);
+							return 1;
+						})))
 						.then(Commands.literal("debug").then(Commands.literal("levels").executes(ctx -> {
 							ctx.getSource().sendSuccess(() -> Component.literal(LevelDebug.report(ctx.getSource().getServer())), false);
 							return 1;

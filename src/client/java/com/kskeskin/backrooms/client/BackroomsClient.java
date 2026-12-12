@@ -62,7 +62,8 @@ public class BackroomsClient implements ClientModInitializer {
 		boolean inLevel1 = dim == Backrooms.LEVEL_1;
 
 		// No music during the collapse (it cuts the moment reality cracks) and none in the Backrooms.
-		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
+		boolean inLevel2 = dim == Backrooms.LEVEL_2;
+		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
 		if (!inLevel0 && !client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
 		lastDimension = dim;
 

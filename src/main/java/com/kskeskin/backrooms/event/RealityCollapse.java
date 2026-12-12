@@ -82,6 +82,7 @@ public final class RealityCollapse {
 		ServerLevelEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == Backrooms.LEVEL_0) LayoutHolder.setSeed(level.getSeed());
 			if (level.dimension() == Backrooms.LEVEL_1) LayoutHolder.setLevel1Seed(level.getSeed());
+			if (level.dimension() == Backrooms.LEVEL_2) LayoutHolder.setLevel2Seed(level.getSeed());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ACTIVE.clear();
@@ -101,6 +102,7 @@ public final class RealityCollapse {
 				Backrooms.isBackrooms(level.dimension()) ? InteractionResult.FAIL : InteractionResult.PASS);
 		// Any (vanilla) door in the Backrooms is locked too; the exit doors handle themselves.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.dimension() == Backrooms.LEVEL_2) return Level2.useBlock(player, level, hit);
 			Block block = level.getBlockState(hit.getBlockPos()).getBlock();
 			if (!Backrooms.isBackrooms(level.dimension()) || !(block instanceof DoorBlock)
 					|| block instanceof ExitDoorBlock || block instanceof FireDoorBlock) {

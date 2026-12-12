@@ -4,6 +4,7 @@ package com.kskeskin.backrooms.world;
 public final class LayoutHolder {
 	private static volatile Level0Layout layout = new Level0Layout(0L);
 	private static volatile Level1Layout level1 = new Level1Layout(0L);
+	private static volatile Level2City level2 = new Level2City(0L);
 
 	private LayoutHolder() {
 	}
@@ -14,6 +15,14 @@ public final class LayoutHolder {
 
 	public static Level1Layout level1() {
 		return level1;
+	}
+
+	public static Level2City level2() {
+		return level2;
+	}
+
+	public static void setLevel2Seed(long seed) {
+		if (level2.seed() != seed) level2 = new Level2City(seed);
 	}
 
 	public static void setSeed(long seed) {
