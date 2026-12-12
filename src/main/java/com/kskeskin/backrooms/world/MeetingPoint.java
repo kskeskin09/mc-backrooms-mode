@@ -45,7 +45,8 @@ public final class MeetingPoint {
 
 	/** Picks the meeting room (a cell near the origin). Returns the barrel position. */
 	public static BlockPos chooseBarrel(Random rnd) {
-		int gx = rnd.nextInt(9) - 4, gz = rnd.nextInt(9) - 4;
+		// inside region (0, 0), the middle of the door-free 3x3 regions
+		int gx = 1 + rnd.nextInt(6), gz = 1 + rnd.nextInt(6);
 		return new BlockPos(gx * Level0Layout.CELL + Level0Layout.CENTER, Level0ChunkGenerator.FLOOR_Y + 1, gz * Level0Layout.CELL + Level0Layout.CENTER);
 	}
 

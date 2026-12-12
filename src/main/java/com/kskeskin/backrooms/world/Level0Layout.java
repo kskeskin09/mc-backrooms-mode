@@ -214,7 +214,8 @@ public final class Level0Layout {
 
 		// 5) exit door in roughly one region of three (64x64 blocks each; never in the spawn region).
 		// Exploring a maze you uncover about 1000 m2 a minute, i.e. a door every ~10-15 minutes.
-		if (Math.floorMod(hash(rx, rz, 99), 3) == 0 && !(rx == 0 && rz == 0)) {
+		// No doors in the 3x3 regions around the landing area (region 0,0), so the first one takes a while.
+		if (Math.floorMod(hash(rx, rz, 99), 3) == 0 && !(Math.abs(rx) <= 1 && Math.abs(rz) <= 1)) {
 			for (int tries = 0; tries < 40; tries++) {
 				boolean vertical = rnd.nextBoolean();
 				int a = 1 + rnd.nextInt(CELLS - 1), b = rnd.nextInt(CELLS);
@@ -274,6 +275,21 @@ public final class Level0Layout {
 		return region(rx, rz).h[lx / CELL][lz / CELL];
 	}
 
+	/**
+	 * Behind every exit door the wall is thickened into a small sealed block (2 deep, 5 wide), so the
+	 * door can only be seen from its front side.
+	 */
+	private boolean isBehindExit(int x, int z) {
+		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
+		Region r = region(rx, rz);
+		if (r.exitCx < 0) return false;
+		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
+		if (r.exitVertical) {
+			return (x == ex - 1 || x == ex - 2) && z >= ez + CENTER - 2 && z <= ez + CENTER + 2;
+		}
+		return (z == ez - 1 || z == ez - 2) && x >= ex + CENTER - 2 && x <= ex + CENTER + 2;
+	}
+
 	/** Is the node (wall line crossing) at world (nx, nz) free of walls and marked for a thick pillar? */
 	private boolean freePillarAt(int nx, int nz) {
 		if (verticalEdgeAt(nx, nz + 1) != Edge.OPEN || verticalEdgeAt(nx, nz - 1) != Edge.OPEN
@@ -285,6 +301,7 @@ public final class Level0Layout {
 	/** What occupies the column at world (x, z) between floor and ceiling. */
 	public Column column(int x, int z) {
 		int ox = Math.floorMod(x, CELL), oz = Math.floorMod(z, CELL);
+		if (isBehindExit(x, z)) return Column.WALL;
 		// thick 2x2 pillars standing on free wall crossings
 		if (ox <= 1 && oz <= 1 && freePillarAt(x - ox, z - oz)) return Column.WALL;
 		if (ox == 0 && oz == 0) {
