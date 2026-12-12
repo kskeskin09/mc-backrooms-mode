@@ -15,12 +15,19 @@ import com.kskeskin.backrooms.ModSounds;
 public final class DripAmbience {
 	private static final RandomSource RANDOM = RandomSource.create();
 	private static int wait = 20;
+	/** Inside the exit stairwell: no drips (the server says when). */
+	private static boolean muted;
+
+	public static void setMuted(boolean m) {
+		muted = m;
+	}
 
 	private DripAmbience() {
 	}
 
 	static void tick(Minecraft client, boolean inLevel1) {
-		if (!inLevel1 || TransitionOverlay.whiteness() > 0.5F) return;
+		if (!inLevel1) muted = false;
+		if (!inLevel1 || muted || TransitionOverlay.whiteness() > 0.5F) return;
 		if (--wait > 0) return;
 		// ~1 per second on average: 0.55 .. 1.5 s, sometimes a quick double drop
 		wait = RANDOM.nextFloat() < 0.12F ? 4 + RANDOM.nextInt(5) : 11 + RANDOM.nextInt(20);

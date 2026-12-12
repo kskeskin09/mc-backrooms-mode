@@ -16,6 +16,7 @@ import com.kskeskin.backrooms.net.GlitchPayload;
 import com.kskeskin.backrooms.net.WakeUpPayload;
 import com.kskeskin.backrooms.net.BlackoutPayload;
 import com.kskeskin.backrooms.net.TransitionPayload;
+import com.kskeskin.backrooms.net.StairwellPayload;
 
 public class BackroomsClient implements ClientModInitializer {
 	private static ResourceKey<Level> lastDimension;
@@ -24,6 +25,7 @@ public class BackroomsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.TYPE, (payload, context) -> GlitchEffect.start(payload.durationTicks()));
 		ClientPlayNetworking.registerGlobalReceiver(WakeUpPayload.TYPE, (payload, context) -> WakeUpOverlay.start());
+		ClientPlayNetworking.registerGlobalReceiver(StairwellPayload.TYPE, (payload, context) -> DripAmbience.setMuted(payload.inside()));
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
 			if (payload.phase() == 0) TransitionOverlay.startRise();
 			else TransitionOverlay.arrive();

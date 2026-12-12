@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import com.kskeskin.backrooms.ModAttachments;
+import com.kskeskin.backrooms.net.StairwellPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.kskeskin.backrooms.block.FireDoorBlock;
 import com.kskeskin.backrooms.world.LayoutHolder;
 import com.kskeskin.backrooms.world.Level1Layout;
@@ -33,6 +35,8 @@ import com.kskeskin.backrooms.world.Level1Layout;
 public final class Stairwell {
 	private static final Set<UUID> SHOWING_COUNTER = new HashSet<>();
 	private static final Map<UUID, Integer> TOLD_SOON = new HashMap<>();
+	/** Players inside a stairwell right now (they hear neither the drips nor the light clicks). */
+	private static final Set<UUID> INSIDE = new HashSet<>();
 
 	private Stairwell() {
 	}
@@ -40,6 +44,11 @@ public final class Stairwell {
 	static void clear() {
 		SHOWING_COUNTER.clear();
 		TOLD_SOON.clear();
+		INSIDE.clear();
+	}
+
+	public static boolean isInside(ServerPlayer p) {
+		return INSIDE.contains(p.getUUID());
 	}
 
 	/** The upper door (lower half) of the stairwell in region r. */
@@ -86,6 +95,13 @@ public final class Stairwell {
 		List<ServerPlayer> inLevel = new ArrayList<>();
 		Map<BlockPos, List<ServerPlayer>> inside = new HashMap<>();
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			// quiet in the stairwell: tell the client when the player goes in or comes out
+			boolean in = Backrooms.isInLevel1(p) && stairwellOf(p) != null;
+			if (in != INSIDE.contains(p.getUUID())) {
+				if (in) INSIDE.add(p.getUUID());
+				else INSIDE.remove(p.getUUID());
+				ServerPlayNetworking.send(p, new StairwellPayload(in));
+			}
 			if (!Backrooms.isInLevel1(p) || p.isSpectator() || !p.isAlive()) continue;
 			inLevel.add(p);
 			BlockPos top = stairwellOf(p);

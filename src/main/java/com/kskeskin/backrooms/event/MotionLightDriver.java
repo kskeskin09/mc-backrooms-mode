@@ -117,8 +117,14 @@ final class MotionLightDriver {
 		return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(pos);
 	}
 
+	/** Played to everyone in Level 1 within earshot, except players inside an exit stairwell. */
 	private static void sound(ServerLevel level, BlockPos pos, boolean on, RandomSource random) {
-		level.playSound(null, pos, on ? ModSounds.SENSOR_LIGHT_ON : ModSounds.SENSOR_LIGHT_OFF, SoundSource.BLOCKS,
-				VOLUME, 0.95F + random.nextFloat() * 0.1F);
+		String name = on ? "backrooms:sensor_light_on" : "backrooms:sensor_light_off";
+		String pitch = String.valueOf(0.95F + random.nextFloat() * 0.1F);
+		for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+			if (p.level() != level || Stairwell.isInside(p) || p.distanceToSqr(Vec3.atCenterOf(pos)) > 40 * 40) continue;
+			SilentCommands.run(level.getServer(), "playsound " + name + " block " + p.getStringUUID() + " "
+					+ pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + VOLUME + " " + pitch);
+		}
 	}
 }
