@@ -71,7 +71,7 @@ public final class Level4Layout {
 	public static final int EXIT_MIN = 4, EXIT_MAX = 7;
 	/** Exit corridor behind the fire door: 3 wide, this long, then a second door. */
 	public static final int ROOM_DEPTH = 10;
-	public static final int EXIT_DOOR_ROW = 5;
+	public static final int EXIT_DOOR_ROW = 6;
 
 	/** Spacing of things along the platform. */
 	public static final int COLUMN_EVERY = 10, BENCH_EVERY = 10, SIGN_EVERY = 30, CLOCK_EVERY = 60, LAMP_EVERY = 5, POLE_EVERY = 24;
@@ -432,7 +432,7 @@ public final class Level4Layout {
 			boolean exitHere = exitSide(hall) == side;
 			if (exitHere && h == EXIT_DOOR_ROW && (ry == 1 || ry == 2)) return ry == 1 ? 'E' : 'F';
 			// the closed roller shutter
-			if (h >= 2 && h <= 4 && ry <= 3) return 'Z';
+			if (h >= 2 && h <= 5) return 'Z'; // 4 wide, the whole height
 			return 'h';
 		}
 		if (h == 0) {
