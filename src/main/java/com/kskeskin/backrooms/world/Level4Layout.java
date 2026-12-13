@@ -251,7 +251,7 @@ public final class Level4Layout {
 	 *  'N' sign (left half) 'n' sign (right half)  'K' clock   '|' hanging chain (vertical)
 	 *  'p' catenary pole 'i' catenary arm (bars along x)  'w' contact wire (chain along z)
 	 *  'J' lamp post     'j' lantern
-	 *  '^' grey stair (rising north)  '#' grey landing   'v' dark stair (rising north)  'u' stair body
+	 *  '^' grey stair (rising south)  '#' grey landing   'v' dark stair (rising south)  'u' stair body
 	 *  'r' stair railing (glass pane along z)
 	 *  'H' overpass floor 'h' overpass wall    'T' overpass ceiling   'O' overpass roof
 	 *  'X' block / overpass column             'M' gate body          't' gate flap (open trapdoor)
@@ -436,7 +436,7 @@ public final class Level4Layout {
 		if (y == HALL_FLOOR_Y - 1 && h == 3 && (x == 1 || x == 10)) return 'L';
 		// under the protrusion: the stair body carries it
 		if (h > BAY_S && h < 0 && x >= BLOCK_W && x <= BLOCK_E) return y < HALL_FLOOR_Y ? 'u' : 0;
-		// stairs (rising north, the top step in the south row of the protrusion)
+		// stairs (rising south, towards the overpass: the top step in the south row of the protrusion)
 		h -= BAY_S + 1;
 		if (h < 0 && h >= -9) {
 			if (x >= GREY_W && x <= GREY_E) {

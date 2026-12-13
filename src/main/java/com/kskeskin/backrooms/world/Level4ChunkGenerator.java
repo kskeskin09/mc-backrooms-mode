@@ -143,9 +143,9 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['w'] = chain(Direction.Axis.Z);
 		p['J'] = Blocks.DEEPSLATE_TILE_WALL.defaultBlockState();
 		p['j'] = Blocks.LANTERN.defaultBlockState();
-		p['^'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.NORTH);
+		p['^'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.SOUTH);   // the steps rise southwards
 		p['#'] = Blocks.POLISHED_ANDESITE.defaultBlockState();
-		p['v'] = stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.NORTH);
+		p['v'] = stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.SOUTH);
 		p['u'] = vanilla("light_gray_concrete", Blocks.STONE);
 		p['r'] = joined(Blocks.GLASS_PANE.defaultBlockState(), Direction.Axis.Z);
 		p['H'] = Blocks.POLISHED_ANDESITE.defaultBlockState();
