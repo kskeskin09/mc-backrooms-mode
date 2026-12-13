@@ -25,7 +25,7 @@ import java.util.Random;
  * above it) the tunnel gets 2 wider on the "-" side ({@link #WIDEN} blocks before the ledge on both ends): a raised
  * ledge (granite, iron railing, a step at each end) with the door in the wall behind it (offsets -6 / -5, wall -7).
  * Heights: stone y0-1, gravel y2, rails/sleepers y3 (where you walk), ledge block y3. Air above the gravel:
- * 7 high in the middle, stepping down to 6 and 5 towards the walls (granite stairs make the steps an arch).
+ * 8 high in the middle, stepping down to 7 and 6 towards the walls (granite stairs make the steps an arch).
  * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls on the 2nd block above the floor (y4), every
  * {@link #LAMP_STEP} blocks per wall, staggered, so there is one every 5 blocks along the tunnel.
  *
@@ -52,7 +52,7 @@ public final class Level5Layout {
 	public static final int TOP = 15;
 	public static final int LAMP_STEP = 10;
 	/** Air above the gravel by |offset| 0..5. */
-	private static final int[] AIR_HEIGHT = {7, 7, 7, 6, 5};
+	private static final int[] AIR_HEIGHT = {8, 8, 8, 7, 6};
 	/** At a door the tunnel is 2 wider on the ledge side, from this many blocks before the ledge's steps (Kerem: 3-4). */
 	public static final int WIDEN = 4;
 
@@ -506,10 +506,10 @@ public final class Level5Layout {
 			// a = position along the tunnel relative to the door (sign: +x or +z)
 			int along = e.kind() == H ? x - e.x() : z - e.z();
 			if ((d == -1 || d == -2) && Math.abs(along) <= lh + WIDEN) {
-				// the widening: 2 more blocks on this side, 5 high, granite floor at the level of the gravel
-				for (int y = TRACK_Y; y < TRACK_Y + 5; y++) col[y] = cell(AIR, 0);
+				// the widening: 2 more blocks on this side, 6 high, granite floor at the level of the gravel
+				for (int y = TRACK_Y; y < TRACK_Y + 6; y++) col[y] = cell(AIR, 0);
 				col[BED_Y] = cell(GRANITE, 0);
-				if (d == -1) col[TRACK_Y + 5] = cell(ROOF_STEP, into);
+				if (d == -1) col[TRACK_Y + 6] = cell(ROOF_STEP, into);
 				// ledge: d=-1 walkway against the wall, d=-2 railing side
 				if (Math.abs(along) <= lh) {
 					col[TRACK_Y] = cell(GRANITE, 0);
@@ -522,7 +522,7 @@ public final class Level5Layout {
 				continue;
 			}
 			// the gravel strip next to the widening: no roof step there, the roof runs on flat over the ledge
-			if (d == -3 && Math.abs(along) <= lh + WIDEN && kindOf(col[TRACK_Y + 5]) == ROOF_STEP) col[TRACK_Y + 5] = cell(GRANITE, 0);
+			if (d == -3 && Math.abs(along) <= lh + WIDEN && kindOf(col[TRACK_Y + 6]) == ROOF_STEP) col[TRACK_Y + 6] = cell(GRANITE, 0);
 			if (d == 0 && along == 0) {
 				int lower = e.arrival() ? FIRE_LOWER : STAFF_LOWER, upper = e.arrival() ? FIRE_UPPER : STAFF_UPPER;
 				col[LEDGE_WALK_Y] = cell(lower, into);
