@@ -85,6 +85,8 @@ public class BackroomsClient implements ClientModInitializer {
 	}
 
 	private static void tick(Minecraft client) {
+		// singleplayer pause menu: everything of ours waits too (timers, ambience, stamina, notes), like the game
+		if (client.isPaused()) return;
 		NoticeQueue.tick(client);
 		SanityEffects.tick(client);
 		Stamina.tick(client);

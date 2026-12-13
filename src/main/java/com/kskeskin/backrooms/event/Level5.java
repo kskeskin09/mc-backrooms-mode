@@ -48,9 +48,9 @@ public final class Level5 {
 	/** Per player: server tick before which no ghost train comes to them. */
 	private static final Map<UUID, Integer> TRAIN_COOLDOWN = new HashMap<>();
 
-	/** Ghost train: first one 2-4 min after arriving, then 4-8 min apart (a check every 10 s, 35% when due). */
-	private static final int FIRST_MIN = 2400, FIRST_SPREAD = 2400, GAP_MIN = 4800, GAP_SPREAD = 4800;
-	private static final double TRAIN_CHANCE = 0.35;
+	/** Ghost train (Kerem): first one 1-2 min after arriving, then every 4-6 min (checked every 10 s). */
+	private static final int FIRST_MIN = 1200, FIRST_SPREAD = 1000, GAP_MIN = 4800, GAP_SPREAD = 2200;
+	private static final double TRAIN_CHANCE = 1.0;
 	/** The train comes out of the fog from this far and is gone this many ticks later. */
 	public static final int TRAIN_DISTANCE = 90, TRAIN_TICKS = 160;
 
