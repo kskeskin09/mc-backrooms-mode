@@ -49,8 +49,6 @@ public final class Level1Layout {
 
 	/** Arrival point (middle of region 0, 0). */
 	public static final int ARRIVAL_X = SUPER / 2, ARRIVAL_Z = ROW * ROWS_PER_REGION / 2;
-	/** No exit door inside the square of +-168 blocks around the arrival point (336x336, the size of 2x2 regions). */
-	public static final int DOOR_FREE_HALF = 168;
 	/** Share of regions that have an exit (one door per two regions). */
 	public static final double DOOR_CHANCE = 0.5;
 
@@ -162,6 +160,8 @@ public final class Level1Layout {
 		Region r = new Region();
 		Random rnd = new Random(hash(sb, rg, 1));
 		if (chance(sb, rg, 61) >= DOOR_CHANCE) return r;
+		// no exit in the 3x3 regions around the arrival region (Kerem)
+		if (Math.abs(sb) <= 1 && Math.abs(rg) <= 1) return r;
 		List<int[]> options = new ArrayList<>();
 		for (int s = 0; s < 2; s++) {
 			long k = 2 * sb + s;
@@ -176,7 +176,6 @@ public final class Level1Layout {
 							int dx = segmentX(k) + BLOCK * b + spot;
 							// door in the parking back wall of the door row, facing the core
 							int dz = side < 0 ? doorRow * ROW + ROW - 1 : doorRow * ROW;
-							if (Math.abs(dx - ARRIVAL_X) < DOOR_FREE_HALF && Math.abs(dz - ARRIVAL_Z) < DOOR_FREE_HALF) continue;
 							options.add(new int[]{s, row, dx, dz, -side});
 						}
 					}
