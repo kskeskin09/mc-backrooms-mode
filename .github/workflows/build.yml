@@ -25,6 +25,8 @@ jobs:
       - run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
+      - name: client model check
+        run: ./gradlew checkModels --stacktrace
       - name: upload jar
         uses: actions/upload-artifact@v7
         with:

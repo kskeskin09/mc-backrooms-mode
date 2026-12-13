@@ -21,6 +21,19 @@ loom {
 	}
 }
 
+// CI check: bake the entity models outside the game (see ModelCheck); not part of the jar
+sourceSets {
+	modelcheck {
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
+		runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output + sourceSets.main.output
+	}
+}
+
+tasks.register('checkModels', JavaExec) {
+	classpath = sourceSets.modelcheck.runtimeClasspath + sourceSets.modelcheck.output
+	mainClass = 'com.kskeskin.backrooms.check.ModelCheck'
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
