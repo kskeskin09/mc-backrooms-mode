@@ -166,6 +166,8 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['7'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.SOUTH);
 		p['4'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.WEST);
 		p['k'] = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
+		p['G'] = Blocks.GLASS.defaultBlockState();
+		p['o'] = Blocks.DARK_OAK_PLANKS.defaultBlockState();
 		// exit doors face outwards; 'E'/'F' and 'U'/'V' are resolved per position (west or east end)
 		palette = p;
 		return p;
