@@ -10,16 +10,31 @@
   },
   "light_flicker_on": {
     "sounds": [
-      "backrooms:light_flicker_on_1",
-      "backrooms:light_flicker_on_2",
-      "backrooms:light_flicker_on_3"
+      {
+        "name": "backrooms:light_flicker_on_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:light_flicker_on_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:light_flicker_on_3",
+        "attenuation_distance": 24
+      }
     ],
     "subtitle": "subtitles.backrooms.light_flicker"
   },
   "light_flicker_off": {
     "sounds": [
-      "backrooms:light_flicker_off_1",
-      "backrooms:light_flicker_off_2"
+      {
+        "name": "backrooms:light_flicker_off_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "backrooms:light_flicker_off_2",
+        "attenuation_distance": 24
+      }
     ],
     "subtitle": "subtitles.backrooms.light_flicker"
   },
@@ -57,13 +72,19 @@
   },
   "flashlight_click_on": {
     "sounds": [
-      "backrooms:flashlight_click_on"
+      {
+        "name": "backrooms:flashlight_click_on",
+        "attenuation_distance": 12
+      }
     ],
     "subtitle": "subtitles.backrooms.flashlight_click"
   },
   "flashlight_click_off": {
     "sounds": [
-      "backrooms:flashlight_click_off"
+      {
+        "name": "backrooms:flashlight_click_off",
+        "attenuation_distance": 12
+      }
     ],
     "subtitle": "subtitles.backrooms.flashlight_click"
   },
