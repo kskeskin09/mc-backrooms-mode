@@ -394,7 +394,8 @@ public final class Level4Layout {
 			// 12 wide, slightly arched: the middle at y 12, the two outer blocks on each side half a block and a block lower
 			if (y == ROOF_Y) {
 				if (fromEdge <= 1) return ' ';
-				if ((x == COLUMN_W || x == COLUMN_E) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
+				// across the roof between the column lines: 2 off, 1 on, 2 off, 1 on, 2 off (Kerem)
+				if ((x == COLUMN_W + 2 || x == COLUMN_E - 2) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
 				return 'R';
 			}
 			if (y == 11) {

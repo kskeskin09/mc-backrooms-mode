@@ -49,7 +49,9 @@ public class FireDoorBlock extends DoorBlock {
 				if (first && player instanceof net.minecraft.server.level.ServerPlayer sp) Backrooms.claimExit(server.getServer(), server, lower, sp);
 			}
 		} else {
-			if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "block.backrooms.exit_door.locked");
+			// Level 4's STAFF doors are nothing to do with us: no note there (Kerem)
+			boolean staff = server.dimension() == Backrooms.LEVEL_4 && state.is(com.kskeskin.backrooms.ModBlocks.STAFF_DOOR);
+			if (!staff && player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "block.backrooms.exit_door.locked");
 			SilentCommands.run(server.getServer(), "playsound minecraft:block.iron_door.close block " + player.getStringUUID()
 					+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.5 1.4");
 		}
