@@ -38,7 +38,7 @@ public final class Level3Layout {
 	/** Chance that the tunnel between two neighbouring nodes is there. */
 	public static final double OPEN = 0.65;
 	/** Chance that a tunnel has an exit door (outside the exit-free square). */
-	public static final double EXIT_CHANCE = 0.06;
+	public static final double EXIT_CHANCE = 0.04;   // Kerem: 4% of the tunnels
 	/** No exit door within +-400 blocks of the arrival point (an 800x800 square). */
 	public static final int EXIT_FREE_HALF = 400;
 	/** Chance that a region is home to one of the Weeping (none in the 3x3 regions around the arrival). */
