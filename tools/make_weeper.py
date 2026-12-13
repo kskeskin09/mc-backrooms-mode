@@ -128,6 +128,11 @@ def preview(tex, path):
 
 tex = texture()
 Image.fromarray(tex, 'RGBA').save(OUT)
+# the glowing eyes (Kerem): only the eye pixels, drawn full bright on top (EyesLayer)
+eyes = np.zeros_like(tex)
+mask = np.all(tex[:, :, :3] == np.array(EYE, np.uint8), axis=2)
+eyes[mask] = EYE + (255,)
+Image.fromarray(eyes, 'RGBA').save(OUT.replace('weeper.png', 'weeper_eyes.png'))
 if '--preview' in sys.argv:
     preview(tex, sys.argv[sys.argv.index('--preview') + 1])
 print('ok')

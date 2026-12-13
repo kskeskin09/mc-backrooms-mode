@@ -94,7 +94,7 @@ public final class Stamina {
 			breathLeft = 42;
 			volume = 0.2F + (1.0F - stamina) * 0.8F;
 		}
-		volume *= 2.0F / 3.0F;   // Kerem: a third quieter
+		volume *= 1.0F / 3.0F;   // Kerem: a third of the original
 		client.getSoundManager().play(new SimpleSoundInstance(sound, SoundSource.PLAYERS, volume, 1.0F,
 				RandomSource.create(), p.getX(), p.getEyeY() - 0.2, p.getZ()));
 	}

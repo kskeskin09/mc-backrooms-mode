@@ -2,6 +2,7 @@ package com.kskeskin.backrooms.world;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -78,11 +79,24 @@ public final class Level2City {
 	public CitySchematic.Exit exit() {
 		CitySchematic.Exit e = exit;
 		if (e == null) {
-			List<CitySchematic.Exit> all = city().exits;
+			// never within the 80x80 square around the arrival (Kerem), in any copy of the city
+			List<CitySchematic.Exit> all = new ArrayList<>();
+			for (CitySchematic.Exit c : city().exits) if (!nearArrival(c)) all.add(c);
+			if (all.isEmpty()) all = city().exits;
 			e = all.isEmpty() ? null : all.get(new Random(seed ^ 0x4C3256C17EL).nextInt(all.size()));
 			exit = e;
 		}
 		return e;
+	}
+
+	/** Half the side of the square around the arrival where the exit may not be (Kerem: 80x80). */
+	public static final int NO_EXIT_RADIUS = 40;
+
+	private static boolean nearArrival(CitySchematic.Exit e) {
+		int dx = Math.abs(e.x() - SPAWN_X), dz = Math.abs(e.z() - SPAWN_Z);
+		dx = Math.min(dx, city().width - dx);
+		dz = Math.min(dz, city().length - dz);
+		return dx <= NO_EXIT_RADIUS && dz <= NO_EXIT_RADIUS;
 	}
 
 	/** World position (x, y, z) of schematic position (sx, y, sz) in the copy of the city that contains (x, z). */

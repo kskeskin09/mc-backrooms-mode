@@ -9,6 +9,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.entity.WeeperEntity;
 
 import com.kskeskin.backrooms.event.Backrooms;
 import com.kskeskin.backrooms.net.Level3LightsPayload;
@@ -94,6 +95,27 @@ public final class Level3Client {
 		return best;
 	}
 
+	/**
+	 * The nearest Weeping within EXIT_SIGHT whose glowing eyes the player can see (facing the player, nothing in the
+	 * way), or -1. The fog then opens up to it like to an EXIT light, so the eyes show through the dark (Kerem).
+	 */
+	private static float findWeeperEyes(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null) return -1.0F;
+		Vec3 eye = player.getEyePosition();
+		float best = -1.0F;
+		for (WeeperEntity w : client.level.getEntitiesOfClass(WeeperEntity.class, player.getBoundingBox().inflate(EXIT_SIGHT))) {
+			Vec3 face = w.getEyePosition();
+			float d = (float) eye.distanceTo(face);
+			if (d > EXIT_SIGHT || (best >= 0 && d >= best)) continue;
+			Vec3 toPlayer = eye.subtract(face).normalize();
+			if (Vec3.directionFromRotation(0.0F, w.getYHeadRot()).dot(toPlayer) < 0.1) continue; // eyes turned away
+			BlockHitResult hit = client.level.clip(new ClipContext(eye, face, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			if (hit.getType() == HitResult.Type.MISS) best = d;
+		}
+		return best;
+	}
+
 	static void tick(Minecraft client) {
 		if (!inLevel3()) {
 			lightsOn = true;
@@ -107,7 +129,10 @@ public final class Level3Client {
 			exitFog = -1.0F;
 			return;
 		}
-		if (client.player != null && client.player.tickCount % 5 == 0) exitDistance = findExitLight(client);
+		if (client.player != null && client.player.tickCount % 5 == 0) {
+			float exit = findExitLight(client), eyes = findWeeperEyes(client);
+			exitDistance = exit < 0 ? eyes : eyes < 0 ? exit : Math.min(exit, eyes);
+		}
 		// ease the fog towards the light instead of jumping
 		if (exitDistance < 0) {
 			exitFog = -1.0F;
