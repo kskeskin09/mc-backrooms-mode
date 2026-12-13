@@ -117,7 +117,8 @@ public final class BackroomsCommands {
 							return 1;
 						})))
 						.then(Commands.literal("debug").then(Commands.literal("train").executes(ctx -> {
-							ctx.getSource().sendSuccess(() -> Component.literal(Level5.debugTrain(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException())), false);
+							String r = Level5.debugTrain(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+							ctx.getSource().sendSuccess(() -> Component.literal(r), false);
 							return 1;
 						})))
 						.then(Commands.literal("debug").then(Commands.literal("levels").executes(ctx -> {
