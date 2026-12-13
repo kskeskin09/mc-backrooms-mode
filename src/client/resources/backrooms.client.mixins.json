@@ -6,6 +6,7 @@
     "AvatarRendererMixin",
     "EntityRendererLightMixin",
     "FogRendererMixin",
+    "GameRendererBlurMixin",
     "HudAccessor",
     "LevelRendererFrameMixin",
     "LightCoordsUtilMixin",
