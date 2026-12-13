@@ -29,10 +29,9 @@ public class WeeperModel extends HumanoidModel<HumanoidRenderState> {
 	public static LayerDefinition createLayer() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8),
+		root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8),
 				PartPose.offset(0.0F, -14.0F, 0.0F));
-		// HumanoidModel looks for the hat INSIDE the head (an empty one: no hat)
-		head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
+		root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.offset(0.0F, -14.0F, 0.0F));
 		root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, 0.0F, -2.0F, 8, 16, 4),
 				PartPose.offset(0.0F, -14.0F, 0.0F));
 		root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 20).addBox(-2.0F, 0.0F, -2.0F, 4, 22, 4),
