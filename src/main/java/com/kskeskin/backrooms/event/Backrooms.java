@@ -334,6 +334,10 @@ public final class Backrooms {
 		player.getInventory().clearContent();
 		for (EquipmentSlot slot : EquipmentSlot.values()) player.setItemSlot(slot, ItemStack.EMPTY);
 		player.inventoryMenu.slotsChanged(player.getInventory());
+		// no experience either (the XP bar would sit under the stamina bar)
+		player.setExperienceLevels(0);
+		player.setExperiencePoints(0);
+		player.totalExperience = 0;
 	}
 
 	/** Called whenever a player wakes up (again) in a Backrooms level. */

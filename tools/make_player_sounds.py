@@ -1,8 +1,8 @@
 """Synthesises the flashlight switch click and the out-of-breath breathing (stamina refill).
 
   flashlight_click_on.ogg / flashlight_click_off.ogg : a tactile push switch, press + release
-  breath_heavy_{1,2}.ogg, breath_medium_{1,2}.ogg, breath_light_{1,2}.ogg : one breathing cycle (in + out) each;
-  the heavier the faster, louder and rougher. The client plays one cycle after another while stamina refills.
+  breath_heavy_{1,2}.ogg, breath_medium_{1,2}.ogg, breath_light_{1,2}.ogg : one human breathing cycle (in + out) each,
+  noise shaped by mouth/throat formants; the heavier the faster, louder, with a faint breathy voice. The client plays one cycle after another while stamina refills.
 Run: python3 tools/make_player_sounds.py   (needs numpy and ffmpeg with libvorbis)
 """
 import os, subprocess, tempfile, wave
@@ -51,26 +51,79 @@ def click(pitch, rng):
     return band(out, 600, 9000)
 
 
+def formant_gain(fr, formants, tilt_hz):
+    """Vocal-tract envelope: resonance peaks (F, bandwidth, gain) over a soft low-pass tilt."""
+    g = np.zeros_like(fr)
+    for f, bw, a in formants:
+        g += a / (1 + ((fr - f) / (bw / 2)) ** 2)
+    g *= 1 / np.sqrt(1 + (fr / tilt_hz) ** 4)      # no bright hiss above ~4-5 kHz
+    g *= 1 - np.exp(-(fr / 160) ** 2)              # no rumble
+    return g
+
+
+def shaped(src, formants_at, tilt_at, frame=2048):
+    """Filters a source through a vocal tract that can change over time (Hann overlap-add, 50 %)."""
+    n = len(src)
+    hop = frame // 2
+    win = np.hanning(frame + 1)[:-1]
+    pad = np.concatenate([np.zeros(frame), src, np.zeros(frame)])
+    out = np.zeros_like(pad)
+    fr = np.fft.rfftfreq(frame, 1 / SR)
+    for i in range(0, len(pad) - frame, hop):
+        u = np.clip((i + hop - frame) / max(1, n), 0, 1)   # position of this frame within the sound, 0..1
+        spec = np.fft.rfft(pad[i:i + frame] * win) * formant_gain(fr, formants_at(u), tilt_at(u))
+        out[i:i + frame] += np.fft.irfft(spec, frame)
+    return out[frame:frame + n]
+
+
+def smooth_noise(n, rate, rng):
+    """Slow random wobble (~rate Hz), mean 0, roughly -1..1."""
+    k = max(2, int(n / SR * rate) + 2)
+    pts = rng.uniform(-1, 1, k)
+    return np.interp(np.linspace(0, k - 1, n), np.arange(k), pts)
+
+
 def breath(kind, rng):
-    # (cycle length s, inhale share, roughness, noise colour) per kind
-    length, inhale, rough, lo = {'heavy': (1.05, 0.42, 0.55, 500), 'medium': (1.45, 0.45, 0.25, 600),
-                                 'light': (2.1, 0.45, 0.08, 700)}[kind]
+    """One human breath through a half-open mouth: an airy "hhh" in, a fuller "hhah" out.
+    Breath noise is shaped by mouth/throat resonances (formants) instead of a plain band of hiss,
+    and the heavy ones get a faint breathy voice on the out-breath, like real panting."""
+    # cycle length s (fixed: the client times the next breath on it), inhale share, voice amount, loudness of in vs out
+    length, inhale, voice, in_gain = {'heavy': (1.05, 0.40, 0.22, 0.75), 'medium': (1.45, 0.43, 0.08, 0.6),
+                                      'light': (2.1, 0.45, 0.0, 0.5)}[kind]
     n = int(length * SR)
     t = np.arange(n) / SR
-    noise = rng.standard_normal(n)
     ti = inhale * length
-    # inhale: higher, airier; exhale: lower "hhh", a bit of voice in the heavy ones
-    a_in = np.where(t < ti, np.sin(np.pi * np.clip(t / ti, 0, 1)) ** 1.5, 0)
-    te = length - ti - 0.04
-    s = np.clip((t - ti - 0.03) / te, 0, 1)
-    a_out = np.where(t > ti + 0.03, np.sin(np.pi * s) ** 1.2 * (1 - 0.3 * s), 0)
-    x_in = band(noise, 1400, 6000) * a_in * 0.7
-    x_out = band(rng.standard_normal(n), lo, 3500) * a_out
-    if rough > 0:
-        f0 = rng.uniform(105, 130)
-        pulse = (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * f0 * t))) * band(rng.standard_normal(n), 200, 1500)
-        x_out += rough * pulse * a_out * 0.8
-        x_in += rough * 0.3 * band(rng.standard_normal(n), 300, 2000) * a_in
+    k = rng.uniform(0.94, 1.06)    # slightly different mouth/throat per take
+    gap = 0.05
+
+    # envelopes: in-breath swells and stops, out-breath pushes out fast and trails off
+    u_in = np.clip(t / ti, 0, 1)
+    a_in = np.where(t < ti, np.sin(np.pi * u_in ** 0.8) ** 1.3, 0)
+    te = length - ti - gap - 0.02
+    u_out = np.clip((t - ti - gap) / te, 0, 1)
+    a_out = np.where((t > ti + gap) & (u_out < 1), (1 - np.exp(-u_out / 0.07)) * np.exp(-u_out * 2.2) * (1 - u_out) ** 0.5, 0)
+    a_out /= max(1e-9, a_out.max())
+    wob = 1 + 0.12 * smooth_noise(n, 9, rng) + 0.06 * smooth_noise(n, 23, rng)   # air never flows perfectly even
+
+    # in: "hhh" with the tongue a bit higher (F2 up), quieter, a little more teeth/lip air
+    in_f = lambda u: [(520 * k, 220, 1.0), (1750 * k, 300, 0.75), (2650 * k, 380, 0.45), (3700 * k, 500, 0.22)]
+    x_in = shaped(rng.standard_normal(n) * a_in * wob, in_f, lambda u: 4200) * in_gain
+    # out: open "hhah", F1 rises as the jaw drops at the start of the push
+    out_f = lambda u: [((560 + 140 * min(1, u * 4)) * k, 180, 1.0), (1250 * k, 220, 0.8),
+                       (2500 * k, 320, 0.4), (3450 * k, 420, 0.18)]
+    x_out = shaped(rng.standard_normal(n) * a_out * wob, out_f, lambda u: 3600 - 1200 * u)
+
+    if voice > 0:
+        # faint, breathy vocal fold buzz under the out-breath (soft "huh"), falling pitch, a little jitter
+        f0 = rng.uniform(125, 150) * (1 - 0.12 * u_out) * (1 + 0.01 * smooth_noise(n, 30, rng))
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        glot = sum(np.sin(h * ph) / h ** 1.6 for h in range(1, 25))
+        glot *= 1 + 0.6 * rng.standard_normal(n) * 0.3       # breathy, not a clean tone
+        a_v = a_out * np.exp(-u_out * 3.0)                   # voice only at the start of the push
+        x_out += voice * shaped(glot * a_v, out_f, lambda u: 3000) * 3.0
+        # tiny catch of voice at the very top of a heavy in-breath
+        x_in += voice * 0.25 * shaped(glot * a_in * np.clip((u_in - 0.6) / 0.4, 0, 1) ** 2, in_f, lambda u: 3000) * 3.0
+
     x = x_in + x_out
     fade = int(0.01 * SR)
     x[:fade] *= np.linspace(0, 1, fade)

@@ -54,6 +54,15 @@ public class BackroomsClient implements ClientModInitializer {
 				original.extractRenderState(graphics, deltaTracker);
 			}
 		});
+		// Backrooms: no experience bar or level number (the stamina bar sits there)
+		HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, original -> (graphics, deltaTracker) -> {
+			Minecraft client = Minecraft.getInstance();
+			if (client.level == null || !Backrooms.isBackrooms(client.level.dimension())) original.extractRenderState(graphics, deltaTracker);
+		});
+		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, original -> (graphics, deltaTracker) -> {
+			Minecraft client = Minecraft.getInstance();
+			if (client.level == null || !Backrooms.isBackrooms(client.level.dimension())) original.extractRenderState(graphics, deltaTracker);
+		});
 		HudElementRegistry.addLast(BackroomsMod.id("stamina"), Stamina::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("caught"), CaughtOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
