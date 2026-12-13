@@ -602,8 +602,8 @@ public final class Level4Layout {
 	}
 
 	/**
-	 * Exit stairwell, inside the retaining wall: landing (d 1), the winding stairs around the pillar (d 3, a 0; lights
-	 * set into it), the bottom landing and the second door. Stair chars: '5' rising north, '6' east, '7' south, '4' west.
+	 * Exit stairwell, inside the retaining wall: landing (d 1), the winding stairs around the pillar (d 3, a 0; one light
+	 * set into it, near the bottom), the bottom landing and the second door. Stair chars: '5' rising north, '6' east, '7' south, '4' west.
 	 */
 	private char exitCell(int x, int y, int z) {
 		if (x > HALL_W && x < HALL_E) return 0;
@@ -616,12 +616,12 @@ public final class Level4Layout {
 		if (y > top || y < stepY(STEPS) - 1) return 0;
 		if (d == 1 && a == 0) {
 			if (y == HALL_FLOOR_Y) return 'k';
-			if (y == top) return 'I';
+			if (y == top) return 'W';
 			return y > HALL_FLOOR_Y ? ' ' : 'W';
 		}
 		if (d == 3 && a == 0) {
-			// the pillar, a light set into it every 4 blocks
-			return Math.floorMod(y - HALL_FLOOR_Y, 4) == 2 && y < top ? 'I' : 'W';
+			// the pillar; its only light (Kerem): the 4th block up from the bottom landing's floor
+			return y == stepY(STEPS) + 4 ? 'I' : 'W';
 		}
 		int[] b = e.bottomDoor(), c = e.beyondBottomDoor();
 		if (x == b[0] && z == b[2] && (y == b[1] || y == b[1] + 1)) return y == b[1] ? 'U' : 'V';
