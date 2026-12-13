@@ -50,10 +50,7 @@ public class FlashlightLightBlock extends Block {
 
 	@Override
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		if (Flashlight.isLit(level, pos)) {
-			level.scheduleTick(pos, this, CHECK_TICKS);
-		} else {
-			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-		}
+		// the beam is drawn by the clients now: a light block left over from older versions just goes
+		level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 	}
 }

@@ -4,8 +4,11 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AvatarRendererMixin",
+    "EntityRendererLightMixin",
     "FogRendererMixin",
     "HudAccessor",
+    "LevelRendererFrameMixin",
+    "LightCoordsUtilMixin",
     "LocalPlayerMixin"
   ],
   "injectors": {

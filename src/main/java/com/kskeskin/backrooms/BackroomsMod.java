@@ -53,6 +53,7 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(StairwellPayload.TYPE, StairwellPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.CaughtPayload.TYPE, com.kskeskin.backrooms.net.CaughtPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, com.kskeskin.backrooms.net.Level3LightsPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.FlashlightStatePayload.TYPE, com.kskeskin.backrooms.net.FlashlightStatePayload.CODEC);
 
 		RealityCollapse.init();
 		BackroomsCommands.init();

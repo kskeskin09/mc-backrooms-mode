@@ -31,6 +31,7 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.CaughtPayload.TYPE, (payload, context) -> CaughtOverlay.receive(payload));
 		com.kskeskin.backrooms.entity.WeeperEntity.voiceChanged = WeeperVoice::changed;
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, (payload, context) -> Level3Client.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.FlashlightStatePayload.TYPE, (payload, context) -> FlashlightLight.receive(payload));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.WEEPER,
 				com.kskeskin.backrooms.client.render.WeeperRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
@@ -75,6 +76,7 @@ public class BackroomsClient implements ClientModInitializer {
 	private static void tick(Minecraft client) {
 		NoticeQueue.tick(client);
 		Stamina.tick(client);
+		FlashlightLight.tick(client);
 		if (client.player == null || client.level == null) {
 			lastDimension = null;
 			return;

@@ -8,34 +8,26 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
-import com.kskeskin.backrooms.event.SilentCommands;
 import com.kskeskin.backrooms.event.Notices;
+import com.kskeskin.backrooms.net.FlashlightStatePayload;
 
 /**
  * Flashlights, server side.
  * <ul>
- *   <li>Held in either hand and switched on, it shines where the player looks: a cone of light spots that fade
- *       over {@link #RANGE} blocks (invisible light blocks placed where the rays hit). Nothing lights up around the player. Pointed into open
- *       space (nothing within range) the air out there lights up about as much.</li>
+ *   <li>Held in either hand and switched on, it shines where the player looks, over {@link #RANGE} blocks. The light
+ *       itself is drawn by each client (client FlashlightLight, smooth like dynamic lights); the server only keeps
+ *       track of who is shining where (the Weeping freezes in the beam) and tells the clients whose flashlight is
+ *       on / wavering ({@link FlashlightStatePayload}).</li>
  *   <li>It runs on the battery with the least charge left in the inventory; an empty battery is used up and the
  *       next one takes over. One battery = 150 s switched on.</li>
  *   <li>Below 20 % the light now and then (about 3 times a minute) wavers for 1-2 s: dims, comes back.</li>
@@ -47,8 +39,6 @@ public final class Flashlight {
 	public static final int RANGE = 20;
 	private static final Random RANDOM = new Random();
 	private static final Map<UUID, Beam> BEAMS = new HashMap<>();
-	/** Every lit block, per level (the light blocks check this to know whether they may stay). */
-	private static final Map<ResourceKey<Level>, Set<BlockPos>> LIT = new HashMap<>();
 	private static final Set<UUID> ON = new HashSet<>();
 
 	private Flashlight() {
@@ -57,16 +47,25 @@ public final class Flashlight {
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Flashlight::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
-			for (Beam b : BEAMS.values()) b.clear(server);
 			BEAMS.clear();
-			LIT.clear();
 			ON.clear();
 		});
 	}
 
-	static boolean isLit(ServerLevel level, BlockPos pos) {
-		Set<BlockPos> s = LIT.get(level.dimension());
-		return s != null && s.contains(pos);
+	/** Tells everybody in the player's level when the player's flashlight goes on, off or wavers. */
+	private static void tellClients(MinecraftServer server, ServerPlayer p, Beam beam, int state) {
+		if (beam.sent == state) return;
+		beam.sent = state;
+		broadcast(server, p, state);
+	}
+
+	private static void broadcast(MinecraftServer server, ServerPlayer p, int state) {
+		FlashlightStatePayload payload = new FlashlightStatePayload(p.getId(), state);
+		for (ServerPlayer to : server.getPlayerList().getPlayers()) {
+			if (to.level() == p.level() && ServerPlayNetworking.canSend(to, FlashlightStatePayload.TYPE)) {
+				ServerPlayNetworking.send(to, payload);
+			}
+		}
 	}
 
 	/** Is the player's flashlight switched on (with a battery)? */
@@ -86,6 +85,16 @@ public final class Flashlight {
 		Beam b = BEAMS.get(player.getUUID());
 		if (b == null) return Vec3.directionFromRotation(player.getXRot(), player.getYRot());
 		return Vec3.directionFromRotation(player.getXRot() + b.pitchOff, player.getYRot() + b.yawOff);
+	}
+
+	/**
+	 * Right-clicking a block that can't be used (most of the Backrooms) with the flashlight in a hand: the flashlight
+	 * is switched instead (otherwise the refused block would swallow the click). Null if no flashlight is held.
+	 */
+	public static net.minecraft.world.InteractionResult useInsteadOfBlock(net.minecraft.world.entity.player.Player player) {
+		if (!player.getMainHandItem().is(FlashlightContent.FLASHLIGHT) && !player.getOffhandItem().is(FlashlightContent.FLASHLIGHT)) return null;
+		if (player instanceof ServerPlayer sp) toggle(sp);
+		return net.minecraft.world.InteractionResult.CONSUME;
 	}
 
 	static void toggle(ServerPlayer player) {
@@ -147,7 +156,7 @@ public final class Flashlight {
 			ItemStack battery = shining ? battery(p) : null;
 			if (shining && battery == null) switchOff(p, "item.backrooms.flashlight.empty");
 			if (battery == null) {
-				beam.clear(server);
+				tellClients(server, p, beam, 0);
 				continue;
 			}
 			// drain: one tick of charge; an empty battery is used up (the next one takes over)
@@ -155,30 +164,32 @@ public final class Flashlight {
 			float charge = 1.0F - (float) battery.getDamageValue() / battery.getMaxDamage();
 			if (battery.getDamageValue() >= battery.getMaxDamage()) battery.shrink(1);
 			beam.flicker(charge);
-			beam.shine(server, p);
+			tellClients(server, p, beam, beam.dim ? 2 : 1);
+		}
+		// now and then everybody hears everybody's state again (someone joined, changed level ...)
+		if (server.getTickCount() % 40 == 0) {
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				Beam b = BEAMS.get(p.getUUID());
+				if (b != null && b.sent > 0) broadcast(server, p, b.sent);
+			}
 		}
 		for (Iterator<Map.Entry<UUID, Beam>> it = BEAMS.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Beam> e = it.next();
 			if (!seen.contains(e.getKey())) {
-				e.getValue().clear(server);
 				it.remove();
 				ON.remove(e.getKey());
 			}
 		}
 	}
 
-	/** Light levels a spot gains / loses per tick while the beam moves on. */
-	private static final int FADE_IN = 3;
-	private static final int FADE_OUT = 2;
-
 	private static final class Beam {
-		ResourceKey<Level> level;
-		final Map<BlockPos, Integer> lights = new HashMap<>();
 		double phase;
 		Vec3 last;
 		float yawOff, pitchOff;
 		int flickerLeft;
 		boolean dim;
+		/** What the clients were last told: 0 off, 1 on, 2 on but wavering (dark moment); -1 nothing yet. */
+		int sent = -1;
 
 		/** Sway from the player's movement (degrees, updated every tick). */
 		void sway(ServerPlayer p) {
@@ -219,87 +230,5 @@ public final class Flashlight {
 			if (charge < 0.2F && RANDOM.nextInt(400) == 0) flickerLeft = 20 + RANDOM.nextInt(21);
 		}
 
-		void shine(MinecraftServer server, ServerPlayer p) {
-			ServerLevel lvl = (ServerLevel) p.level();
-			if (level != null && level != lvl.dimension()) clear(server);
-			level = lvl.dimension();
-			Map<BlockPos, Integer> want = new HashMap<>();
-			Vec3 eye = p.getEyePosition();
-			float yaw = p.getYRot() + yawOff, pitch = p.getXRot() + pitchOff;
-			// a cone: the centre ray and a ring of 6 rays around it
-			ray(lvl, p, eye, yaw, pitch, 0, want);
-			for (int i = 0; i < 6; i++) {
-				double a = Math.PI * 2 * i / 6;
-				ray(lvl, p, eye, yaw + (float) (8 * Math.cos(a)), pitch + (float) (8 * Math.sin(a)), 2, want);
-			}
-			// cross-fade: spots the beam leaves fade out, new ones fade in, a few light levels a tick
-			// (so the lit patch glides along instead of jumping from block to block)
-			Set<BlockPos> all = new HashSet<>(lights.keySet());
-			all.addAll(want.keySet());
-			Set<BlockPos> lit = LIT.computeIfAbsent(level, k -> new HashSet<>());
-			for (BlockPos pos : all) {
-				int cur = lights.getOrDefault(pos, 0), target = want.getOrDefault(pos, 0);
-				int lv = target > cur ? Math.min(target, cur + FADE_IN) : Math.max(target, cur - FADE_OUT);
-				if (lv <= 0) {
-					lights.remove(pos);
-					unlit(lvl, pos);
-					continue;
-				}
-				BlockState s = lvl.getBlockState(pos);
-				boolean ours = s.is(FlashlightContent.BEAM_LIGHT);
-				if (!ours && !s.isAir()) {
-					lights.remove(pos);
-					continue;
-				}
-				lights.put(pos, lv);
-				lit.add(pos);
-				if (ours && s.getValue(FlashlightLightBlock.LEVEL) == lv) continue;
-				lvl.setBlock(pos, FlashlightContent.BEAM_LIGHT.defaultBlockState().setValue(FlashlightLightBlock.LEVEL, lv),
-						Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-				if (!ours) lvl.scheduleTick(pos, FlashlightContent.BEAM_LIGHT, FlashlightLightBlock.CHECK_TICKS);
-			}
-		}
-
-		private void ray(ServerLevel lvl, ServerPlayer p, Vec3 eye, float yaw, float pitch, int weaker, Map<BlockPos, Integer> want) {
-			Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
-			BlockHitResult hit = lvl.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-			if (hit.getType() != HitResult.Type.BLOCK) {
-				// shining into open space: the air out there lights up about as much as a wall at that distance would
-				for (double f : new double[]{0.45, 0.85}) {
-					double d = RANGE * f;
-					int lv = (int) Math.round(12 - 0.35 * d) - weaker - (dim ? 6 : 0);
-					if (lv >= 1) want.merge(BlockPos.containing(eye.add(dir.scale(d))), Math.min(15, lv), Math::max);
-				}
-				return;
-			}
-			BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
-			double d = hit.getLocation().distanceTo(eye);
-			int lv = (int) Math.round(12 - 0.35 * d) - weaker - (dim ? 6 : 0);
-			if (lv < 1) return;
-			want.merge(pos, Math.min(15, lv), Math::max);
-		}
-
-		void clear(MinecraftServer server) {
-			if (level != null && !lights.isEmpty()) {
-				ServerLevel lvl = server.getLevel(level);
-				if (lvl != null) for (BlockPos pos : lights.keySet()) unlit(lvl, pos);
-			}
-			lights.clear();
-		}
-
-		private void unlit(ServerLevel lvl, BlockPos pos) {
-			Set<BlockPos> lit = LIT.get(lvl.dimension());
-			if (lit != null) lit.remove(pos);
-			if (lvl.getBlockState(pos).is(FlashlightContent.BEAM_LIGHT)) {
-				lvl.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-			}
-		}
-	}
-
-	/** Testing: shine the flashlight of {@code player} once (as if switched on with a battery). */
-	public static int debugShine(ServerPlayer player) {
-		Beam b = BEAMS.computeIfAbsent(player.getUUID(), k -> new Beam());
-		b.shine(player.level().getServer(), player);
-		return b.lights.size();
 	}
 }
