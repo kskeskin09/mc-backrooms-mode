@@ -34,7 +34,8 @@ import com.kskeskin.backrooms.event.Notices;
  * Flashlights, server side.
  * <ul>
  *   <li>Held in either hand and switched on, it shines where the player looks: a cone of light spots that fade
- *       over {@link #RANGE} blocks (invisible light blocks placed where the rays hit). Nothing lights up around the player.</li>
+ *       over {@link #RANGE} blocks (invisible light blocks placed where the rays hit). Nothing lights up around the player. Pointed into open
+ *       space (nothing within range) the air out there still glows faintly.</li>
  *   <li>It runs on the battery with the least charge left in the inventory; an empty battery is used up and the
  *       next one takes over. One battery = 150 s switched on.</li>
  *   <li>Below 20 % the light now and then (about 3 times a minute) wavers for 1-2 s: dims, comes back.</li>
@@ -262,7 +263,14 @@ public final class Flashlight {
 		private void ray(ServerLevel lvl, ServerPlayer p, Vec3 eye, float yaw, float pitch, int weaker, Map<BlockPos, Integer> want) {
 			Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
 			BlockHitResult hit = lvl.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-			if (hit.getType() != HitResult.Type.BLOCK) return;
+			if (hit.getType() != HitResult.Type.BLOCK) {
+				// shining into open space: the air out there glows faintly (centre ray only)
+				if (weaker == 0 && !dim) {
+					want.merge(BlockPos.containing(eye.add(dir.scale(RANGE * 0.45))), 4, Math::max);
+					want.merge(BlockPos.containing(eye.add(dir.scale(RANGE * 0.85))), 3, Math::max);
+				}
+				return;
+			}
 			BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
 			double d = hit.getLocation().distanceTo(eye);
 			int lv = (int) Math.round(12 - 0.35 * d) - weaker - (dim ? 6 : 0);
