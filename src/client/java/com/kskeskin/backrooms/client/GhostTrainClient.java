@@ -87,7 +87,7 @@ public final class GhostTrainClient {
 		r = Math.round(r * 2.0) / 2.0;
 		double cx = t.x() + 0.5 - t.dirX() * r, cz = t.z() + 0.5 - t.dirZ() * r;
 		double y = Level5Layout.TRACK_Y + 1.5;
-		// the lamps sit on the track centre line, which runs 1 block to the + side of the tunnel's middle
+		// two headlights either side of the track centre line
 		double sideX = -t.dirZ(), sideZ = t.dirX();
 		for (int s = -1; s <= 1; s += 2) {
 			Vec3 at = new Vec3(cx + sideX * 1.5 * s, y, cz + sideZ * 1.5 * s);

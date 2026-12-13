@@ -285,13 +285,13 @@ public final class Level5 {
 		// a cross-section of the arrival tunnel away from the ledge: gravel, rails, sleepers, air, granite walls
 		int x = layout.arrivalAlong() + 20, zc = layout.rowZ(0);
 		int sx = Math.floorMod(x, 2) == 0 ? x : x + 1;
-		boolean tracks = l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc - 1)).is(net.minecraft.world.level.block.Blocks.ANVIL)
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 3)).is(net.minecraft.world.level.block.Blocks.ANVIL)
+		boolean tracks = l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc - 2)).is(net.minecraft.world.level.block.Blocks.ANVIL)
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 2)).is(net.minecraft.world.level.block.Blocks.ANVIL)
 				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 1)).is(net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB)
 				&& l5.getBlockState(new BlockPos(sx + 1, Level5Layout.TRACK_Y, zc + 1)).isAir()
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.BED_Y, zc + 5)).is(net.minecraft.world.level.block.Blocks.GRAVEL)
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.BED_Y, zc + 4)).is(net.minecraft.world.level.block.Blocks.GRAVEL)
 				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y + 6, zc)).isAir()
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 6)).is(net.minecraft.world.level.block.Blocks.POLISHED_GRANITE);
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 5)).is(net.minecraft.world.level.block.Blocks.POLISHED_GRANITE);
 		sb.append(tracks ? "L5_TUNNEL_OK; " : "L5_TUNNEL_BAD; ");
 		int lamps = 0;
 		for (int dx = 0; dx < 40; dx++) {

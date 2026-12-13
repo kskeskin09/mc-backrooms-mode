@@ -16,17 +16,18 @@ import java.util.Random;
  * sideways in the middle of the tunnel, smoothly (sin^2), and is straight again at both ends.
  *
  * <h2>Cross-section</h2>
- * Offsets across the tunnel run -6..6 (-6/+6 walls), the "-" side is north (rows) or west (columns):
+ * Kerem: 9 wide. Offsets across the tunnel run -5..5 (-5/+5 walls), the "-" side is north (rows) or west (columns):
  * <pre>
- *  -5 -4   -3   -2 .. 4                       5
- *  ledge   gravel  track: slab anvil slab slab slab anvil slab   gravel
+ *  -4       -3 .. 3                                            4
+ *  gravel   track: slab anvil slab slab slab anvil slab   gravel
  * </pre>
- * The ledge (a raised walkway with an iron railing and a step at each end) only exists where there is a door: the
- * arrival (Level 4's red fire door, never opens) and the exits (STAFF door, green EXIT light above it).
+ * Where there is a door (the arrival: Level 4's red fire door, never opens; the exits: STAFF door, green EXIT light
+ * above it) the tunnel gets 2 wider on the "-" side ({@link #WIDEN} blocks before the ledge on both ends): a raised
+ * ledge (granite, iron railing, a step at each end) with the door in the wall behind it (offsets -6 / -5, wall -7).
  * Heights: stone y0-1, gravel y2, rails/sleepers y3 (where you walk), ledge block y3. Air above the gravel:
  * 7 high in the middle, stepping down to 6 and 5 towards the walls (granite stairs make the steps an arch).
- * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls at y6, every {@link #LAMP_STEP} blocks per wall,
- * staggered, so there is one every 5 blocks along the tunnel.
+ * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls on the 2nd block above the floor (y4), every
+ * {@link #LAMP_STEP} blocks per wall, staggered, so there is one every 5 blocks along the tunnel.
  *
  * <h2>Exits</h2>
  * Some straight tunnels have an exit: a STAFF door in the ledge-side wall with a green EXIT light above. None inside the
@@ -36,7 +37,7 @@ public final class Level5Layout {
 	public static final int CELL = 400;
 	public static final int JITTER = 40;
 	/** Interior offsets -HALF..HALF; walls at +-(HALF + 1). */
-	public static final int HALF = 5;
+	public static final int HALF = 4;
 	public static final int MAX_BOW = 14;
 	/** Chance that a tunnel bends. */
 	public static final double BOW_CHANCE = 0.3;
@@ -46,11 +47,14 @@ public final class Level5Layout {
 	public static final int TRACK_Y = 3;
 	/** Standing on the ledge: feet at y4. */
 	public static final int LEDGE_WALK_Y = 4;
-	public static final int LAMP_Y = 6;
+	/** Kerem: the lamps sit on the 2nd block above the floor. */
+	public static final int LAMP_Y = 4;
 	public static final int TOP = 15;
 	public static final int LAMP_STEP = 10;
 	/** Air above the gravel by |offset| 0..5. */
-	private static final int[] AIR_HEIGHT = {7, 7, 7, 7, 6, 5};
+	private static final int[] AIR_HEIGHT = {7, 7, 7, 6, 5};
+	/** At a door the tunnel is 2 wider on the ledge side, from this many blocks before the ledge's steps (Kerem: 3-4). */
+	public static final int WIDEN = 4;
 
 	/** Chance that a straight tunnel (outside the exit-free square) has an exit (see the README estimate). */
 	public static final double EXIT_CHANCE = 0.09;
@@ -292,7 +296,7 @@ public final class Level5Layout {
 
 	/** The red fire door the players came through (in the arrival tunnel, east of node 0,0). */
 	public Exit arrivalDoor() {
-		return new Exit(H, 0, 0, arrivalAlong(), rowZ(0) - HALF - 1, 0, -1, true);
+		return new Exit(H, 0, 0, arrivalAlong(), rowZ(0) - HALF - 3, 0, -1, true);
 	}
 
 	public int arrivalX() {
@@ -300,7 +304,7 @@ public final class Level5Layout {
 	}
 
 	public int arrivalZ() {
-		return rowZ(0) - HALF;
+		return rowZ(0) - HALF - 2;
 	}
 
 	/** Spot for the n-th arriving player: side by side on the ledge in front of the door, facing the tracks. */
@@ -310,7 +314,7 @@ public final class Level5Layout {
 		if (n < ARRIVAL_ORDER.length) return new int[]{arrivalAlong() + ARRIVAL_ORDER[n], arrivalZ(), LEDGE_WALK_Y};
 		// more than eleven: down on the gravel in front of the ledge
 		int k = n - ARRIVAL_ORDER.length;
-		return new int[]{arrivalAlong() - 5 + k % 11, rowZ(0) - HALF + 2, TRACK_Y};
+		return new int[]{arrivalAlong() - 5 + k % 11, rowZ(0) - HALF, TRACK_Y};
 	}
 
 	/** Facing south, towards the tracks (yaw 0). */
@@ -324,8 +328,8 @@ public final class Level5Layout {
 		int a = start(kind, i, j), b = end(kind, i, j);
 		int p = a + 60 + rnd.nextInt(Math.max(1, b - a - 120));
 		Exit e = kind == H
-				? new Exit(H, i, j, p, rowZ(j) - HALF - 1, 0, -1, false)
-				: new Exit(V, i, j, colX(i) - HALF - 1, p, -1, 0, false);
+				? new Exit(H, i, j, p, rowZ(j) - HALF - 3, 0, -1, false)
+				: new Exit(V, i, j, colX(i) - HALF - 3, p, -1, 0, false);
 		if (Math.abs(e.x() - arrivalX()) < EXIT_FREE_HALF && Math.abs(e.z() - arrivalZ()) < EXIT_FREE_HALF) return null;
 		return e;
 	}
@@ -333,19 +337,20 @@ public final class Level5Layout {
 	/** Doors (exits and the arrival door) whose ledge or room might reach (x, z). */
 	public List<Exit> doorsNear(int x, int z) {
 		List<Exit> out = new ArrayList<>(2);
-		int reach = HALF + ROOM_DEPTH + 4;
+		int reach = HALF + ROOM_DEPTH + 8;
+		int alongReach = ARRIVAL_LEDGE_HALF + WIDEN + 2;
 		for (long j : near(z, true, reach)) {
 			long i = colIndex(x);
 			for (long k = i - 1; k <= i + 1; k++) {
 				Exit e = k == 0 && j == 0 ? arrivalDoor() : exit(H, k, j);
-				if (e != null && Math.abs(e.x() - x) <= ARRIVAL_LEDGE_HALF + 2) out.add(e);
+				if (e != null && Math.abs(e.x() - x) <= alongReach) out.add(e);
 			}
 		}
 		for (long i : near(x, false, reach)) {
 			long j = rowIndex(z);
 			for (long k = j - 1; k <= j + 1; k++) {
 				Exit e = exit(V, i, k);
-				if (e != null && Math.abs(e.z() - z) <= ARRIVAL_LEDGE_HALF + 2) out.add(e);
+				if (e != null && Math.abs(e.z() - z) <= alongReach) out.add(e);
 			}
 		}
 		return out;
@@ -441,7 +446,7 @@ public final class Level5Layout {
 			int railDir = N;
 			for (Pass p : ps) {
 				if (!inside(p)) continue;
-				int c = p.off() + 2;
+				int c = p.off() + 3;
 				if (c < 0 || c > 6) continue;
 				boolean row = Math.floorMod(p.along(), 2) == 0;
 				if (c == 1 || c == 5) {
@@ -460,7 +465,7 @@ public final class Level5Layout {
 				for (Pass q : ps) if (inside(q)) p = q;
 				int off = Math.abs(p.off());
 				// the arch: an upside-down granite stair where the roof steps down towards the wall
-				if (off == 4 || off == 5) {
+				if (off == 3 || off == 4) {
 					int out = p.off() < 0 ? (p.kind() == H ? N : W) : (p.kind() == H ? S : E);
 					col[BED_Y + height + 1] = cell(ROOF_STEP, out);
 				}
@@ -477,7 +482,7 @@ public final class Level5Layout {
 		if (Math.floorMod(p.along() - (side > 0 ? LAMP_STEP / 2 : 0), LAMP_STEP) != 0) return;
 		if (side < 0) {
 			for (Exit e : doorsNear(x, z)) {
-				if (e.kind() == p.kind() && e.i() == p.i() && e.j() == p.j() && Math.abs(p.along() - e.along()) <= e.ledgeHalf() + 2) {
+				if (e.kind() == p.kind() && e.i() == p.i() && e.j() == p.j() && Math.abs(p.along() - e.along()) <= e.ledgeHalf() + WIDEN + 1) {
 					return;   // no lamps along the ledge (the arrival door gets its own, the exits the EXIT light)
 				}
 			}
@@ -500,7 +505,11 @@ public final class Level5Layout {
 			int alongDir = e.kind() == H ? E : S;
 			// a = position along the tunnel relative to the door (sign: +x or +z)
 			int along = e.kind() == H ? x - e.x() : z - e.z();
-			if (d == -1 || d == -2) {
+			if ((d == -1 || d == -2) && Math.abs(along) <= lh + WIDEN) {
+				// the widening: 2 more blocks on this side, 5 high, granite floor at the level of the gravel
+				for (int y = TRACK_Y; y < TRACK_Y + 5; y++) col[y] = cell(AIR, 0);
+				col[BED_Y] = cell(GRANITE, 0);
+				if (d == -1) col[TRACK_Y + 5] = cell(ROOF_STEP, into);
 				// ledge: d=-1 walkway against the wall, d=-2 railing side
 				if (Math.abs(along) <= lh) {
 					col[TRACK_Y] = cell(GRANITE, 0);
@@ -508,15 +517,17 @@ public final class Level5Layout {
 				} else if (Math.abs(along) == lh + 1) {
 					col[TRACK_Y] = cell(STEP, along < 0 ? alongDir : (alongDir + 2) % 4);
 				}
-				// over the arrival door: one wall lamp
-				if (e.arrival() && d == -1 && along == 0) col[LAMP_Y] = cell(LAMP, (into + 2) % 4);
+				// over the arrival door: one wall lamp (above the heads of the players standing there)
+				if (e.arrival() && d == -1 && along == 0) col[LEDGE_WALK_Y + 2] = cell(LAMP, (into + 2) % 4);
 				continue;
 			}
+			// the gravel strip next to the widening: no roof step there, the roof runs on flat over the ledge
+			if (d == -3 && Math.abs(along) <= lh + WIDEN && kindOf(col[TRACK_Y + 5]) == ROOF_STEP) col[TRACK_Y + 5] = cell(GRANITE, 0);
 			if (d == 0 && along == 0) {
 				int lower = e.arrival() ? FIRE_LOWER : STAFF_LOWER, upper = e.arrival() ? FIRE_UPPER : STAFF_UPPER;
 				col[LEDGE_WALK_Y] = cell(lower, into);
 				col[LEDGE_WALK_Y + 1] = cell(upper, into);
-				if (!e.arrival()) col[LAMP_Y] = cell(EXIT_LIGHT, (into + 2) % 4);
+				if (!e.arrival()) col[LEDGE_WALK_Y + 2] = cell(EXIT_LIGHT, (into + 2) % 4);
 				continue;
 			}
 			if (e.arrival()) continue;
