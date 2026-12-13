@@ -24,21 +24,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
       - name: probe
+        shell: bash {0}
         run: |
-          ./gradlew compileJava --no-daemon -q || true
-          J=$(find ~/.gradle/caches/fabric-loom -name '*.jar' | grep -i "minecraft" | grep -iv sources | tr '\n' ':'); echo "$J" | tr ':' '\n'
-          j=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/minecraft-clientonly-deobf-26.3.jar
-          echo "=== light classes"; unzip -l "$j" | grep -i "light\|brightness" | awk '{print $4}'
-          for c in net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.block.ModelBlockRenderer net.minecraft.client.renderer.LightTexture; do echo "=== $c"; javap -p -cp "$J" $c | grep -i "light\|bright\|dirty\|static" ; done
-          for c in $(unzip -l "$j" | awk '{print $4}' | grep -i "BrightnessGetter\|LightCoords\|renderer/block/.*Light\|LightPipeline\|AmbientOcclusion" | sed 's/\.class$//; s#/#.#g'); do echo "=== $c"; javap -p -cp "$J" "$c"; done
-          echo "=== who calls getLightColor/getLightCoords"; mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" 'net/minecraft/client/renderer/**' && for f in $(grep -rl "getLightColor\|getLightCoords" net | head -40); do echo "$f"; done; cd -
+          ./gradlew compileJava --no-daemon -q
+          J=$(find ~/.gradle/caches/fabric-loom -name '*deobf*.jar' | grep -iv sources | tr '\n' ':')
+          j=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          c=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" 'net/*' && unzip -q -o "$c" 'net/*'
+          echo "=== light-ish classes"; find net -name '*.class' | grep -i "light\|bright" | grep -v '\$[0-9]' | sort
+          echo "=== refs to getLightCoords/getLightColor/getBrightness/LightLayer in client renderer"
+          for f in $(grep -rlE "getLightCoords|getLightColor|getBrightness|getRawBrightness|LightCoords" net/minecraft/client | sort); do echo "$f"; done
+          for k in net/minecraft/client/renderer/block/BlockModelLighter net/minecraft/world/level/BlockAndTintGetter net/minecraft/client/renderer/LevelRenderer; do echo "=== $k"; javap -p -cp . $k | grep -v lambda; done
+          for k in $(find net/minecraft/client -name '*.class' | grep -iE "LightCoords|Brightness|Lightmap|SectionCompiler|RenderSectionRegion|SectionRenderDispatcher.class|LevelRenderer.class" | sed 's/\.class$//'); do echo "=== $k"; javap -p -cp . "$k" | grep -v lambda | head -60; done
+          echo "=== BlockModelLighter invokes"; javap -c -p -cp . net/minecraft/client/renderer/block/BlockModelLighter | grep -E "invoke|^  [a-z].*\(" | sed 's/.*\/\/ //' | sort | uniq -c | sort -rn | head -60
+          echo "=== setSectionDirty"; grep -rlE "setSectionDirty|setBlocksDirty" net/minecraft/client | head
+          for k in $(grep -rlE "setSectionDirty" net/minecraft/client | sed 's/\.class$//' | head -3); do javap -p -cp . "$k" | grep -i dirty; done
+          echo "=== entity light"; javap -p -cp . net/minecraft/client/renderer/entity/EntityRenderer | grep -i light
+          cd /tmp
           echo "=== sodium"
           curl -s 'https://api.modrinth.com/v2/project/sodium/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D' | python3 -c "import json,sys; d=json.load(sys.stdin); [print(v['version_number'], v['files'][0]['url']) for v in d[:5]]" | tee /tmp/sod.txt
-          curl -s 'https://api.modrinth.com/v2/project/lambdynamiclights/version?game_versions=%5B%2226.3%22%5D' | python3 -c "import json,sys; d=json.load(sys.stdin); [print('LDL', v['version_number']) for v in d[:5]]"
-          u=$(head -1 /tmp/sod.txt | cut -d' ' -f2); curl -sL "$u" -o /tmp/sodium.jar; ls -la /tmp/sodium.jar
-          unzip -l /tmp/sodium.jar | awk '{print $4}' | grep -i "light" | head -60
-          for c in $(unzip -l /tmp/sodium.jar | awk '{print $4}' | grep -i "light/data/.*\.class$\|LevelSlice.class$\|ChunkBuildBuffers\|BlockRenderer.class$" | sed 's/\.class$//; s#/#.#g'); do echo "=== $c"; javap -p -cp "/tmp/sodium.jar:$J" "$c" | head -60; done
-          unzip -p /tmp/sodium.jar fabric.mod.json | head -40
+          curl -s 'https://api.modrinth.com/v2/project/sodium/version?loaders=%5B%22fabric%22%5D' | python3 -c "import json,sys; d=json.load(sys.stdin); [print('ANY', v['version_number'], v['game_versions'][-3:]) for v in d[:5]]"
+          curl -s 'https://api.modrinth.com/v2/project/lambdynamiclights/version' | python3 -c "import json,sys; d=json.load(sys.stdin); [print('LDL', v['version_number'], v['game_versions'][-3:]) for v in d[:5]]"
+          u=$(head -1 /tmp/sod.txt | cut -d' ' -f2); [ -n "$u" ] && curl -sL "$u" -o /tmp/sodium.jar && mkdir -p /tmp/s && cd /tmp/s && unzip -q -o /tmp/sodium.jar
+          find /tmp/s -name '*.jar' | head; for n in $(find /tmp/s -name '*.jar'); do unzip -q -o "$n" -d /tmp/s 2>/dev/null; done
+          find /tmp/s -name '*.class' | grep -i "light" | grep -v '\$[0-9]' | sort | head -80
+          for k in $(find /tmp/s -name '*.class' | grep -iE "light/data/[A-Za-z]*\.class$|LevelSlice\.class$|/BlockRenderer\.class$" | sed 's#^/tmp/s/##; s/\.class$//'); do echo "=== $k"; javap -p -cp "/tmp/s:/tmp/x" "$k" | head -70; done
+          echo "=== who reads world light in sodium"; grep -rlE "getBrightness|getLightEmission|LightLayer" /tmp/s --include=*.class | head -20
+          cat /tmp/s/fabric.mod.json | head -60
       - name: stop
         run: exit 1
       - name: build
