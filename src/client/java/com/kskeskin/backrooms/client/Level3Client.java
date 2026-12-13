@@ -26,6 +26,8 @@ public final class Level3Client {
 	private static boolean torch;
 	private static boolean siren;
 	private static boolean inRoom;
+	/** In the exit room the siren never winds down: once it sounds there it goes on until the next level. */
+	private static boolean roomSiren;
 	/** The green EXIT light over an exit door can be seen from this far (Kerem: 10) in the dark. */
 	public static final float EXIT_SIGHT = 10.0F;
 	/** Distance to an EXIT light in view (or -1), and the smoothed fog that lets it show through the dark. */
@@ -101,7 +103,9 @@ public final class Level3Client {
 			siren = false;
 			inRoom = false;
 		}
-		Level3SirenSound.tickSiren(client, inLevel3() && siren && !inRoom);
+		if (!inLevel3() || !inRoom) roomSiren = false;
+		else if (siren) roomSiren = true;
+		Level3SirenSound.tickSiren(client, inLevel3() && (siren || roomSiren));
 		if (!inLevel3() || lightsOn || inRoom) {
 			exitDistance = -1.0F;
 			exitFog = -1.0F;
