@@ -35,7 +35,8 @@ import com.kskeskin.backrooms.world.Level3Layout;
  *   <li>Lit (the tunnel lights are on, or a flashlight beam is on it) it is frozen solid, mid-step: it does not
  *       vanish, so you can walk up to it and look at it. A weak flashlight that wavers lets it move in the dim moments,
  *       and so do the off moments of the lights flickering before a power cut.</li>
- *   <li>In the dark it moves at {@link #SPEED} blocks a second. It hears players within {@link #HEARING} blocks and
+ *   <li>In the dark it moves at {@link #SPEED} blocks a second. It hears walking players within {@link #HEARING} blocks, running ones within
+ *       {@link #HEARING_SPRINT}, crouching ones not at all (only right next to it, {@link #CATCH_RANGE}), and
  *       goes for the nearest one; otherwise it wanders the tunnels: it walks a tunnel to its end and takes another
  *       one there (never straight back).</li>
  *   <li>While it can move it now and then weeps (4-5 s, heard {@link #CRY_RANGE} blocks away; never while anyone is
@@ -49,7 +50,9 @@ import com.kskeskin.backrooms.world.Level3Layout;
  */
 public class WeeperEntity extends PathfinderMob {
 	public static final double SPEED = 5.5 / 20.0;
-	public static final double HEARING = 25.0;
+	/** Hearing range (blocks): a walking player, a running one; a crouching one is only noticed within CATCH_RANGE. */
+	public static final double HEARING = 16.0;
+	public static final double HEARING_SPRINT = 28.0;
 	public static final double CRY_RANGE = 80.0;
 	/** It does not weep (and stops weeping) while anyone is this close. */
 	public static final double QUIET_RANGE = 15.0;
@@ -344,15 +347,22 @@ public class WeeperEntity extends PathfinderMob {
 		return false;
 	}
 
-	/** The nearest player it can hear (within HEARING blocks), not inside an exit room. */
+	/** How far away it hears this player: running is loud, walking less so, crouching only right next to it. */
+	private static double hearing(ServerPlayer p) {
+		if (p.isShiftKeyDown() || p.isCrouching()) return CATCH_RANGE;
+		return p.isSprinting() ? HEARING_SPRINT : HEARING;
+	}
+
+	/** The nearest player it can hear (see hearing), not inside an exit room. */
 	private ServerPlayer nearestHeard(ServerLevel level, Level3Layout layout) {
 		ServerPlayer best = null;
-		double bestD = HEARING * HEARING;
+		double bestD = Double.MAX_VALUE;
 		for (ServerPlayer p : level.players()) {
 			if (p.isSpectator() || p.isCreative() || !p.isAlive() || Level3.isBeingCaught(p)) continue;
 			if (layout.roomAt(p.getBlockX(), p.getBlockZ()) != null) continue;
 			double d = p.distanceToSqr(this);
-			if (d <= bestD) {
+			double r = hearing(p);
+			if (d <= r * r && d < bestD) {
 				bestD = d;
 				best = p;
 			}
