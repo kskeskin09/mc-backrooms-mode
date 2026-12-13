@@ -23,6 +23,24 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: probe
+        run: |
+          ./gradlew compileJava --no-daemon -q || true
+          J=$(find ~/.gradle/caches/fabric-loom -name '*.jar' | grep -i "minecraft" | grep -iv sources | tr '\n' ':'); echo "$J" | tr ':' '\n'
+          j=~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/26.3/minecraft-clientonly-deobf-26.3.jar
+          echo "=== light classes"; unzip -l "$j" | grep -i "light\|brightness" | awk '{print $4}'
+          for c in net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.block.ModelBlockRenderer net.minecraft.client.renderer.LightTexture; do echo "=== $c"; javap -p -cp "$J" $c | grep -i "light\|bright\|dirty\|static" ; done
+          for c in $(unzip -l "$j" | awk '{print $4}' | grep -i "BrightnessGetter\|LightCoords\|renderer/block/.*Light\|LightPipeline\|AmbientOcclusion" | sed 's/\.class$//; s#/#.#g'); do echo "=== $c"; javap -p -cp "$J" "$c"; done
+          echo "=== who calls getLightColor/getLightCoords"; mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" 'net/minecraft/client/renderer/**' && for f in $(grep -rl "getLightColor\|getLightCoords" net | head -40); do echo "$f"; done; cd -
+          echo "=== sodium"
+          curl -s 'https://api.modrinth.com/v2/project/sodium/version?game_versions=%5B%2226.3%22%5D&loaders=%5B%22fabric%22%5D' | python3 -c "import json,sys; d=json.load(sys.stdin); [print(v['version_number'], v['files'][0]['url']) for v in d[:5]]" | tee /tmp/sod.txt
+          curl -s 'https://api.modrinth.com/v2/project/lambdynamiclights/version?game_versions=%5B%2226.3%22%5D' | python3 -c "import json,sys; d=json.load(sys.stdin); [print('LDL', v['version_number']) for v in d[:5]]"
+          u=$(head -1 /tmp/sod.txt | cut -d' ' -f2); curl -sL "$u" -o /tmp/sodium.jar; ls -la /tmp/sodium.jar
+          unzip -l /tmp/sodium.jar | awk '{print $4}' | grep -i "light" | head -60
+          for c in $(unzip -l /tmp/sodium.jar | awk '{print $4}' | grep -i "light/data/.*\.class$\|LevelSlice.class$\|ChunkBuildBuffers\|BlockRenderer.class$" | sed 's/\.class$//; s#/#.#g'); do echo "=== $c"; javap -p -cp "/tmp/sodium.jar:$J" "$c" | head -60; done
+          unzip -p /tmp/sodium.jar fabric.mod.json | head -40
+      - name: stop
+        run: exit 1
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: upload jar
