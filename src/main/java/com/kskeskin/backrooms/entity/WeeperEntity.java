@@ -36,7 +36,8 @@ import com.kskeskin.backrooms.world.Level3Layout;
  *       vanish, so you can walk up to it and look at it. A weak flashlight that wavers lets it move in the dim moments,
  *       and so do the off moments of the lights flickering before a power cut.</li>
  *   <li>In the dark it moves at {@link #SPEED} blocks a second. It hears walking players within {@link #HEARING} blocks, running ones within
- *       {@link #HEARING_SPRINT}, crouching ones not at all (only right next to it, {@link #CATCH_RANGE}), and
+ *       {@link #HEARING_SPRINT}, sneaking ones within {@link #HEARING_SNEAK}, and players standing still not at all
+ *       (only right next to it, {@link #CATCH_RANGE}), and
  *       goes for the nearest one; otherwise it wanders the tunnels: it walks a tunnel to its end and takes another
  *       one there (never straight back).</li>
  *   <li>While it can move it now and then weeps (4-5 s, heard {@link #CRY_RANGE} blocks away; never while anyone is
@@ -50,9 +51,10 @@ import com.kskeskin.backrooms.world.Level3Layout;
  */
 public class WeeperEntity extends PathfinderMob {
 	public static final double SPEED = 5.5 / 20.0;
-	/** Hearing range (blocks): a walking player, a running one; a crouching one is only noticed within CATCH_RANGE. */
+	/** Hearing range (blocks): walking, running, sneaking. Someone standing still is only noticed within CATCH_RANGE. */
 	public static final double HEARING = 16.0;
 	public static final double HEARING_SPRINT = 28.0;
+	public static final double HEARING_SNEAK = 8.0;
 	public static final double CRY_RANGE = 80.0;
 	/** It does not weep (and stops weeping) while anyone is this close. */
 	public static final double QUIET_RANGE = 15.0;
@@ -347,9 +349,10 @@ public class WeeperEntity extends PathfinderMob {
 		return false;
 	}
 
-	/** How far away it hears this player: running is loud, walking less so, crouching only right next to it. */
+	/** How far away it hears this player: running is loud, walking less so, sneaking quiet, standing still silent. */
 	private static double hearing(ServerPlayer p) {
-		if (p.isShiftKeyDown() || p.isCrouching()) return CATCH_RANGE;
+		if (!Level3.isMoving(p)) return CATCH_RANGE;
+		if (p.isShiftKeyDown() || p.isCrouching()) return HEARING_SNEAK;
 		return p.isSprinting() ? HEARING_SPRINT : HEARING;
 	}
 

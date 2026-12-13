@@ -241,6 +241,7 @@ public final class Level3 {
 			if (Backrooms.isInLevel3(p) && !p.isSpectator() && p.isAlive()) inLevel.add(p);
 		}
 		int now = server.getTickCount();
+		trackMovement(inLevel, now);
 
 		power(server, level, inLevel);
 		sendState(server, level);
@@ -251,6 +252,34 @@ public final class Level3 {
 			if (lightsOn && !DARK_LAMPS.isEmpty()) applyLamps(level, inLevel, true, true);
 		}
 		if (now % 4 == 0) exits(server, level, inLevel);
+	}
+
+	/** Where each player was last tick, and the last tick they moved (the Weeping can't hear someone standing still). */
+	private static final Map<UUID, double[]> LAST_POS = new HashMap<>();
+	private static final Map<UUID, Integer> LAST_MOVED = new HashMap<>();
+	private static int trackedTick;
+
+	private static void trackMovement(List<ServerPlayer> inLevel, int now) {
+		trackedTick = now;
+		Set<UUID> present = new HashSet<>();
+		for (ServerPlayer p : inLevel) {
+			UUID id = p.getUUID();
+			present.add(id);
+			double[] last = LAST_POS.get(id);
+			if (last != null) {
+				double dx = p.getX() - last[0], dz = p.getZ() - last[1], dy = p.getY() - last[2];
+				if (dx * dx + dz * dz + dy * dy > 0.01 * 0.01) LAST_MOVED.put(id, now);
+			}
+			LAST_POS.put(id, new double[]{p.getX(), p.getZ(), p.getY()});
+		}
+		LAST_POS.keySet().retainAll(present);
+		LAST_MOVED.keySet().retainAll(present);
+	}
+
+	/** Did this player move within the last half second? (Turning the head doesn't count.) */
+	public static boolean isMoving(ServerPlayer p) {
+		Integer t = LAST_MOVED.get(p.getUUID());
+		return t != null && trackedTick - t <= 10;
 	}
 
 	// ---------------------------------------------------------------- power cuts
