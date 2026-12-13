@@ -151,5 +151,13 @@
       }
     ],
     "subtitle": "subtitles.backrooms.weeper_scream"
+  },
+  "station_announce": {
+    "sounds": [
+      "backrooms:station_announce_1",
+      "backrooms:station_announce_2",
+      "backrooms:station_announce_3"
+    ],
+    "subtitle": "subtitles.backrooms.station_announce"
   }
 }

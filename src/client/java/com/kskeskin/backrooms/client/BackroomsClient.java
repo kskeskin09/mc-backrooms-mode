@@ -109,6 +109,12 @@ public class BackroomsClient implements ClientModInitializer {
 		// the hum: always in Level 0; in Level 3 only while the lights are on (it dies with them)
 		HumSoundInstance.tickAmbience(client, inLevel0 || (inLevel3 && Level3Client.lightsOn() && !Level3Client.inExitRoom()));
 		DripAmbience.tick(client, inLevel1);
+		StationAnnouncements.tick(client, inLevel4);
+		// Level 4: it pours all the time, as hard as rain gets, never a storm (Kerem)
+		if (inLevel4) {
+			client.level.setRainLevel(1.0F);
+			client.level.setThunderLevel(0.0F);
+		}
 		SirenSoundInstance.tickSiren(client, inLevel2);
 	}
 }
