@@ -105,9 +105,9 @@ public final class Flashlight {
 				net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.95F + RANDOM.nextFloat() * 0.1F);
 	}
 
-	/** A short note where the x/n counter shows (it fades away by itself). */
+	/** A short note where the x/n counter shows (it fades away by itself). On/off replace each other at once. */
 	private static void tell(ServerPlayer player, String key) {
-		Notices.translated(player, key);
+		Notices.send(player, net.minecraft.network.chat.Component.translatable(key), "flashlight");
 	}
 
 	/** Switched off: it stays off until switched on again. */
