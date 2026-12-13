@@ -86,8 +86,8 @@ public final class Level3 {
 	private static final Random RANDOM = new Random();
 
 	private enum Phase { ON, SIREN, OFF, RESTORE }
-	/** The air-raid siren starts this long before the lights go out. */
-	private static final int SIREN_LEAD = 60;
+	/** The air-raid siren starts this long after the lights go out (Kerem: lights first, siren 0.5 s later). */
+	private static final int SIREN_DELAY = 10;
 	/** The siren is sounding (from the warning until the power is back). */
 	private static boolean siren;
 
@@ -304,18 +304,18 @@ public final class Level3 {
 		switch (phase) {
 			case ON -> {
 				if (--phaseLeft > 0) return;
-				// the air-raid siren starts, the lights are still on for a moment
+				// "pat": everything goes dark first ...
 				phase = Phase.SIREN;
-				phaseLeft = SIREN_LEAD;
-				siren = true;
+				phaseLeft = SIREN_DELAY;
+				setLights(level, inLevel, false);
+				sound(level, inLevel, "backrooms:power_cut", 1.0F, false);
 			}
 			case SIREN -> {
 				if (--phaseLeft > 0) return;
-				// "pat": everything goes dark, the siren goes on
+				// ... and half a second later the air-raid siren starts, until the power is back
 				phase = Phase.OFF;
 				phaseLeft = seconds(20, 6, 10, 40);
-				setLights(level, inLevel, false);
-				sound(level, inLevel, "backrooms:power_cut", 1.0F, false);
+				siren = true;
 			}
 			case OFF -> {
 				if (--phaseLeft > 0) {

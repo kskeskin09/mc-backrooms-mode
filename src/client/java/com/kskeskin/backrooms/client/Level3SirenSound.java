@@ -9,7 +9,7 @@ import com.kskeskin.backrooms.ModSounds;
 import com.kskeskin.backrooms.event.Backrooms;
 
 /**
- * The Level 3 air-raid siren: starts 3 s before a power cut and goes on until the power is back. It comes from
+ * The Level 3 air-raid siren: starts half a second after the lights go out and goes on until the power is back. It comes from
  * nowhere in particular, equally loud everywhere in the shelter.
  */
 public class Level3SirenSound extends AbstractTickableSoundInstance {
