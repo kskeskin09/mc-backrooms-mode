@@ -7,6 +7,7 @@ public final class LayoutHolder {
 	private static volatile Level2City level2 = new Level2City(0L);
 	private static volatile Level3Layout level3 = new Level3Layout(0L);
 	private static volatile Level4Layout level4 = new Level4Layout(0L);
+	private static volatile Level5Layout level5 = new Level5Layout(0L);
 
 	private LayoutHolder() {
 	}
@@ -29,6 +30,14 @@ public final class LayoutHolder {
 
 	public static Level4Layout level4() {
 		return level4;
+	}
+
+	public static Level5Layout level5() {
+		return level5;
+	}
+
+	public static void setLevel5Seed(long seed) {
+		if (level5.seed() != seed) level5 = new Level5Layout(seed);
 	}
 
 	public static void setLevel4Seed(long seed) {

@@ -33,10 +33,12 @@ public class FogRendererMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void backrooms$setupFog(Camera camera, int renderDistance, DeltaTracker deltaTracker, float darkness, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
 		backrooms$darken(cir.getReturnValue());
+		com.kskeskin.backrooms.client.GhostTrainClient.fog(cir.getReturnValue());
 	}
 
 	@Inject(method = "updateBuffer(Lnet/minecraft/client/renderer/fog/FogData;)V", at = @At("HEAD"))
 	private void backrooms$updateBuffer(FogData data, CallbackInfo ci) {
 		backrooms$darken(data);
+		com.kskeskin.backrooms.client.GhostTrainClient.fog(data);
 	}
 }

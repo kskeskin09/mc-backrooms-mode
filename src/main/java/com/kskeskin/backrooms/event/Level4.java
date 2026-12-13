@@ -33,7 +33,7 @@ import com.kskeskin.backrooms.world.Level4Layout;
  *       the wall, looking down the line. None of the STAFF doors ever open.</li>
  *   <li><b>Exit:</b> one overpass in each direction has a fire door at one end of its upper floor. Whoever opens it
  *       first chooses it for everyone ("x bir çıkış buldu"). Behind it a bright corridor: x/n; when the last one is in,
- *       the door shuts by itself and locks, and the second door opens. Level 5 does not exist yet.</li>
+ *       the door shuts by itself and locks, and the second door opens. Through it: Level 5.</li>
  * </ul>
  */
 public final class Level4 {
@@ -155,16 +155,14 @@ public final class Level4 {
 		SHOWING_COUNTER.addAll(now);
 	}
 
-	/** Through the open door at the bottom of the stairs: Level 5 is not there yet. */
+	/** Through the open (red fire) door at the bottom of the stairs: on to Level 5, one by one. */
 	private static void atBottomDoor(MinecraftServer server, Level4Layout.Exit e, ServerPlayer p) {
 		int[] b = e.bottomDoor(), c = e.beyondBottomDoor();
 		boolean there = (p.getBlockX() == b[0] && p.getBlockZ() == b[2]) || (p.getBlockX() == c[0] && p.getBlockZ() == c[2]);
 		if (!there || Math.abs(p.getBlockY() - b[1]) > 1) return;
-		int now = server.getTickCount();
-		Integer last = TOLD_SOON.get(p.getUUID());
-		if (last != null && now - last < 100) return;
-		TOLD_SOON.put(p.getUUID(), now);
-		Notices.translated(p, "backrooms.level5.soon");
+		ServerLevel l4 = server.getLevel(Backrooms.LEVEL_4);
+		if (l4 == null || !isLocked(l4, doorPos(e))) return;
+		Level5.arrive(server, p);
 	}
 
 	// ---------------------------------------------------------------- testing

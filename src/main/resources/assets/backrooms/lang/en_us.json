@@ -67,5 +67,10 @@
   "block.backrooms.station_sign": "Track Sign",
   "block.backrooms.station_clock": "Platform Clock",
   "block.backrooms.roller_shutter": "Roller Shutter",
-  "block.backrooms.ticket_gate": "Ticket Gate"
+  "block.backrooms.ticket_gate": "Ticket Gate",
+  "block.backrooms.metro_lamp": "Tunnel Wall Lamp",
+  "block.backrooms.metro_exit_light": "Tunnel Exit Light",
+  "backrooms.level6.soon": "There is nothing behind this door yet... (Level 6 is coming)",
+  "subtitles.backrooms.ghost_train": "A train is coming",
+  "subtitles.backrooms.distant_train": "A train in the distance"
 }

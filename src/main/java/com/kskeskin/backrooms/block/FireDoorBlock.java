@@ -37,7 +37,8 @@ public class FireDoorBlock extends DoorBlock {
 		boolean canOpen = server.dimension() == Backrooms.LEVEL_1 ? Stairwell.canOpen(server, lower)
 				: server.dimension() == Backrooms.LEVEL_2 ? Level2.canOpen(server, lower)
 				: server.dimension() == Backrooms.LEVEL_3 ? com.kskeskin.backrooms.event.Level3.canOpen(server, lower)
-				: server.dimension() == Backrooms.LEVEL_4 && com.kskeskin.backrooms.event.Level4.canOpen(server, lower);
+				: server.dimension() == Backrooms.LEVEL_4 ? com.kskeskin.backrooms.event.Level4.canOpen(server, lower)
+				: server.dimension() == Backrooms.LEVEL_5 && com.kskeskin.backrooms.event.Level5.canOpen(server, lower);
 		if (canOpen) {
 			if (!isOpen(state)) {
 				setOpen(player, level, state, pos, true);
@@ -45,12 +46,15 @@ public class FireDoorBlock extends DoorBlock {
 				boolean first = server.dimension() == Backrooms.LEVEL_1 ? Stairwell.isTopDoor(lower)
 						: server.dimension() == Backrooms.LEVEL_2 ? Level2.isTopDoor(lower)
 						: server.dimension() == Backrooms.LEVEL_4 ? com.kskeskin.backrooms.event.Level4.isTopDoor(lower)
+						: server.dimension() == Backrooms.LEVEL_5 ? com.kskeskin.backrooms.event.Level5.isTopDoor(lower)
 						: com.kskeskin.backrooms.event.Level3.isTopDoor(lower);
 				if (first && player instanceof net.minecraft.server.level.ServerPlayer sp) Backrooms.claimExit(server.getServer(), server, lower, sp);
 			}
 		} else {
 			// Level 4's STAFF doors are nothing to do with us: no note there (Kerem)
 			boolean staff = server.dimension() == Backrooms.LEVEL_4 && state.is(com.kskeskin.backrooms.ModBlocks.STAFF_DOOR);
+			// Level 5: the red door the group came through is just shut behind them (no note)
+			if (server.dimension() == Backrooms.LEVEL_5 && state.is(com.kskeskin.backrooms.ModBlocks.FIRE_DOOR)) staff = true;
 			if (!staff && player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "block.backrooms.exit_door.locked");
 			SilentCommands.run(server.getServer(), "playsound minecraft:block.iron_door.close block " + player.getStringUUID()
 					+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.5 1.4");

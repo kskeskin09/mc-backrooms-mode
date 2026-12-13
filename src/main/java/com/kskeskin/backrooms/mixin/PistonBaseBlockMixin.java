@@ -17,6 +17,6 @@ import com.kskeskin.backrooms.event.Backrooms;
 public abstract class PistonBaseBlockMixin {
 	@Inject(method = "checkIfExtend", at = @At("HEAD"), cancellable = true)
 	private void backrooms$frozenInLevel2(Level level, BlockPos pos, BlockState state, CallbackInfo ci) {
-		if ((level.dimension() == Backrooms.LEVEL_2 || level.dimension() == Backrooms.LEVEL_4)) ci.cancel();
+		if ((level.dimension() == Backrooms.LEVEL_2 || level.dimension() == Backrooms.LEVEL_4 || level.dimension() == Backrooms.LEVEL_5)) ci.cancel();
 	}
 }

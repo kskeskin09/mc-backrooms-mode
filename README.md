@@ -15,6 +15,15 @@ into the void) and every player wakes up somewhere in **Level 0**.
 * Nothing can be broken in Level 0.
 * Rare **exit doors** are hidden in the walls (locked for now; they will lead to Level 1).
 
+## Level 5 (metro tunnels)
+* Endless granite metro tunnels (`Level5Layout.java`): ~400 block tunnels on a jittered grid, most junctions forks or
+  crossings, some tunnels bend gently. Gravel bed, dark oak sleepers, anvil rails, caged wall lamps with dim reddish
+  light (dimension `block_light_tint`), dirty white fog. No creatures.
+* Arrival: out of Level 4's red fire door onto a ledge. Exits: STAFF doors with a green EXIT light on a ledge, about
+  1 in 11 straight tunnels, none within 400 blocks of the arrival (estimated median ~20 min of exploring).
+* Ghost trains: every 4-8 minutes a headlight comes out of the fog with a rising train noise and vanishes at its
+  loudest; distant trains rumble now and then. `/backrooms debug train` starts one.
+
 ## Commands (op)
 * `/backrooms collapse` - trigger the collapse now
 * `/backrooms enter` - go straight to Level 0

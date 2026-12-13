@@ -32,6 +32,7 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.CaughtPayload.TYPE, (payload, context) -> CaughtOverlay.receive(payload));
 		com.kskeskin.backrooms.entity.WeeperEntity.voiceChanged = WeeperVoice::changed;
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, (payload, context) -> Level3Client.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.GhostTrainPayload.TYPE, (payload, context) -> GhostTrainClient.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.FlashlightStatePayload.TYPE, (payload, context) -> FlashlightLight.receive(payload));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.WEEPER,
 				com.kskeskin.backrooms.client.render.WeeperRenderer::new);
@@ -100,7 +101,8 @@ public class BackroomsClient implements ClientModInitializer {
 		boolean inLevel2 = dim == Backrooms.LEVEL_2;
 		boolean inLevel3 = dim == Backrooms.LEVEL_3;
 		boolean inLevel4 = dim == Backrooms.LEVEL_4;
-		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || inLevel4 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
+		boolean inLevel5 = dim == Backrooms.LEVEL_5;
+		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || inLevel4 || inLevel5 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
 		if (!inLevel0 && !client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
 		lastDimension = dim;
 
@@ -112,6 +114,8 @@ public class BackroomsClient implements ClientModInitializer {
 		HumSoundInstance.tickAmbience(client, inLevel0 || (inLevel3 && Level3Client.lightsOn() && !Level3Client.inExitRoom()));
 		DripAmbience.tick(client, inLevel1);
 		StationAnnouncements.tick(client, inLevel4);
+		DistantTrains.tick(client, inLevel5);
+		GhostTrainClient.tick(client);
 		// Level 4: it pours all the time, as hard as rain gets, never a storm (Kerem)
 		if (inLevel4) {
 			client.level.setRainLevel(1.0F);
