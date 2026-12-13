@@ -253,10 +253,12 @@ public class WeeperEntity extends PathfinderMob {
 		}
 	}
 
-	/** Holding a player. If the lights come on (or someone else's flashlight hits it), the player is free. */
+	/**
+	 * Holding a player. Nothing stops it now (Kerem): the lights come on the moment it catches someone and it keeps
+	 * going in the light and in any beam, so the victim sees its face.
+	 */
 	private void catching(ServerLevel level) {
-		boolean lit = Level3.lightsOn() || litByFlashlight(level, victim);
-		if (lit || victim.isRemoved() || !victim.isAlive() || victim.level() != level) {
+		if (victim.isRemoved() || !victim.isAlive() || victim.level() != level) {
 			setFrozen(true);
 			setVoice(VOICE_NONE);
 			Level3.rescue(level.getServer(), victim, this);

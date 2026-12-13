@@ -400,7 +400,9 @@ public final class Level5Layout {
 	/** Cell kinds (low 2 bits of a cell = direction 0 N, 1 E, 2 S, 3 W). */
 	public static final int AIR = 0, STONE = 1, GRAVEL = 2, GRANITE = 3, RAIL = 4, SLEEPER = 5, PLANK = 6, BARS = 7,
 			STEP = 8, ROOF_STEP = 9, LAMP = 10, EXIT_LIGHT = 11, STAFF_LOWER = 12, STAFF_UPPER = 13, FIRE_LOWER = 14,
-			FIRE_UPPER = 15, ROOM_LIGHT = 16;
+			FIRE_UPPER = 15, ROOM_LIGHT = 16,
+			/** An invisible weak light in the middle of the tunnel (Kerem: the lamps should light it as far as the rails). */
+			FILL_LIGHT = 17;
 
 	public static int cell(int kind, int dir) {
 		return kind << 2 | dir;
@@ -473,6 +475,12 @@ public final class Level5Layout {
 	/** Wall lamps: on both walls, every LAMP_STEP, the two walls half a step apart; none near junctions or doors. */
 	private void lamp(Pass p, int x, int z, int[] col) {
 		int side = p.off() == HALF ? 1 : p.off() == -HALF ? -1 : 0;
+		if (side == 0 && p.off() == 0 && toJunction(p) >= HALF + 4 && Math.floorMod(p.along(), LAMP_STEP / 2) == 0
+				&& kindOf(col[LAMP_Y]) == AIR) {
+			// weak fill light over the rails, level with the lamps: the light reaches far but stays faint
+			col[LAMP_Y] = cell(FILL_LIGHT, 0);
+			return;
+		}
 		if (side == 0 || toJunction(p) < HALF + 4) return;
 		if (Math.floorMod(p.along() - (side > 0 ? LAMP_STEP / 2 : 0), LAMP_STEP) != 0) return;
 		if (side < 0) {

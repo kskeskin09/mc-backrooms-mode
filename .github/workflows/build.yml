@@ -23,6 +23,21 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: probe
+        shell: bash {0}
+        run: |
+          ./gradlew compileJava --no-daemon -q
+          j=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          c=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" 'net/*' && unzip -q -o "$c" 'net/*'
+          echo "=== Camera"; javap -p -cp . net/minecraft/client/Camera | grep -v lambda
+          echo "=== GameRenderer"; javap -p -cp . net/minecraft/client/renderer/GameRenderer | grep -v lambda
+          echo "=== bob"; javap -c -p -cp . net/minecraft/client/renderer/GameRenderer | grep -E "^  [a-z].*(bob|renderLevel|extract).*\(|invoke.*(bob|Camera|rotat|mul|Axis)" | head -60
+          echo "=== CameraRenderState"; for k in $(find net -name 'CameraRenderState*.class' | sed 's/.class$//'); do javap -p -cp . $k; done
+          echo "=== post"; find net -iname '*PostChain*' -o -iname '*blur*' | head; ls /tmp/x/assets 2>/dev/null | head
+          unzip -l "$j" | grep -iE "post_effect|shaders/post" | head -30
+      - name: stop
+        run: exit 1
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: client model check

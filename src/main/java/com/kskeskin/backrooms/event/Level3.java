@@ -494,6 +494,16 @@ public final class Level3 {
 	public static void startCatch(MinecraftServer server, ServerPlayer p, WeeperEntity by) {
 		CATCHES.put(p.getUUID(), p.position());
 		setHeld(p, true);
+		// the power comes back on at once and the siren stops (Kerem): the victim gets to see it
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_3);
+		if (level != null && (!lightsOn || siren || phase != Phase.ON)) {
+			List<ServerPlayer> inLevel = new ArrayList<>();
+			for (ServerPlayer q : server.getPlayerList().getPlayers()) if (q.level() == level) inLevel.add(q);
+			siren = false;
+			phase = Phase.ON;
+			phaseLeft = seconds(60, 15, 30, 100);
+			setLights(level, inLevel, true);
+		}
 		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.START, by.getId()));
 	}
 
