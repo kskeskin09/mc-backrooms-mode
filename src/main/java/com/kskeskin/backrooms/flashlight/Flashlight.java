@@ -35,7 +35,7 @@ import com.kskeskin.backrooms.event.Notices;
  * <ul>
  *   <li>Held in either hand and switched on, it shines where the player looks: a cone of light spots that fade
  *       over {@link #RANGE} blocks (invisible light blocks placed where the rays hit). Nothing lights up around the player. Pointed into open
- *       space (nothing within range) the air out there still glows faintly.</li>
+ *       space (nothing within range) the air out there lights up about as much.</li>
  *   <li>It runs on the battery with the least charge left in the inventory; an empty battery is used up and the
  *       next one takes over. One battery = 150 s switched on.</li>
  *   <li>Below 20 % the light now and then (about 3 times a minute) wavers for 1-2 s: dims, comes back.</li>
@@ -264,10 +264,11 @@ public final class Flashlight {
 			Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
 			BlockHitResult hit = lvl.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
 			if (hit.getType() != HitResult.Type.BLOCK) {
-				// shining into open space: the air out there glows faintly (centre ray only)
-				if (weaker == 0 && !dim) {
-					want.merge(BlockPos.containing(eye.add(dir.scale(RANGE * 0.45))), 4, Math::max);
-					want.merge(BlockPos.containing(eye.add(dir.scale(RANGE * 0.85))), 3, Math::max);
+				// shining into open space: the air out there lights up about as much as a wall at that distance would
+				for (double f : new double[]{0.45, 0.85}) {
+					double d = RANGE * f;
+					int lv = (int) Math.round(12 - 0.35 * d) - weaker - (dim ? 6 : 0);
+					if (lv >= 1) want.merge(BlockPos.containing(eye.add(dir.scale(d))), Math.min(15, lv), Math::max);
 				}
 				return;
 			}

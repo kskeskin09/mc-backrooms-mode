@@ -50,7 +50,7 @@ import com.kskeskin.backrooms.world.Level3Layout;
  * It never takes damage, can't be pushed, and is not saved with the world (Level3 keeps track of where it is).
  */
 public class WeeperEntity extends PathfinderMob {
-	public static final double SPEED = 5.5 / 20.0;
+	public static final double SPEED = 6.0 / 20.0;   // a bit faster than sprinting (5.6): only sprint-jumping gets away
 	/** Hearing range (blocks): walking, running, sneaking. Someone standing still is only noticed within CATCH_RANGE. */
 	public static final double HEARING = 16.0;
 	public static final double HEARING_SPRINT = 28.0;
