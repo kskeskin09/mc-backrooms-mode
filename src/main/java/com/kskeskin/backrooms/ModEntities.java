@@ -17,8 +17,8 @@ public final class ModEntities {
 	/** Level 3's entity (see WeeperEntity). */
 	public static final EntityType<WeeperEntity> WEEPER = Registry.register(BuiltInRegistries.ENTITY_TYPE, WEEPER_KEY,
 			EntityType.Builder.<WeeperEntity>of(WeeperEntity::new, MobCategory.MISC)
-					.sized(0.6F, 1.95F)
-					.eyeHeight(1.74F)
+					.sized(0.7F, 2.95F)   // 3 blocks tall (Kerem)
+					.eyeHeight(2.6F)
 					.clientTrackingRange(10)
 					.noLootTable()
 					.build(WEEPER_KEY));
