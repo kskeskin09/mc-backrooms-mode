@@ -36,7 +36,7 @@ import com.kskeskin.backrooms.net.FlashlightStatePayload;
  * </ul>
  */
 public final class Flashlight {
-	public static final int RANGE = 20;
+	public static final int RANGE = 32;   // Kerem: further
 	private static final Random RANDOM = new Random();
 	private static final Map<UUID, Beam> BEAMS = new HashMap<>();
 	private static final Set<UUID> ON = new HashSet<>();

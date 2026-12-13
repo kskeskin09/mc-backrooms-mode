@@ -81,13 +81,17 @@ public final class LevelTransition {
 		if (level0 == null) return;
 		List<ServerPlayer> inLevel = new ArrayList<>();
 		List<ServerPlayer> inside = new ArrayList<>();
+		BlockPos door = null;
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (!Backrooms.isInLevel0(p) || p.isSpectator() || !p.isAlive()) continue;
 			inLevel.add(p);
 			if (!inWhiteRoom(p)) continue;
 			// everybody leaves through the same door: the first room somebody steps into
 			int[] d = LayoutHolder.get().exitDoor(p.getBlockX(), p.getBlockZ());
-			if (d != null && Backrooms.claimExit(server, level0, new BlockPos(d[0], Level0ChunkGenerator.FLOOR_Y + 1, d[1]), p)) inside.add(p);
+			if (d != null && Backrooms.claimExit(server, level0, new BlockPos(d[0], Level0ChunkGenerator.FLOOR_Y + 1, d[1]), p)) {
+				inside.add(p);
+				door = new BlockPos(d[0], Level0ChunkGenerator.FLOOR_Y + 1, d[1]);
+			}
 		}
 
 		// counter for the people waiting in the room; cleared for whoever walks out
@@ -108,8 +112,31 @@ public final class LevelTransition {
 
 		if (!inside.isEmpty() && inside.size() == inLevel.size()) {
 			level0.removeAttached(ModAttachments.CHOSEN_EXIT);
+			// like every other level (Kerem): once the last one is in, the door swings shut and stays locked
+			if (door != null) lock(level0, door);
 			start(server, inside);
 		}
+	}
+
+	/** Shuts the exit door (lower half at {@code lower}) without a sound and locks it for good. */
+	private static void lock(ServerLevel level, BlockPos lower) {
+		java.util.List<BlockPos> locked = new ArrayList<>();
+		java.util.List<BlockPos> old = level.getAttached(ModAttachments.LOCKED_STAIRWELLS);
+		if (old != null) locked.addAll(old);
+		locked.add(lower);
+		level.setAttached(ModAttachments.LOCKED_STAIRWELLS, locked);
+		for (BlockPos at : new BlockPos[]{lower, lower.above()}) {
+			net.minecraft.world.level.block.state.BlockState st = level.getBlockState(at);
+			if (st.getBlock() instanceof com.kskeskin.backrooms.block.ExitDoorBlock && st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) {
+				level.setBlock(at, st.setValue(net.minecraft.world.level.block.DoorBlock.OPEN, false), 2);
+			}
+		}
+	}
+
+	/** Has this Level 0 exit door (lower half) been locked behind the players? */
+	public static boolean isLocked(ServerLevel level, BlockPos lower) {
+		java.util.List<BlockPos> locked = level.getAttached(ModAttachments.LOCKED_STAIRWELLS);
+		return locked != null && locked.contains(lower);
 	}
 
 	private static void start(MinecraftServer server, List<ServerPlayer> players) {

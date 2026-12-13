@@ -35,8 +35,8 @@ import com.kskeskin.backrooms.net.FlashlightStatePayload;
  */
 public final class FlashlightLight {
 	/** Light level of a spot right in front of the lens, and how much it loses per block of beam. */
-	private static final float LEVEL_NEAR = 12.0F;
-	private static final float LOSS_PER_BLOCK = 0.35F;
+	private static final float LEVEL_NEAR = 15.0F;
+	private static final float LOSS_PER_BLOCK = 0.25F;
 	/** The ring of rays around the centre one: degrees off the centre, levels weaker. */
 	private static final float RING_ANGLE = 8.0F;
 	private static final float RING_WEAKER = 2.0F;
@@ -71,7 +71,66 @@ public final class FlashlightLight {
 	public static int blockLight(BlockPos pos) {
 		Long2ByteOpenHashMap map = light;
 		if (map.isEmpty()) return 0;
-		return map.get(pos.asLong());
+		int v = map.get(pos.asLong());
+		if (v > 0) hookHits++;
+		return v;
+	}
+
+	// ---------------------------------------------------------------- fallback
+	// If the renderer never asks LightCoordsUtil (some renderer / shader setups light the chunks their own way), the
+	// beam is shown with real light blocks instead, placed only here on the client, in the air where the beams land.
+	private static volatile int hookHits;
+	private static long litSince;
+	private static boolean fallback;
+	private static long lastLog;
+	private static final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap PLACED = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+
+	private static void checkHook(ClientLevel level, long now) {
+		if (light.isEmpty()) {
+			litSince = 0;
+		} else if (litSince == 0) {
+			litSince = now;
+		} else if (!fallback && hookHits == 0 && now - litSince > 2_000_000_000L) {
+			fallback = true;
+			com.kskeskin.backrooms.BackroomsMod.LOGGER.warn("Flashlight: the renderer doesn't use LightCoordsUtil here; using client light blocks");
+		}
+		if (now - lastLog > 10_000_000_000L && !light.isEmpty()) {
+			lastLog = now;
+			com.kskeskin.backrooms.BackroomsMod.LOGGER.info("Flashlight: {} blocks lit, hook hits {}, fallback {}", light.size(), hookHits, fallback);
+		}
+	}
+
+	/** Fallback: one light block per spot, in the air cell where the beam lands. */
+	private static void placeLights(ClientLevel level, List<float[]> spots) {
+		it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap want = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+		if (fallback) {
+			for (float[] s : spots) {
+				long k = BlockPos.asLong((int) s[4], (int) s[5], (int) s[6]);
+				int v = Math.max(1, Math.min(15, Math.round(s[3])));
+				if (v > want.get(k)) want.put(k, v);
+			}
+		}
+		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+		for (it.unimi.dsi.fastutil.longs.Long2IntMap.Entry e : PLACED.long2IntEntrySet()) {
+			if (want.get(e.getLongKey()) == e.getIntValue()) continue;
+			m.set(e.getLongKey());
+			if (level.getBlockState(m).is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+				level.setBlock(m, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+			}
+		}
+		it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap placed = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+		for (it.unimi.dsi.fastutil.longs.Long2IntMap.Entry e : want.long2IntEntrySet()) {
+			m.set(e.getLongKey());
+			net.minecraft.world.level.block.state.BlockState st = level.getBlockState(m);
+			if (!st.isAir() && !st.is(net.minecraft.world.level.block.Blocks.LIGHT)) continue;
+			if (PLACED.get(e.getLongKey()) != e.getIntValue() || !st.is(net.minecraft.world.level.block.Blocks.LIGHT)) {
+				level.setBlock(m, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.LightBlock.LEVEL, e.getIntValue()), 3);
+			}
+			placed.put(e.getLongKey(), e.getIntValue());
+		}
+		PLACED.clear();
+		PLACED.putAll(placed);
 	}
 
 	/** Every client tick: the sway of each shining player's beam (same as the server's). */
@@ -83,6 +142,7 @@ public final class FlashlightLight {
 			light = EMPTY;
 			lastSpots = new float[0];
 			lastDimension = null;
+			PLACED.clear();
 			return;
 		}
 		if (lastDimension != level.dimension()) {
@@ -90,6 +150,7 @@ public final class FlashlightLight {
 			if (lastDimension != null) STATES.clear();
 			lastDimension = level.dimension();
 			light = EMPTY;
+			PLACED.clear();
 			lastSpots = new float[0];
 		}
 		SWAYS.keySet().removeIf(id -> !STATES.containsKey((int) id));
@@ -112,7 +173,7 @@ public final class FlashlightLight {
 	private static void update(Minecraft client, float partial, boolean frame) {
 		ClientLevel level = client.level;
 		if (level == null) return;
-		if (STATES.isEmpty() && light.isEmpty()) return;
+		if (STATES.isEmpty() && light.isEmpty() && PLACED.isEmpty()) return;
 		// at most ~120 times a second (it is only redone when a beam really moved)
 		long now = System.nanoTime();
 		if (frame && now - lastCompute < 8_000_000L) return;
@@ -132,6 +193,8 @@ public final class FlashlightLight {
 				ray(level, p, eye, yaw + (float) (RING_ANGLE * Math.cos(a)), pitch + (float) (RING_ANGLE * Math.sin(a)), RING_WEAKER + dim, spots);
 			}
 		}
+		checkHook(level, now);
+		if (fallback || !PLACED.isEmpty()) placeLights(level, spots);
 		float[] flat = new float[spots.size() * 7];
 		for (int i = 0; i < spots.size(); i++) System.arraycopy(spots.get(i), 0, flat, i * 7, 7);
 		if (same(flat, lastSpots)) return;

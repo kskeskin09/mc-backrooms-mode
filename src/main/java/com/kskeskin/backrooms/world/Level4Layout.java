@@ -101,7 +101,8 @@ public final class Level4Layout {
 	public static final int EXIT_DOOR_ROW = 6;
 
 	/** Spacing of things along the platform. */
-	public static final int COLUMN_EVERY = 10, BENCH_EVERY = 10, SIGN_EVERY = 30, CLOCK_EVERY = 60, LAMP_EVERY = 5, POLE_EVERY = 24;
+	// columns 9 apart: 8 blocks between them, the roof lights over those 8 go 2 off, 1 on, 2 off, 1 on, 2 off (Kerem)
+	public static final int COLUMN_EVERY = 9, BENCH_EVERY = 9, SIGN_EVERY = 27, CLOCK_EVERY = 54, LAMP_EVERY = 5, POLE_EVERY = 24;
 
 	public static final float ARRIVAL_YAW = 180.0F; // facing north
 
@@ -394,8 +395,9 @@ public final class Level4Layout {
 			// 12 wide, slightly arched: the middle at y 12, the two outer blocks on each side half a block and a block lower
 			if (y == ROOF_Y) {
 				if (fromEdge <= 1) return ' ';
-				// across the roof between the column lines: 2 off, 1 on, 2 off, 1 on, 2 off (Kerem)
-				if ((x == COLUMN_W + 2 || x == COLUMN_E - 2) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
+				// two rows of lights, 1 in from the roof's flat edges (6 blocks between them), along the line
+				// between two columns: 2 off, 1 on, 2 off, 1 on, 2 off (Kerem)
+				if (roofLight(x, zr)) return 'L';
 				return 'R';
 			}
 			if (y == 11) {
@@ -441,17 +443,22 @@ public final class Level4Layout {
 			if (b != 0) return b;
 		}
 		// lamp posts between them
-		if (x == THIN_BENCH && br == 15) {
+		if (x == THIN_BENCH && br == 13) {
 			if (y >= 7 && y <= 10) return 'J';
 			if (y == 11) return 'j';
 		}
 		return ' ';
 	}
 
+	/** Roof light here? x on the column lines, zr = z within the column spacing. */
+	private static boolean roofLight(int x, int zr) {
+		return (x == COLUMN_W || x == COLUMN_E) && (zr == 3 || zr == 6);
+	}
+
 	/** A bench (Kerem): 3 long, iron bars underneath, three spruce trapdoors on them as the seat. */
 	private static char bench(int y, int along) {
-		if (along < 4 || along > 6) return 0;
-		if (y == 7) return along == 4 ? '{' : along == 6 ? '}' : 'b';
+		if (along < 3 || along > 5) return 0;
+		if (y == 7) return along == 3 ? '{' : along == 5 ? '}' : 'b';
 		if (y == 8) return 'a';
 		return 0;
 	}
@@ -480,7 +487,7 @@ public final class Level4Layout {
 		int hs = h - (BAY_S + 1);
 		if (hs < -9 || hs > -2 || x < BLOCK_W - 1 || x > BLOCK_E + 1 || y <= ROOF_Y || !roofed(z)) return 0;
 		int top = stairTop(hs) + (ROOF_Y - PLATFORM_Y);
-		if (x >= BLOCK_W && x <= BLOCK_E) return y == top ? 'R' : 0;
+		if (x >= BLOCK_W && x <= BLOCK_E) return y == top ? (roofLight(x, Math.floorMod(z, COLUMN_EVERY)) ? 'L' : 'R') : 0;
 		return y <= top ? 'G' : 0;
 	}
 
