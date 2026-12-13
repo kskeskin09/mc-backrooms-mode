@@ -5,7 +5,7 @@
   "block.backrooms.fluorescent_light": "Fluorescent Light",
   "block.backrooms.broken_fluorescent_light": "Broken Fluorescent Light",
   "block.backrooms.exit_door": "Exit Door",
-  "block.backrooms.exit_door.locked": "The door is locked... for now.",
+  "block.backrooms.exit_door.locked": "The door is locked.",
   "subtitles.backrooms.fluorescent_hum": "Fluorescent lights hum",
   "item.backrooms.hazmat_helmet": "Gas Mask",
   "item.backrooms.hazmat_chestplate": "Hazmat Suit Jacket",
