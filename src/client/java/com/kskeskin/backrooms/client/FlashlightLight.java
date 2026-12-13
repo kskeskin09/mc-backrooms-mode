@@ -173,7 +173,7 @@ public final class FlashlightLight {
 	private static void update(Minecraft client, float partial, boolean frame) {
 		ClientLevel level = client.level;
 		if (level == null) return;
-		if (STATES.isEmpty() && light.isEmpty() && PLACED.isEmpty()) return;
+		if (STATES.isEmpty() && light.isEmpty() && PLACED.isEmpty() && !GhostTrainClient.active()) return;
 		// at most ~120 times a second (it is only redone when a beam really moved)
 		long now = System.nanoTime();
 		if (frame && now - lastCompute < 8_000_000L) return;
@@ -193,6 +193,8 @@ public final class FlashlightLight {
 				ray(level, p, eye, yaw + (float) (RING_ANGLE * Math.cos(a)), pitch + (float) (RING_ANGLE * Math.sin(a)), RING_WEAKER + dim, spots);
 			}
 		}
+		// Level 5: a ghost train's headlights
+		GhostTrainClient.spots(level, partial, spots);
 		checkHook(level, now);
 		if (fallback || !PLACED.isEmpty()) placeLights(level, spots);
 		float[] flat = new float[spots.size() * 7];
@@ -255,6 +257,10 @@ public final class FlashlightLight {
 		double d = hit.getLocation().distanceTo(eye);
 		Vec3 at = hit.getLocation().subtract(dir.scale(0.3));
 		add(spots, at, hit.getBlockPos().relative(hit.getDirection()), LEVEL_NEAR - LOSS_PER_BLOCK * (float) d - weaker);
+	}
+
+	static void addSpot(List<float[]> spots, Vec3 at, BlockPos start, float lv) {
+		add(spots, at, start, lv);
 	}
 
 	private static void add(List<float[]> spots, Vec3 at, BlockPos start, float lv) {

@@ -81,6 +81,12 @@ public final class ModAttachments {
 	public static final AttachmentType<Float> LEVEL4_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level4_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
 
+	/** On players: their spawn point in Level 5 = on the ledge in front of the red fire door they came through. */
+	public static final AttachmentType<BlockPos> LEVEL5_SPAWN = AttachmentRegistry.create(
+			BackroomsMod.id("level5_spawn"), builder -> builder.persistent(BlockPos.CODEC).copyOnDeath());
+	public static final AttachmentType<Float> LEVEL5_SPAWN_YAW = AttachmentRegistry.create(
+			BackroomsMod.id("level5_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
+
 	/** On the Level 3 world: the STAY TOGETHER barrel has been put at the arrival point. */
 	public static final AttachmentType<Boolean> LEVEL3_BARREL =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("level3_barrel"), Codec.BOOL);

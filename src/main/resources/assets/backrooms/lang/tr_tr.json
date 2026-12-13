@@ -67,5 +67,10 @@
   "block.backrooms.station_sign": "Hat Tabelası",
   "block.backrooms.station_clock": "Peron Saati",
   "block.backrooms.roller_shutter": "Kepenk",
-  "block.backrooms.ticket_gate": "Turnike"
+  "block.backrooms.ticket_gate": "Turnike",
+  "block.backrooms.metro_lamp": "Tünel Duvar Lambası",
+  "block.backrooms.metro_exit_light": "Tünel Çıkış Işığı",
+  "backrooms.level6.soon": "Bu kapının ardında henüz bir şey yok... (Level 6 yakında)",
+  "subtitles.backrooms.ghost_train": "Bir tren geliyor",
+  "subtitles.backrooms.distant_train": "Uzakta bir tren"
 }

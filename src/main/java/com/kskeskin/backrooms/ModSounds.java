@@ -39,6 +39,10 @@ public final class ModSounds {
 	public static final SoundEvent POWER_CUT = register("power_cut");
 	public static final SoundEvent POWER_ON = register("power_on");
 
+	/** Level 5: a ghost train rushing out of the fog (rising, cut off by the game at its loudest) and trains far away (tools/make_level5_sounds.py). */
+	public static final SoundEvent GHOST_TRAIN = register("ghost_train");
+	public static final SoundEvent DISTANT_TRAIN = register("distant_train");
+
 	private ModSounds() {
 	}
 

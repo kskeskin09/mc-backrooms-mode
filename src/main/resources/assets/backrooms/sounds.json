@@ -165,5 +165,31 @@
       "backrooms:tinnitus"
     ],
     "subtitle": "subtitles.backrooms.tinnitus"
+  },
+  "ghost_train": {
+    "sounds": [
+      {
+        "name": "backrooms:ghost_train",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.ghost_train"
+  },
+  "distant_train": {
+    "sounds": [
+      {
+        "name": "backrooms:distant_train_1",
+        "stream": true
+      },
+      {
+        "name": "backrooms:distant_train_2",
+        "stream": true
+      },
+      {
+        "name": "backrooms:distant_train_3",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.distant_train"
   }
 }
