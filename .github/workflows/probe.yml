@@ -12,12 +12,11 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
-      - run: chmod +x ./gradlew && (./gradlew genSources --stacktrace -q || ./gradlew compileJava -q || true)
-      - name: dump shaders
+      - run: chmod +x ./gradlew && (./gradlew genSources --stacktrace -q || true)
+      - name: dump
         run: |
-          for j in $(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i minecraft); do
-            if unzip -l "$j" 2>/dev/null | grep -q "shaders/core/lightmap.fsh"; then echo "JAR $j"; unzip -p "$j" assets/minecraft/shaders/core/lightmap.fsh; unzip -l "$j" | grep -i "shaders/.*light"; break; fi
-          done
-          for j in $(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i minecraft); do
-            if unzip -l "$j" 2>/dev/null | grep -q "LightTexture.class\|Lightmap.class"; then echo "CLS $j"; unzip -l "$j" | grep -i "light.*\.class" | grep -i "renderer" | head -30; break; fi
-          done
+          mkdir /tmp/x && cd /tmp/x
+          for j in $(find ~/.gradle -name "*.jar" | grep -i "minecraft-.*26.3" | grep -v sources); do echo "== $j"; unzip -o -q "$j" 'net/minecraft/client/renderer/LightmapRenderStateExtractor.class' 'net/minecraft/world/attribute/EnvironmentAttributes.class' 2>/dev/null || true; done
+          find /tmp/x -name "*.class"
+          javap -p -c -constants net/minecraft/client/renderer/LightmapRenderStateExtractor.class | grep -i "attribute\|tint\|ldc\|getstatic" | head -60
+          javap -p -c -constants net/minecraft/world/attribute/EnvironmentAttributes.class | grep -i "ldc" | head -80
