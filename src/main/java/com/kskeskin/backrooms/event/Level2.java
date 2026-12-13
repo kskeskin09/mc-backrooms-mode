@@ -58,7 +58,7 @@ import com.kskeskin.backrooms.world.Level2City;
  *       The exit's fire doors and the supply barrel can be used. Nothing changes the city (see the Level 2 mixins).</li>
  *   <li>At the arrival point: a barrel with "STAY TOGETHER" on it, a flashlight and a battery per player inside.</li>
  *   <li>Once everybody has arrived, an air-raid siren wails from the exit; it is heard all over the city, very
- *       faint far away and louder closer by. It stops for whoever has gone down the exit's stairs.</li>
+ *       faint far away and louder closer by. Down the exit's stairs it is at its loudest, and only stops in Level 3.</li>
  *   <li>Behind one dark oak door, the vestibule has a fire door. Whoever opens it first chooses this exit for the
  *       group ("x bir çıkış buldu"); other exits stay shut. A spiral staircase goes down into a 3x3 basement. Players
  *       down there see x/n; when the last one is in, the top door shuts by itself (silently) and is locked for good.
@@ -201,7 +201,6 @@ public final class Level2 {
 			inLevel.add(p);
 			int x = p.getBlockX(), y = p.getBlockY(), z = p.getBlockZ();
 			if (city.inStairwell(x, y, z)) {
-				if (!Boolean.TRUE.equals(p.getAttached(ModAttachments.SIREN_SILENCED))) p.setAttached(ModAttachments.SIREN_SILENCED, true);
 				// everybody leaves through the same stairwell: the one whose door was opened first
 				BlockPos top = pos(city.topDoorNear(x, z));
 				if (Backrooms.claimExit(server, level, top, p)) down.computeIfAbsent(top, k -> new ArrayList<>()).add(p);
@@ -259,14 +258,15 @@ public final class Level2 {
 		Level3.arrive(server, p);
 	}
 
-	/** The siren: on once everybody is in Level 2 (after a short pause), off for whoever has found the flat. */
+	/** The siren: on once everybody is in Level 2 (after a short pause), until they leave for Level 3. */
 	private static void siren(Level2City city, List<ServerPlayer> inLevel, boolean othersBehind) {
 		allArrivedFor = !inLevel.isEmpty() && !othersBehind ? allArrivedFor + 4 : 0;
 		double[] src = city.sirenSource();
 		Set<UUID> present = new HashSet<>();
 		for (ServerPlayer p : inLevel) {
 			present.add(p.getUUID());
-			boolean on = src != null && allArrivedFor >= SIREN_DELAY && !Boolean.TRUE.equals(p.getAttached(ModAttachments.SIREN_SILENCED));
+			// (Kerem: it goes on in the exit stairwell too, right next to it, until Level 3)
+			boolean on = src != null && allArrivedFor >= SIREN_DELAY;
 			if (Boolean.valueOf(on).equals(SIREN_SENT.get(p.getUUID()))) continue;
 			SIREN_SENT.put(p.getUUID(), on);
 			CitySchematic c = CitySchematic.get();
