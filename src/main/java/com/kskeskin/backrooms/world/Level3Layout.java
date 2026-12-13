@@ -403,8 +403,13 @@ public final class Level3Layout {
 			"IT CAN'T MOVE IN THE LIGHT",
 	};
 	public static final int SPAWN_TEXT = TEXTS.length - 1;
-	/** Chance that a tunnel has writing somewhere on its walls (about every second tunnel). */
+	/** Writings per tunnel on average far from any exit (about every second tunnel)... */
 	public static final double TEXT_CHANCE = 0.5;
+	/** ... three times as many right at an exit door, fading back to normal this far (blocks) away from it. */
+	public static final double TEXT_EXIT_BOOST = 3.0;
+	public static final double TEXT_EXIT_REACH = 120.0;
+	/** Places for writing along a tunnel (each one its own stretch of wall, so they never overlap). */
+	private static final int TEXT_SLOTS = 6;
 	/** The writing is on the upper (white) part of the wall, at this height. */
 	public static final int TEXT_Y = FLOOR_Y + 3;
 
@@ -422,30 +427,73 @@ public final class Level3Layout {
 
 	public static final int TOTAL_TILES = tileStart(TEXTS.length);
 
+	/** Writings of a tunnel, worked out once (chunk generation asks for every wall block). */
+	private final java.util.Map<Long, List<int[]>> writingCache = new java.util.concurrent.ConcurrentHashMap<>();
+
 	/**
-	 * The writing on tunnel (kind, i, j): {text, first block along the tunnel, side (+-1)}, or null. Read from inside
-	 * the tunnel it runs left to right.
+	 * The writings on tunnel (kind, i, j): each {text, first block along the tunnel, side (+-1)}. Read from inside
+	 * the tunnel they run left to right. The closer to an exit door, the more of them (TEXT_EXIT_BOOST).
 	 */
-	private int[] writing(int kind, long i, long j) {
-		if (!open(kind, i, j)) return null;
-		if (kind == H && i == 0 && j == 0) return new int[]{SPAWN_TEXT, arrivalX() + 2 - textTiles(SPAWN_TEXT) / 2, -1};
-		if (chance(i, j, kind == H ? 41 : 42) >= TEXT_CHANCE) return null;
-		Random rnd = new Random(hash(i, j, kind == H ? 43 : 44));
-		int text = rnd.nextInt(SPAWN_TEXT);
-		int tiles = textTiles(text);
+	private List<int[]> writings(int kind, long i, long j) {
+		long key = hash(i, j, kind == H ? 45 : 46);
+		List<int[]> cached = writingCache.get(key);
+		if (cached != null) return cached;
+		List<int[]> out = computeWritings(kind, i, j);
+		if (writingCache.size() > 4096) writingCache.clear();
+		writingCache.put(key, out);
+		return out;
+	}
+
+	private List<int[]> computeWritings(int kind, long i, long j) {
+		if (!open(kind, i, j)) return List.of();
+		if (kind == H && i == 0 && j == 0) return List.of(new int[]{SPAWN_TEXT, arrivalX() + 2 - textTiles(SPAWN_TEXT) / 2, -1});
 		int a = kind == H ? colX(i) : rowZ(j), b = kind == H ? colX(i + 1) : rowZ(j + 1);
-		int room = b - a - 2 * (HALF + 6) - tiles;
-		if (room < 1) return null;
-		int start = a + HALF + 6 + rnd.nextInt(room);
-		int side = rnd.nextBoolean() ? 1 : -1;
-		Exit e = exit(kind, i, j);
-		if (e != null) {
-			int doorAlong = kind == H ? e.x() : e.z();
-			int doorSide = kind == H ? e.intoZ() : e.intoX();
-			// never over or right next to the exit door
-			if (doorSide == side && doorAlong >= start - 3 && doorAlong < start + tiles + 3) side = -side;
+		int from = a + HALF + 6, to = b - HALF - 6;
+		int slot = (to - from) / TEXT_SLOTS;
+		int line = kind == H ? rowZ(j) : colX(i);
+		Exit door = exit(kind, i, j);
+		List<Exit> exits = exitsAround(i, j);
+		Random rnd = new Random(hash(i, j, kind == H ? 43 : 44));
+		List<int[]> out = new ArrayList<>(2);
+		for (int n = 0; n < TEXT_SLOTS; n++) {
+			int text = rnd.nextInt(SPAWN_TEXT);
+			int tiles = textTiles(text);
+			int side = rnd.nextBoolean() ? 1 : -1;
+			double roll = rnd.nextDouble();
+			int offset = rnd.nextInt(Math.max(1, slot - tiles));
+			if (slot - tiles < 1) continue;
+			int start = from + n * slot + offset;
+			// more writing the closer this stretch of wall is to an exit door
+			int mid = start + tiles / 2;
+			double wx = kind == H ? mid : line, wz = kind == H ? line : mid;
+			double d = Double.MAX_VALUE;
+			for (Exit e : exits) d = Math.min(d, Math.hypot(e.x() - wx, e.z() - wz));
+			double boost = 1.0 + (TEXT_EXIT_BOOST - 1.0) * Math.max(0.0, 1.0 - d / TEXT_EXIT_REACH);
+			if (roll >= TEXT_CHANCE / TEXT_SLOTS * boost) continue;
+			if (door != null) {
+				int doorAlong = kind == H ? door.x() : door.z();
+				int doorSide = kind == H ? door.intoZ() : door.intoX();
+				// never over or right next to the exit door
+				if (doorAlong >= start - 3 && doorAlong < start + tiles + 3) {
+					if (doorSide == side) side = -side;
+				}
+			}
+			out.add(new int[]{text, start, side});
 		}
-		return new int[]{text, start, side};
+		return out;
+	}
+
+	/** Every exit door in the tunnels around node (i, j). */
+	private List<Exit> exitsAround(long i, long j) {
+		List<Exit> out = new ArrayList<>(2);
+		for (long a = i - 1; a <= i + 1; a++) {
+			for (long b = j - 1; b <= j + 1; b++) {
+				Exit h = exit(H, a, b), v = exit(V, a, b);
+				if (h != null) out.add(h);
+				if (v != null) out.add(v);
+			}
+		}
+		return out;
 	}
 
 	/**
@@ -459,13 +507,14 @@ public final class Level3Layout {
 			if (side == 0) continue;
 			long i = colIndex(x);
 			for (long k = i - 1; k <= i + 1; k++) {
-				int[] w = writing(H, k, j);
-				if (w == null || w[2] != side) continue;
-				int tiles = textTiles(w[0]);
-				if (x < w[1] || x >= w[1] + tiles) continue;
-				// north wall (side -1), read facing north: left to right = +x; south wall: left to right = -x
-				int t = side < 0 ? x - w[1] : w[1] + tiles - 1 - x;
-				return new int[]{tileStart(w[0]) + t, side < 0 ? 2 : 0};
+				for (int[] w : writings(H, k, j)) {
+					if (w[2] != side) continue;
+					int tiles = textTiles(w[0]);
+					if (x < w[1] || x >= w[1] + tiles) continue;
+					// north wall (side -1), read facing north: left to right = +x; south wall: left to right = -x
+					int t = side < 0 ? x - w[1] : w[1] + tiles - 1 - x;
+					return new int[]{tileStart(w[0]) + t, side < 0 ? 2 : 0};
+				}
 			}
 		}
 		for (long i : near(x, false, HALF + 1)) {
@@ -474,13 +523,14 @@ public final class Level3Layout {
 			if (side == 0) continue;
 			long j = rowIndex(z);
 			for (long k = j - 1; k <= j + 1; k++) {
-				int[] w = writing(V, i, k);
-				if (w == null || w[2] != side) continue;
-				int tiles = textTiles(w[0]);
-				if (z < w[1] || z >= w[1] + tiles) continue;
-				// west wall (side -1), read facing west: left to right = -z; east wall: left to right = +z
-				int t = side < 0 ? w[1] + tiles - 1 - z : z - w[1];
-				return new int[]{tileStart(w[0]) + t, side < 0 ? 1 : 3};
+				for (int[] w : writings(V, i, k)) {
+					if (w[2] != side) continue;
+					int tiles = textTiles(w[0]);
+					if (z < w[1] || z >= w[1] + tiles) continue;
+					// west wall (side -1), read facing west: left to right = -z; east wall: left to right = +z
+					int t = side < 0 ? w[1] + tiles - 1 - z : z - w[1];
+					return new int[]{tileStart(w[0]) + t, side < 0 ? 1 : 3};
+				}
 			}
 		}
 		return null;
