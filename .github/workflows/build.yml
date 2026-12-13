@@ -23,6 +23,17 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: probe
+        shell: bash {0}
+        run: |
+          ./gradlew compileJava --no-daemon -q
+          j=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          c=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" 'net/*' && unzip -q -o "$c" 'net/*'
+          for k in net/minecraft/client/renderer/entity/layers/EyesLayer net/minecraft/client/renderer/entity/layers/SpiderEyesLayer net/minecraft/client/renderer/entity/layers/RenderLayer net/minecraft/client/renderer/entity/LivingEntityRenderer; do echo "=== $k"; javap -c -p -cp . "$k" | grep -E "^  [a-z].*\(|invoke|getstatic|ldc" | head -50; done
+          echo "=== eyes in rendertypes"; find net -name 'RenderType*.class' | head; for k in $(find net -name 'RenderTypes.class' | sed 's/.class$//'); do javap -p -cp . $k | grep -i "eyes\|emissive"; done
+      - name: stop
+        run: exit 1
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: upload jar
