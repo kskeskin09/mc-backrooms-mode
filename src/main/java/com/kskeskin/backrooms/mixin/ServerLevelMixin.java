@@ -13,6 +13,6 @@ import com.kskeskin.backrooms.event.Backrooms;
 public abstract class ServerLevelMixin {
 	@ModifyVariable(method = "tickChunk", at = @At("HEAD"), argsOnly = true)
 	private int backrooms$noRandomTicksInLevel2(int randomTickSpeed) {
-		return ((ServerLevel) (Object) this).dimension() == Backrooms.LEVEL_2 || ((ServerLevel) (Object) this).dimension() == Backrooms.LEVEL_4 ? 0 : randomTickSpeed;
+		return ((ServerLevel) (Object) this).dimension() == Backrooms.LEVEL_2 || ((ServerLevel) (Object) this).dimension() == Backrooms.LEVEL_4 || ((ServerLevel) (Object) this).dimension() == Backrooms.LEVEL_5 ? 0 : randomTickSpeed;
 	}
 }

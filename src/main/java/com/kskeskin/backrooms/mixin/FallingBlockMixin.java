@@ -18,6 +18,6 @@ import com.kskeskin.backrooms.event.Backrooms;
 public abstract class FallingBlockMixin {
 	@Inject(method = "tick", at = @At("HEAD"), cancellable = true)
 	private void backrooms$staysInLevel2(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-		if ((level.dimension() == Backrooms.LEVEL_2 || level.dimension() == Backrooms.LEVEL_4)) ci.cancel();
+		if ((level.dimension() == Backrooms.LEVEL_2 || level.dimension() == Backrooms.LEVEL_4 || level.dimension() == Backrooms.LEVEL_5)) ci.cancel();
 	}
 }

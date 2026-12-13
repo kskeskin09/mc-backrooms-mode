@@ -53,6 +53,7 @@ public final class LevelTransition {
 		Level2.init();
 		Level3.init();
 		Level4.init();
+		Level5.init();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SHOWING_COUNTER.clear();
 			moving = null;

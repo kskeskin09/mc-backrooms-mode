@@ -50,10 +50,10 @@ public final class Level5Layout {
 	public static final int TOP = 15;
 	public static final int LAMP_STEP = 10;
 	/** Air above the gravel by |offset| 0..5. */
-	private static final int[] AIR = {7, 7, 7, 7, 6, 5};
+	private static final int[] AIR_HEIGHT = {7, 7, 7, 7, 6, 5};
 
 	/** Chance that a straight tunnel (outside the exit-free square) has an exit (see the README estimate). */
-	public static final double EXIT_CHANCE = 0.16;
+	public static final double EXIT_CHANCE = 0.09;
 	public static final int EXIT_FREE_HALF = 400;
 	public static final int LEDGE_HALF = 4;
 	public static final int ARRIVAL_LEDGE_HALF = 6;
@@ -430,7 +430,7 @@ public final class Level5Layout {
 			if (!inside(p)) continue;
 			if (p.kind() == H) h = true;
 			else v = true;
-			height = Math.max(height, AIR[Math.abs(p.off())]);
+			height = Math.max(height, AIR_HEIGHT[Math.abs(p.off())]);
 		}
 		boolean junction = h && v;
 		if (height > 0) {
