@@ -50,27 +50,39 @@ public final class Level4Layout {
 	/** The world goes down to here (the exit stairwell winds about 30 blocks down). */
 	public static final int MIN_Y = -32;
 
-	public static final int WEST_WALL = -18, EAST_WALL = 34;
-	public static final int MAIN_W = 0, MAIN_E = 11;
-	public static final int THIN_W = 29;
+	/** Main platform 14 wide (two 7-wide platforms back to back, Kerem), the narrow one 6 wide. */
+	public static final int WEST_WALL = -18, EAST_WALL = 37;
+	public static final int MAIN_W = 0, MAIN_E = 13;
+	public static final int THIN_W = 31;
 	/** Track starts (west column of the 7-wide pattern). */
-	public static final int[] TRACKS = {-16, -8, 13, 21};
-	public static final int[] GAPS = {-9, 20};
+	public static final int[] TRACKS = {-16, -8, 15, 23};
+	public static final int[] GAPS = {-9, 22};
+	/** Columns / lamp posts: the 4th block from each edge of the main platform; the narrow one's benches and lamps on its 5th. */
+	public static final int COLUMN_W = MAIN_W + 3, COLUMN_E = MAIN_E - 3, THIN_COLUMN = THIN_W + 3, THIN_BENCH = THIN_W + 4;
+	/** Middle of the main platform (between x MID - 1 and MID). */
+	public static final int MID = (MAIN_W + MAIN_E + 1) / 2;
 
 	/** Overpass: x range of the end walls, z depth (0 = south wall, 7 = north wall). */
-	public static final int HALL_W = -19, HALL_E = 35, HALL_DEPTH = 8;
+	public static final int HALL_W = WEST_WALL - 1, HALL_E = EAST_WALL + 1, HALL_DEPTH = 8;
 	public static final int HALL_SPACING = 400, HALL_JITTER = 40;
-	/** The block under the overpass on the main platform, and the stairs (x). */
-	public static final int BLOCK_W = 3, BLOCK_E = 8;
-	/** Going up (southwards) from right to left (Kerem): the dark 2-wide stairs, the grey 3-wide ones, the side wall with the glass railing. */
-	public static final int DARK_W = 3, DARK_E = 4, GREY_W = 5, GREY_E = 7, RAIL_X = 8;
-	/** Both stairs together. */
+	/** The block under the overpass on the main platform (3 blocks of walkway each side), and the stairs (x). */
+	public static final int BLOCK_W = MAIN_W + 3, BLOCK_E = MAIN_E - 3;
+	/**
+	 * Going up (southwards) from right to left (Kerem): side wall, the dark 2-wide stairs, a one block divider, the
+	 * grey 3-wide ones, side wall. Side walls and divider: polished andesite at the height of the steps, a glass pane
+	 * on top.
+	 */
+	public static final int SIDE_W = BLOCK_W, DARK_W = BLOCK_W + 1, DARK_E = BLOCK_W + 2, DIVIDER_X = BLOCK_W + 3,
+			GREY_W = BLOCK_W + 4, GREY_E = BLOCK_W + 6, SIDE_E = BLOCK_E;
+	/** Both stairs together (with the divider). */
 	public static final int STAIRS_W = DARK_W, STAIRS_E = GREY_E;
 	/** Gate row inside the protrusion (h, relative to the overpass's south wall). */
 	public static final int GATE_ROW = -2;
 	/** The protrusion over the stairs: x (walls included) and h of its south row; the stairs end in that row. */
-	public static final int BAY_W = 2, BAY_E = 9, BAY_S = -5;
-	public static final int STAFF_DOOR_X = 5;
+	public static final int BAY_W = BLOCK_W - 1, BAY_E = BLOCK_E + 1, BAY_S = -5;
+	public static final int STAFF_DOOR_X = MID - 1;
+	/** The overpass windows (Kerem): 20 wide, the whole inside height, in both long walls, centred on the stairs. */
+	public static final int WINDOW_W = MID - 10, WINDOW_E = MID + 9;
 
 	/** Exits: one overpass in each direction, this many overpasses away from the arrival. */
 	public static final int EXIT_MIN = 4, EXIT_MAX = 7;
@@ -247,13 +259,14 @@ public final class Level4Layout {
 	/*
 	 * Cell characters:
 	 *  ' ' air          'S' rock / fill        'W' retaining wall     'f' mesh fence (along z)
-	 *  'g' ballast      'd' edge ground        'A' rail (anvil)       'l' sleeper (slab)  'o' sleeper under a rail (planks)
+	 *  'g' ballast      'd' edge ground (gravel)        'A' rail (anvil)       'l' sleeper (slab)  'o' sleeper under a rail (planks)
 	 *  'c' channel floor 'e' platform edge (top slab)  'P' platform floor  'Y' yellow line
 	 *  'R' platform roof 'q' roof edge (top slab) 's' outer roof edge (bottom slab, a block lower)  'B' roof beam         'C' platform column    'L' fluorescent light
 	 *  '>' bench, back to the east (sits facing west)   '<' bench, back to the west
 	 *  'N' sign (left half) 'n' sign (right half)  'K' clock   '|' hanging chain (vertical)
 	 *  'p' catenary pole 'i' catenary arm (bars along x)  'w' contact wire (chain along z)
-	 *  'J' lamp post     'j' lantern
+	 *  'J' lamp post     'j' lamp on top of it (modern)
+	 *  'b' bench frame (iron bars along z; '{' north end, '}' south end)   'a' bench seat (spruce trapdoor)
 	 *  '^' grey stair (rising south)  '#' grey landing   'v' dark stair (rising south)  'u' stair body
 	 *  'r' stair railing (glass pane along z)    'G' glass block (sides of the roof over the stairs)
 	 *  'H' overpass floor 'h' overpass wall    'T' overpass ceiling   'O' overpass roof
@@ -381,7 +394,7 @@ public final class Level4Layout {
 			// 12 wide, slightly arched: the middle at y 12, the two outer blocks on each side half a block and a block lower
 			if (y == ROOF_Y) {
 				if (fromEdge <= 1) return ' ';
-				if ((x == 2 || x == 9) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
+				if ((x == COLUMN_W || x == COLUMN_E) && Math.floorMod(z, LAMP_EVERY) == 0) return 'L';
 				return 'R';
 			}
 			if (y == 11) {
@@ -392,27 +405,24 @@ public final class Level4Layout {
 			if (y > 12) return ' ';
 			if (!near) {
 				// the roof stands on the columns
-				if (zr == 0 && (x == 3 || x == 8) && y >= 7) return 'C';
+				if (zr == 0 && (x == COLUMN_W || x == COLUMN_E) && y >= 7 && y < ROOF_Y) return 'C';
 				// clock under a beam, in the middle (the model hangs half into the block to the west)
-				if (y == 10 && x == 6 && Math.floorMod(z, CLOCK_EVERY) == CLOCK_EVERY / 2 && zr == 0) return 'K';
+				if (y == 10 && x == MID && Math.floorMod(z, CLOCK_EVERY) == CLOCK_EVERY / 2 && zr == 0) return 'K';
 				// track signs, hanging on chains
-				if (Math.floorMod(z, SIGN_EVERY) == SIGN_EVERY / 2 && (x == 5 || x == 6)) {
+				if (Math.floorMod(z, SIGN_EVERY) == SIGN_EVERY / 2 && (x == MID - 1 || x == MID)) {
 					if (y == 11) return '|';
-					if (y == 10) return x == 5 ? 'N' : 'n';
+					if (y == 10) return x == MID - 1 ? 'N' : 'n';
 				}
 			}
-		} else if (!near && zr == 0 && (x == 3 || x == 8)) {
-			// no roof: lamp posts where the columns would be
+		} else if (!near && zr == 0 && (x == COLUMN_W || x == COLUMN_E)) {
+			// no roof: lamp posts where the columns would be (4 posts, a modern lamp on top)
 			if (y >= 7 && y <= 10) return 'J';
 			if (y == 11) return 'j';
 		}
-		if (!near) {
-			// benches back to back in the middle, 2 long, between the columns
-			int br = Math.floorMod(z, BENCH_EVERY);
-			if (y == 7 && (br == 5 || br == 6)) {
-				if (x == 5) return '>';
-				if (x == 6) return '<';
-			}
+		if (!near && (x == MID - 1 || x == MID)) {
+			// benches back to back in the middle, 3 long, between the columns
+			char b = bench(y, Math.floorMod(z, BENCH_EVERY));
+			if (b != 0) return b;
 		}
 		return ' ';
 	}
@@ -424,21 +434,40 @@ public final class Level4Layout {
 		if (y == PLATFORM_Y) return edge ? 'e' : x == THIN_W + 1 ? 'Y' : 'P';
 		if (nearHall(h)) return ' ';
 		int br = Math.floorMod(z, 2 * BENCH_EVERY);
-		// benches lined up with every other bench of the main platform, facing the track
-		if (x == EAST_WALL - 1 && y == 7 && (br == 5 || br == 6)) return '>';
+		// benches lined up with every other bench of the main platform, on its 5th block
+		if (x == THIN_BENCH) {
+			char b = bench(y, br);
+			if (b != 0) return b;
+		}
 		// lamp posts between them
-		if (x == EAST_WALL - 1 && br == 15) {
+		if (x == THIN_BENCH && br == 15) {
 			if (y >= 7 && y <= 10) return 'J';
 			if (y == 11) return 'j';
 		}
 		return ' ';
 	}
 
-	/** Highest step of either stairs in stair row hs (-9 .. -1, the top step in the overpass's protrusion). */
+	/** A bench (Kerem): 3 long, iron bars underneath, three spruce trapdoors on them as the seat. */
+	private static char bench(int y, int along) {
+		if (along < 4 || along > 6) return 0;
+		if (y == 7) return along == 4 ? '{' : along == 6 ? '}' : 'b';
+		if (y == 8) return 'a';
+		return 0;
+	}
+
+	/** Top block of the grey stairs in stair row hs (-9 .. -1, the top step in the overpass's protrusion). */
+	private static int greyTop(int hs) {
+		return hs <= -6 ? PLATFORM_Y + 1 + (hs + 9) : hs == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (hs + 4);
+	}
+
+	/** Top block of the dark stairs in stair row hs (the platform below their first step). */
+	private static int darkTop(int hs) {
+		return hs >= -8 ? PLATFORM_Y + 1 + (hs + 8) : PLATFORM_Y;
+	}
+
+	/** Highest step of either stairs in stair row hs. */
 	private static int stairTop(int hs) {
-		int grey = hs <= -6 ? PLATFORM_Y + 1 + (hs + 9) : hs == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (hs + 4);
-		int dark = hs >= -8 ? PLATFORM_Y + 1 + (hs + 8) : PLATFORM_Y;
-		return Math.max(grey, dark);
+		return Math.max(greyTop(hs), darkTop(hs));
 	}
 
 	/**
@@ -459,11 +488,11 @@ public final class Level4Layout {
 		if (y < TRACK_Y || y > HALL_FLOOR_Y + 1) return 0;
 		if (y >= HALL_FLOOR_Y && h >= 0) return 0;
 		// columns of the overpass: in the gaps between the tracks, on the narrow platform (from the track bed up)
-		if ((h == 1 || h == HALL_DEPTH - 2) && (x == GAPS[0] || x == GAPS[1] || x == EAST_WALL - 2)) {
-			return y > (x == EAST_WALL - 2 ? PLATFORM_Y : BED_Y) ? 'X' : 0;
+		if ((h == 1 || h == HALL_DEPTH - 2) && (x == GAPS[0] || x == GAPS[1] || x == THIN_COLUMN)) {
+			return y > (x == THIN_COLUMN ? PLATFORM_Y : BED_Y) ? 'X' : 0;
 		}
 		if (y < PLATFORM_Y + 1) return 0;
-		// the block: x 3..8, under the overpass inside rows 1..6 (the north wall row 7 overhangs it by one)
+		// the block: x BLOCK_W..BLOCK_E, under the overpass inside rows 1..6 (the north wall row 7 overhangs it by one)
 		// (row 0, under the top of the stairs, is part of the stair body)
 		if (x >= BLOCK_W && x <= BLOCK_E && h == 0) return 'u';
 		if (x >= BLOCK_W && x <= BLOCK_E && h >= 1 && h <= HALL_DEPTH - 2) {
@@ -471,7 +500,7 @@ public final class Level4Layout {
 			return 'X';
 		}
 		// lights under the overpass floor over the walkways
-		if (y == HALL_FLOOR_Y - 1 && h == 3 && (x == 1 || x == 10)) return 'L';
+		if (y == HALL_FLOOR_Y - 1 && h == 3 && (x == MAIN_W + 1 || x == MAIN_E - 1)) return 'L';
 		// under the protrusion: the stair body carries it
 		if (h > BAY_S && h < 0 && x >= BLOCK_W && x <= BLOCK_E) return y < HALL_FLOOR_Y ? 'u' : 0;
 		// stairs (rising south, towards the overpass: the top step in the south row of the protrusion)
@@ -479,20 +508,21 @@ public final class Level4Layout {
 		if (h < 0 && h >= -9) {
 			if (x >= GREY_W && x <= GREY_E) {
 				// grey, 3 wide: 4 steps (h -9..-6), a flat block (h -5), 4 steps (h -4..-1)
-				int top = h <= -6 ? PLATFORM_Y + 1 + (h + 9) : h == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (h + 4);
+				int top = greyTop(h);
 				if (y == top) return h == -5 ? '#' : '^';
 				return y < top ? 'u' : ' ';
 			}
 			if (x >= DARK_W && x <= DARK_E && h >= -8) {
 				// near-black, 2 wide, straight up: 8 steps (h -8..-1)
-				int top = PLATFORM_Y + 1 + (h + 8);
+				int top = darkTop(h);
 				if (y == top) return 'v';
 				return y < top ? 'u' : ' ';
 			}
-			if (x == RAIL_X) {
-				// side wall along the grey stairs with a glass railing on top
-				int top = h <= -6 ? PLATFORM_Y + 1 + (h + 9) : h == -5 ? PLATFORM_Y + 4 : PLATFORM_Y + 5 + (h + 4);
-				if (y <= top) return 'u';
+			if (x == SIDE_W || x == DIVIDER_X || x == SIDE_E) {
+				// side walls and the divider: polished andesite as high as the steps beside them (the divider and the
+				// grey side go with the longer grey stairs), a glass pane on top
+				int top = x == SIDE_W ? Math.max(darkTop(h), PLATFORM_Y + 1) : greyTop(h);
+				if (y <= top) return '#';
 				if (y == top + 1 && h < -1) return 'r';
 				return ' ';
 			}
@@ -521,14 +551,24 @@ public final class Level4Layout {
 			return 'h';
 		}
 		if (h == 0) {
-			// open to the protrusion (past the gates)
+			// open to the protrusion (past the gates); the rest of the 20 wide window
 			if (x > BAY_W && x < BAY_E && ry <= 3) return ' ';
+			if (x >= BAY_W && x <= BAY_E) return 'h';
+			if (x >= WINDOW_W && x <= WINDOW_E) return 'Q';
 			return 'h';
 		}
 		if (h == HALL_DEPTH - 1) {
-			// window looking north down the line, over the width of the stairs (and the space left of them)
-			if (x >= BLOCK_W && x <= BLOCK_E && (ry == 2 || ry == 3)) return 'Q';
+			// window looking north down the line: 20 wide, the whole inside height (Kerem)
+			if (x >= WINDOW_W && x <= WINDOW_E) return 'Q';
 			return 'h';
+		}
+		// at both ends: a pillar in each corner beside the roller shutter (not in front of an exit door), and the
+		// shutter's box along the ceiling
+		int inEnd = x == HALL_W + 1 ? -1 : x == HALL_E - 1 ? 1 : 0;
+		if (inEnd != 0) {
+			boolean exitHere = exitSide(hall) == inEnd;
+			if (h == 1 || (h == HALL_DEPTH - 2 && !(exitHere && EXIT_DOOR_ROW == HALL_DEPTH - 2))) return 'h';
+			if (ry == 4 && h >= 2 && h <= 5) return 'Z';
 		}
 		return ' ';
 	}
@@ -542,7 +582,7 @@ public final class Level4Layout {
 		boolean wall = x == BAY_W || x == BAY_E || h == BAY_S;
 		if (y == HALL_CEILING_Y) {
 			if (wall) return 'h';
-			return (h == -3 && (x == 4 || x == 7)) ? 'L' : 'T';
+			return (h == -3 && (x == BLOCK_W + 1 || x == BLOCK_E - 1)) ? 'L' : 'T';
 		}
 		if (y == HALL_FLOOR_Y) {
 			if (h == BAY_S && x >= STAIRS_W && x <= STAIRS_E) return 0; // the top steps
@@ -552,7 +592,7 @@ public final class Level4Layout {
 		if (h == BAY_S) {
 			// open over the stairs; beside them (above the side wall) one row of wall and two of glass
 			if (x >= STAIRS_W && x <= STAIRS_E && ry <= 3) return ' ';
-			if (x == RAIL_X && (ry == 2 || ry == 3)) return 'Q';
+			if ((x == SIDE_W || x == SIDE_E) && (ry == 2 || ry == 3)) return 'Q';
 			return 'h';
 		}
 		if (wall) return 'h';

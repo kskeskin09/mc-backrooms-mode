@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -71,6 +72,14 @@ public class BackroomsClient implements ClientModInitializer {
 		HudElementRegistry.addLast(BackroomsMod.id("white_room"), TransitionOverlay::extractRenderState);
 
 		ClientTickEvents.END_CLIENT_TICK.register(BackroomsClient::tick);
+		// battery tooltip: the charge left, right under the name (Kerem)
+		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			if (!stack.is(com.kskeskin.backrooms.flashlight.FlashlightContent.BATTERY) || lines.isEmpty()) return;
+			int max = stack.getMaxDamage();
+			int pct = max <= 0 ? 0 : (int) Math.ceil(100.0 * (max - stack.getDamageValue()) / max);
+			lines.add(1, net.minecraft.network.chat.Component.translatable("item.backrooms.battery.charge", pct)
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+		});
 	}
 
 	private static void tick(Minecraft client) {

@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -120,7 +121,7 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['W'] = vanilla("light_gray_concrete", Blocks.STONE);
 		p['f'] = joined(vanilla("oxidized_copper_bars", Blocks.IRON_BARS), Direction.Axis.Z);
 		p['g'] = Blocks.GRAVEL.defaultBlockState();
-		p['d'] = Blocks.COARSE_DIRT.defaultBlockState();
+		p['d'] = Blocks.GRAVEL.defaultBlockState();
 		p['A'] = rail();
 		p['l'] = Blocks.DARK_OAK_SLAB.defaultBlockState();
 		p['e'] = Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
@@ -142,7 +143,7 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['i'] = joined(Blocks.IRON_BARS.defaultBlockState(), Direction.Axis.X);
 		p['w'] = chain(Direction.Axis.Z);
 		p['J'] = Blocks.DEEPSLATE_TILE_WALL.defaultBlockState();
-		p['j'] = Blocks.LANTERN.defaultBlockState();
+		p['j'] = Blocks.SEA_LANTERN.defaultBlockState();
 		p['^'] = stair(Blocks.POLISHED_ANDESITE_STAIRS, Direction.SOUTH);   // the steps rise southwards
 		p['#'] = Blocks.POLISHED_ANDESITE.defaultBlockState();
 		p['v'] = stair(Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.SOUTH);
@@ -154,7 +155,8 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['O'] = vanilla("gray_concrete", Blocks.STONE);
 		p['X'] = vanilla("light_gray_concrete", Blocks.STONE);
 		p['M'] = ModBlocks.TICKET_GATE.defaultBlockState();
-		p['t'] = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.OPEN, true);
+		// the gate flap: an open warped (blue) fence gate (Kerem)
+		p['t'] = Blocks.WARPED_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.SOUTH).setValue(FenceGateBlock.OPEN, true);
 		p['Q'] = joined(Blocks.GLASS_PANE.defaultBlockState(), Direction.Axis.X);
 		p['Z'] = ModBlocks.ROLLER_SHUTTER.defaultBlockState();
 		p['1'] = door(ModBlocks.STAFF_DOOR, Direction.SOUTH, false);
@@ -168,6 +170,12 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['k'] = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
 		p['G'] = Blocks.GLASS.defaultBlockState();
 		p['o'] = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+		// benches: iron bars along the bench, spruce trapdoors on them
+		BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+		p['b'] = joined(bars, Direction.Axis.Z);
+		p['{'] = with(bars, BlockStateProperties.SOUTH, true);
+		p['}'] = with(bars, BlockStateProperties.NORTH, true);
+		p['a'] = Blocks.SPRUCE_TRAPDOOR.defaultBlockState();
 		// exit doors face outwards; 'E'/'F' and 'U'/'V' are resolved per position (west or east end)
 		palette = p;
 		return p;

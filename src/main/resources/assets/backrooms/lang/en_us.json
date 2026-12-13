@@ -38,6 +38,7 @@
   "subtitles.backrooms.siren": "Siren",
   "item.backrooms.flashlight": "Flashlight",
   "item.backrooms.battery": "Battery",
+  "item.backrooms.battery.charge": "Charge: %s%%",
   "item.backrooms.flashlight.no_battery": "No battery",
   "block.backrooms.flashlight_light": "Flashlight Beam",
   "item.backrooms.flashlight.on": "On",

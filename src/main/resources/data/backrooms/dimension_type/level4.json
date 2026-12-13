@@ -3,7 +3,7 @@
   "has_skylight": false,
   "has_ceiling": false,
   "has_ender_dragon_fight": false,
-  "ambient_light": 0.04,
+  "ambient_light": 0.08,
   "has_fixed_time": true,
   "monster_spawn_block_light_limit": 0,
   "monster_spawn_light_level": 0,
@@ -14,8 +14,8 @@
   "skybox": "none",
   "cardinal_light": "default",
   "attributes": {
-    "minecraft:visual/fog_color": "#0b0e14",
-    "minecraft:visual/sky_color": "#0b0e14",
+    "minecraft:visual/fog_color": "#1a1e24",
+    "minecraft:visual/sky_color": "#1a1e24",
     "minecraft:visual/fog_start_distance": 32.0,
     "minecraft:visual/fog_end_distance": 112.0
   }

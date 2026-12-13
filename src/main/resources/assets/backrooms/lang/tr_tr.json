@@ -38,6 +38,7 @@
   "subtitles.backrooms.siren": "Siren sesi",
   "item.backrooms.flashlight": "El Feneri",
   "item.backrooms.battery": "Pil",
+  "item.backrooms.battery.charge": "Şarj: %%%s",
   "item.backrooms.flashlight.no_battery": "Pil yok",
   "block.backrooms.flashlight_light": "Fener Işığı",
   "item.backrooms.flashlight.on": "Açıldı",
