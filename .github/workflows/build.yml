@@ -23,6 +23,24 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: probe
+        shell: bash {0}
+        run: |
+          ./gradlew compileJava --no-daemon -q
+          j=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          c=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" 'net/*' && unzip -q -o "$c" 'net/*'
+          for k in $(find net -name 'WeatherEffectRenderer*.class' | sed 's/.class$//'); do echo "=== $k"; javap -c -p -cp . "$k" | grep -E "^  [a-z].*\(|invoke|getstatic" | grep -v "Math\|PoseStack\|VertexConsumer\|BufferBuilder" | head -90; done
+          echo "=== LevelRenderer weather"; javap -c -p -cp . net/minecraft/client/renderer/LevelRenderer | grep -iE "weather|rain|precip" | head -30
+          echo "=== Level rain"; javap -p -cp . net/minecraft/world/level/Level | grep -iE "rain|thunder"
+          javap -p -cp . net/minecraft/client/multiplayer/ClientLevel | grep -iE "rain|thunder"
+          echo "=== attributes"; javap -p -cp . net/minecraft/world/attribute/EnvironmentAttributes 2>/dev/null | grep -iE "rain|weather|precip|snow"
+          find net -name 'EnvironmentAttributes.class'
+          echo "=== Biome precip"; javap -p -cp . net/minecraft/world/level/biome/Biome | grep -iE "precip|rain|warm"
+          echo "=== ClientLevel tick rain"; javap -c -p -cp . net/minecraft/client/multiplayer/ClientLevel | grep -iE "rain" | head
+          echo "=== WeatherAccess"; grep -rlE "getRainLevel" net/minecraft/client | head -20
+      - name: stop
+        run: exit 1
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: upload jar
