@@ -65,6 +65,7 @@ public class BackroomsClient implements ClientModInitializer {
 			Minecraft client = Minecraft.getInstance();
 			if (client.level == null || !Backrooms.isBackrooms(client.level.dimension())) original.extractRenderState(graphics, deltaTracker);
 		});
+		HudElementRegistry.addFirst(BackroomsMod.id("sanity_edges"), SanityEffects::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("stamina"), Stamina::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("caught"), CaughtOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
@@ -84,6 +85,7 @@ public class BackroomsClient implements ClientModInitializer {
 
 	private static void tick(Minecraft client) {
 		NoticeQueue.tick(client);
+		SanityEffects.tick(client);
 		Stamina.tick(client);
 		FlashlightLight.tick(client);
 		if (client.player == null || client.level == null) {

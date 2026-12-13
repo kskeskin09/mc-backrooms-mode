@@ -159,5 +159,11 @@
       "backrooms:station_announce_3"
     ],
     "subtitle": "subtitles.backrooms.station_announce"
+  },
+  "tinnitus": {
+    "sounds": [
+      "backrooms:tinnitus"
+    ],
+    "subtitle": "subtitles.backrooms.tinnitus"
   }
 }

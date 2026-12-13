@@ -125,7 +125,7 @@ public final class FlashlightLight {
 			float yawOff = sway == null ? 0.0F : sway.yaw(partial), pitchOff = sway == null ? 0.0F : sway.pitch(partial);
 			Vec3 eye = p.getEyePosition(partial);
 			float yaw = p.getViewYRot(partial) + yawOff, pitch = p.getViewXRot(partial) + pitchOff;
-			float dim = e.getIntValue() == 2 ? DIM : 0.0F;
+			float dim = (e.getIntValue() == 2 ? DIM : 0.0F) + warning(level, p, e.getIntKey(), now);
 			ray(level, p, eye, yaw, pitch, dim, spots);
 			for (int i = 0; i < 6; i++) {
 				double a = Math.PI * 2 * i / 6;
@@ -143,6 +143,37 @@ public final class FlashlightLight {
 		Long2ByteOpenHashMap old = light;
 		light = next.isEmpty() ? EMPTY : next;
 		markChanged(level, old, next);
+	}
+
+	/** Per beam owner: {end of the current dip, start of the next one} (nanoTime). */
+	private static final it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<long[]> WARN = new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
+	private static final java.util.Random WARN_RANDOM = new java.util.Random();
+	/** How near a Weeping makes the flashlight nervous. */
+	private static final double WARN_RANGE = 15.0;
+
+	/**
+	 * Level 3 (Kerem): with a Weeping within 15 blocks the beam stutters now and then, short little dips, more often the
+	 * nearer it is. Only what you see: the server never hears of it, so the Weeping still stays frozen in the beam.
+	 */
+	private static float warning(ClientLevel level, Player p, int id, long now) {
+		double nearest = Double.MAX_VALUE;
+		for (com.kskeskin.backrooms.entity.WeeperEntity w : level.getEntitiesOfClass(com.kskeskin.backrooms.entity.WeeperEntity.class,
+				p.getBoundingBox().inflate(WARN_RANGE))) {
+			nearest = Math.min(nearest, w.distanceTo(p));
+		}
+		if (nearest > WARN_RANGE) {
+			WARN.remove(id);
+			return 0.0F;
+		}
+		long[] t = WARN.get(id);
+		if (t == null) WARN.put(id, t = new long[]{0L, now + 200_000_000L});
+		if (now >= t[1]) {
+			double close = 1.0 - nearest / WARN_RANGE;           // 0 at 15 blocks, 1 right there
+			t[0] = now + (50 + WARN_RANDOM.nextInt(90)) * 1_000_000L;
+			long gap = (long) ((1400 - 1100 * close) * (0.6 + 0.8 * WARN_RANDOM.nextDouble()));
+			t[1] = t[0] + gap * 1_000_000L;
+		}
+		return now < t[0] ? 3.0F + 2.0F * WARN_RANDOM.nextFloat() : 0.0F;
 	}
 
 	/** One ray: where it lands (or two spots in the air if it reaches nothing), as {x, y, z, level, startX, startY, startZ}. */
