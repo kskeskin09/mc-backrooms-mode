@@ -158,7 +158,8 @@ public final class Level2 {
 			}
 			return InteractionResult.FAIL;
 		}
-		return InteractionResult.FAIL;
+		InteractionResult torch = com.kskeskin.backrooms.flashlight.Flashlight.useInsteadOfBlock(player);
+		return torch != null ? torch : InteractionResult.FAIL;
 	}
 
 	private static BlockPos pos(int[] p) {
