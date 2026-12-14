@@ -57,10 +57,10 @@ public final class RealityCollapse {
 	public static final int MAX_DELAY = 5 * 60 * 20;
 
 	/** Length of the shaking/vanishing phase before the fall. */
-	static final int DURATION = 360;
+	static final int DURATION = 240;
 	/** Safety net: after the fall, anyone still not across is taken across. */
 	static final int FALL_TIMEOUT = 400;
-	private static final int[] NOCLIP_TICKS = {100, 180, 250, 310};
+	private static final int[] NOCLIP_TICKS = {67, 120, 167, 207};
 	/** In the void, health drains slowly; at this many health points (4 hearts) the screen goes black. */
 	private static final float BLACKOUT_HEALTH = 8.0F;
 	/** Ticks of black screen before waking up in Level 0. */

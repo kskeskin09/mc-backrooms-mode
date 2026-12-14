@@ -11,23 +11,23 @@ public final class WakeUpOverlay {
 	/** time (ms) -> eye openness (0 closed .. 1 fully open). */
 	private static final float[][] KEYS = {
 			{0, 0},
-			{1467, 0F},
-			{2000, 0.22F},
-			{2333, 0.18F},
-			{2433, 0F},
-			{2867, 0F},
-			{3333, 0.42F},
-			{3667, 0.38F},
-			{3747, 0.03F},
-			{3867, 0.02F},
-			{4200, 0.5F},
-			{4467, 0.47F},
-			{4533, 0.1F},
-			{4633, 0.45F},
-			{5600, 0.92F},
-			{6133, 1.0F}
+			{838, 0F},
+			{1143, 0.22F},
+			{1333, 0.18F},
+			{1390, 0F},
+			{1638, 0F},
+			{1905, 0.42F},
+			{2095, 0.38F},
+			{2141, 0.03F},
+			{2210, 0.02F},
+			{2400, 0.5F},
+			{2553, 0.47F},
+			{2590, 0.1F},
+			{2647, 0.45F},
+			{3200, 0.92F},
+			{3505, 1.0F}
 	};
-	private static final long DURATION = 7_000;
+	private static final long DURATION = 4_000;
 
 	private static long startMillis = -1;
 	private static long holdUntil = -1;

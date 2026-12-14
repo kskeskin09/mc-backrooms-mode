@@ -1,7 +1,7 @@
 # Oyun sistemleri
 
 ## Gerçeklik çöküşü (`RealityCollapse`)
-Yeni dünyada 2–5 dk sonra: müzik anında kesilir; ~18 sn dünya sallanır ve ekran bozulur (`GlitchEffect`), oyuncuların
+Yeni dünyada 2–5 dk sonra: müzik anında kesilir; ~12 sn dünya sallanır ve ekran bozulur (`GlitchEffect`), oyuncuların
 etrafındaki bloklar giderek hızlanarak tek tek kaybolur, oyuncular aniden alttaki bloklara gömülüp geri çekilir (noclip),
 sonunda herkesin altındaki zemin aynı anda çatlar ve boşluğa düşerler. Boşluk canı yavaşça azaltır; 4 kalpte ekran kararır,
 tüm sesler kesilir (`BlackoutPayload`) ve herkes Level 0'da uyanır.
