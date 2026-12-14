@@ -10,7 +10,7 @@ tüm sesler kesilir (`BlackoutPayload`) ve herkes Level 0'da uyanır.
 Göz kapakları (elips açıklık) yavaşça açılır, birkaç ağır kırpma, görüş bir süre loş. Her level varışında ve yakalanma sonrası.
 
 ## Backrooms'a bağlılık (`Backrooms.bind`)
-Bağlı oyuncu gerçekten ölmez: ölüm yerine o levelin doğma noktasına ışınlanır, envanter kalır. Girişte dışarıdan
+Backrooms'ta ölüm gerçek ölüm ekranıyla olur (Kerem); respawn o levelin doğma noktasında (grup ileri geçtiyse yeni levelde), envanter kalır (ölümde kenara alınıp geri verilir). Girişte dışarıdan
 eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
 
 ## STAY TOGETHER ve varil

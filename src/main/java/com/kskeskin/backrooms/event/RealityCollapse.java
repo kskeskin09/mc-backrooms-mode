@@ -78,6 +78,27 @@ public final class RealityCollapse {
 	private RealityCollapse() {
 	}
 
+	/** Inventories of players who died in the Backrooms, until they respawn (slot -> stack). */
+	private static final Map<UUID, List<net.minecraft.world.item.ItemStack>> STASH = new HashMap<>();
+
+	private static void stash(ServerPlayer p) {
+		net.minecraft.world.entity.player.Inventory inv = p.getInventory();
+		List<net.minecraft.world.item.ItemStack> items = new java.util.ArrayList<>();
+		for (int i = 0; i < inv.getContainerSize(); i++) items.add(inv.getItem(i).copy());
+		STASH.put(p.getUUID(), items);
+		inv.clearContent();
+	}
+
+	private static boolean unstash(ServerPlayer p) {
+		List<net.minecraft.world.item.ItemStack> items = STASH.remove(p.getUUID());
+		if (items == null) return false;
+		net.minecraft.world.entity.player.Inventory inv = p.getInventory();
+		for (int i = 0; i < items.size() && i < inv.getContainerSize(); i++) if (!items.get(i).isEmpty()) inv.setItem(i, items.get(i));
+		p.inventoryMenu.slotsChanged(inv);
+		p.containerMenu.broadcastChanges();
+		return true;
+	}
+
 	public static void init() {
 		ServerLevelEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == Backrooms.LEVEL_0) LayoutHolder.setSeed(level.getSeed());
@@ -128,8 +149,13 @@ public final class RealityCollapse {
 		// slip through reality (no death screen, no trip through the overworld respawn).
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayer player) || !Backrooms.isBound(player)) return true;
-			// eaten by a Weeping: a real death (Kerem), with the death screen; see Level3.finishCatch
-			if (source.is(Level3.WEEPING)) return true;
+			// In the Backrooms every death is a real one with the death screen (Kerem); nothing is dropped: the
+			// inventory is kept aside and given back on respawn (a Weeping's victim keeps less, see Level3.finishCatch)
+			if (Backrooms.isInBackrooms(player)) {
+				if (!source.is(Level3.WEEPING)) stash(player);
+				return true;
+			}
+			// during the collapse: they slip through reality instead (into Level 0)
 			player.setHealth(player.getMaxHealth());
 			PENDING_TELEPORT.put(player.getUUID(), 60);
 			return false;
@@ -138,10 +164,10 @@ public final class RealityCollapse {
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Backrooms.isBackrooms(level.dimension()));
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			if (!Backrooms.isBound(newPlayer)) return;
-			boolean eaten = Level3.restoreKept(newPlayer);
+			boolean died = Level3.restoreKept(newPlayer) | unstash(newPlayer);
 			// the others went on without them meanwhile: wake up next to them in their level (Kerem)
 			if (Backrooms.catchUp(newPlayer.level().getServer(), newPlayer)) return;
-			if (eaten && Backrooms.isInBackrooms(newPlayer)) ServerPlayNetworking.send(newPlayer, new com.kskeskin.backrooms.net.WakeUpPayload());
+			if (died && Backrooms.isInBackrooms(newPlayer)) ServerPlayNetworking.send(newPlayer, new com.kskeskin.backrooms.net.WakeUpPayload());
 			if (Backrooms.isInBackrooms(newPlayer)) {
 				ASSIGNED_SPOT.remove(newPlayer.getUUID());
 				Backrooms.onArrive(newPlayer.level().getServer(), newPlayer);

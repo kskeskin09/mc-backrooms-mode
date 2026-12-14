@@ -18,8 +18,9 @@ Bu dosya, bu repoda çalışacak her yapay zekâ asistanı (Claude, Codex, Copil
    build + `main`'e push + Actions çalışmasının linkini ver.
 3. **Tüm bloklar kırılamaz** (kırma animasyonu bile yok, yaratıcı modda da). Kerem aksini söylemedikçe.
 4. Dışarıdan Backrooms'a eşya taşınamaz (girişte envanter temizlenir). Backrooms içinde **ölünce eşya düşmez**.
-5. Ölen oyuncu o levelin doğma noktasında uyanır (ölüm ekranı yok; tek istisna Ağlayan'ın yakalaması: gerçek ölüm + ölüm ekranı.
-   Ölüyken diğerleri leveli geçerse respawn'da yeni levelde onların yanında uyanır).
+5. Backrooms'ta ölüm **gerçek ölüm ekranıyla** olur (Kerem, 2026-12-14). Respawn'da asla normal dünyaya ya da önceki
+   levellere dönülmez: o levelin doğma noktasında uyanılır; ölüyken diğerleri leveli geçtiyse yeni levelde onların
+   yanında. Eşyalar korunur (Ağlayan'ın kurbanı hariç: sadece hazmat + 1 fener + en dolu pil).
 6. Oyunun koyduğu çıkış kapıları açılınca açık kalır; normal kapılar serbestçe açılıp kapanır.
 7. Herkes **aynı çıkışı** kullanmak zorunda. Ayrıntı: [docs/cikislar-ve-gecisler.md](docs/cikislar-ve-gecisler.md).
 8. Kerem'in tasarımını kendi kafana göre değiştirme. Belirsizse yorumunu yap, **Kerem'e söyle**.

@@ -14,7 +14,7 @@ Bunlar Kerem'in açıkça söylediği, **tüm leveller için geçerli** kalıcı
 ## Oyun kuralları
 - **Kırılamazlık:** Backrooms'taki tüm bloklar kırılamaz; kırma animasyonu da yok, yaratıcı modda da. Hiçbir şey eşya olarak düşmez (`BlockDropsMixin`).
 - **Eşya:** Dışarıdan eşya getirilemez (girişte temizlenir, XP sıfırlanır). Ölünce eşya kaybı yok.
-- **Ölüm/doğma:** Backrooms'a bağlı oyuncu gerçekten ölmez (ölüm ekranı yok), Ağlayan'ın yakalaması hariç (gerçek ölüm; ölüyken grup leveli geçerse respawn'da yeni levelde onların yanında uyanır). O levelin doğma noktasında uyanır:
+- **Ölüm/doğma:** Backrooms'ta her ölüm gerçek ölüm ekranıyla olur (Kerem, 2026-12-14); eşya düşmez, respawn'da geri verilir. Respawn asla normal dünyaya/önceki levellere değil; ölüyken grup leveli geçtiyse yeni levelde onların yanında uyanır. Çöküş sırasındaki boşluk düşüşü hâlâ ölüm ekranısız Level 0'a götürür. O levelin doğma noktasında uyanır:
   Level 0 = ilk indiği yer (`LEVEL0_SPAWN`), sonraki leveller = giriş kapısının açıldığı yer (`LEVELn_SPAWN`).
 - **Kapılar:** Oyunun koyduğu çıkış kapıları (Level 0 çıkış kapısı, yangın kapıları, STAFF kapıları) açılınca açık kalır,
   elle kapatılamaz. Normal kapılar (ör. Level 2 koyu meşe giriş kapıları) serbestçe açılıp kapanır.
