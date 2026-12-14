@@ -30,7 +30,7 @@ public final class Stamina {
 	private static float stamina = 1.0F;
 	private static float shown = 1.0F, shownBefore = 1.0F;
 	private static boolean exhausted;
-	private static int visible;          // ticks of bar left (fades out after full)
+	private static int visible;          // ticks of bar left (always shown in the Backrooms now)
 	private static int breathLeft;       // ticks until the current breath ends
 	private static boolean active;
 
@@ -73,8 +73,8 @@ public final class Stamina {
 		if (exhausted && stamina > RUN_AGAIN_ABOVE) exhausted = false;
 		shownBefore = shown;
 		shown = stamina;
-		if (running || stamina < 1.0F) visible = FADE_TICKS;
-		else if (visible > 0) visible--;
+		// Kerem: the bar never hides, a full one is shown as a full white bar
+		visible = FADE_TICKS;
 		breathe(client, p, running);
 	}
 
