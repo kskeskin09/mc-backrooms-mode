@@ -21,7 +21,7 @@ into the void) and every player wakes up somewhere in **Level 0**.
   light (dimension `block_light_tint`), dirty white fog. No creatures.
 * Arrival: out of Level 4's red fire door onto a ledge. Exits: STAFF doors with a green EXIT light on a ledge, about
   1 in 11 straight tunnels, none within 400 blocks of the arrival (estimated median ~20 min of exploring).
-* Ghost trains: every 4-8 minutes a headlight comes out of the fog with a rising train noise and vanishes at its
+* Ghost trains: every 4-6 minutes (the first after 1-2) a headlight comes out of the fog with a rising train noise and vanishes at its
   loudest; distant trains rumble now and then. `/backrooms debug train` starts one.
 
 ## Commands (op)
