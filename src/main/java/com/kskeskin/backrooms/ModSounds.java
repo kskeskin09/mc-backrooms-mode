@@ -18,6 +18,8 @@ public final class ModSounds {
 	public static final SoundEvent WATER_DRIP = register("water_drip");
 	/** Level 4: a far-off PA chime and an announcement nobody can make out (tools/make_level4_sounds.py). */
 	public static final SoundEvent STATION_ANNOUNCE = register("station_announce");
+	/** Static hiss/crackle when sanity is below half (tools/make_static.py). */
+	public static final SoundEvent STATIC = register("static");
 	/** Ringing in the ears, louder the lower the sanity (tools/make_tinnitus.py). */
 	public static final SoundEvent TINNITUS = register("tinnitus");
 	/** Level 2: air-raid siren from the exit flat (tools/make_siren.py). */

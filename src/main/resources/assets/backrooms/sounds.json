@@ -191,5 +191,11 @@
       }
     ],
     "subtitle": "subtitles.backrooms.distant_train"
+  },
+  "static": {
+    "sounds": [
+      "backrooms:static"
+    ],
+    "subtitle": "subtitles.backrooms.static"
   }
 }

@@ -20,6 +20,11 @@ public final class SanityEffects {
 	private static final int BANDS = 24;
 	private static float shown;
 	private static Ringing ringing;
+	/** Below half (Kerem): static in the ears and a grain on the picture, growing slowly. */
+	private static final float HALF = 10.0F;
+	private static float grain;
+	private static Ringing hiss;
+	private static final java.util.Random NOISE = new java.util.Random();
 
 	private SanityEffects() {
 	}
@@ -32,12 +37,30 @@ public final class SanityEffects {
 		return Math.max(0.0F, Math.min(1.0F, (START - s) / START));
 	}
 
+	/** 0 above half sanity, 1 at none. */
+	static float belowHalf(Minecraft client) {
+		if (strength(client) <= 0.0F) return 0.0F;
+		float s = SanityHud.sanity(client);
+		return Math.max(0.0F, Math.min(1.0F, (HALF - s) / HALF));
+	}
+
 	static void tick(Minecraft client) {
 		float target = strength(client);
 		shown += (target - shown) * 0.05F;
+		// slowly: the grain creeps in over ~10 s rather than snapping on
+		grain += (belowHalf(client) - grain) * 0.01F;
+		if (grain > 0.01F) {
+			if (hiss == null || hiss.isStopped() || !client.getSoundManager().isActive(hiss)) {
+				hiss = new Ringing(com.kskeskin.backrooms.ModSounds.STATIC, true);
+				client.getSoundManager().play(hiss);
+			}
+		} else if (hiss != null) {
+			hiss.end();
+			hiss = null;
+		}
 		if (shown > 0.02F) {
 			if (ringing == null || ringing.isStopped() || !client.getSoundManager().isActive(ringing)) {
-				ringing = new Ringing();
+				ringing = new Ringing(ModSounds.TINNITUS, false);
 				client.getSoundManager().play(ringing);
 			}
 		} else if (ringing != null) {
@@ -48,8 +71,18 @@ public final class SanityEffects {
 
 	/** The dark edges: bands from the edge inwards, fading out. */
 	public static void extractRenderState(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
-		if (shown <= 0.01F) return;
 		int w = g.guiWidth(), h = g.guiHeight();
+		if (grain > 0.01F) {
+			// the picture "crawls": fine specks, light and dark, new every frame
+			int dots = (int) (grain * w * h / 30);
+			for (int i = 0; i < dots; i++) {
+				int x = NOISE.nextInt(w), y = NOISE.nextInt(h);
+				int a = (int) (grain * (20 + NOISE.nextInt(50)));
+				int c = NOISE.nextBoolean() ? 0xFFFFFF : 0x000000;
+				g.fill(x, y, x + 1, y + 1, a << 24 | c);
+			}
+		}
+		if (shown <= 0.01F) return;
 		float reach = 0.12F + 0.16F * shown;    // how far in from the edges
 		float maxAlpha = 0.25F + 0.4F * shown;
 		int depthX = Math.max(1, (int) (w * reach)), depthY = Math.max(1, (int) (h * reach));
@@ -68,8 +101,11 @@ public final class SanityEffects {
 	}
 
 	private static final class Ringing extends AbstractTickableSoundInstance {
-		Ringing() {
-			super(ModSounds.TINNITUS, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
+		private final boolean isStatic;
+
+		Ringing(net.minecraft.sounds.SoundEvent sound, boolean isStatic) {
+			super(sound, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
+			this.isStatic = isStatic;
 			this.looping = true;
 			this.delay = 0;
 			this.volume = 0.001F;
@@ -84,7 +120,7 @@ public final class SanityEffects {
 		@Override
 		public void tick() {
 			// faint: at most about a third of full volume, and only really there when sanity is low
-			volume = 0.001F + 0.32F * shown * shown;
+			volume = isStatic ? 0.001F + 0.28F * grain : 0.001F + 0.32F * shown * shown;
 		}
 	}
 }

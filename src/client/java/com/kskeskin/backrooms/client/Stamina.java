@@ -37,6 +37,12 @@ public final class Stamina {
 	private Stamina() {
 	}
 
+	/** How tired: 0 rested (full stamina) .. 1 worn out (empty or exhausted). */
+	public static float tiredness() {
+		if (!active) return 0.0F;
+		return exhausted ? 1.0F : 1.0F - stamina;
+	}
+
 	/** Must the player stop / not start sprinting? */
 	public static boolean blocked() {
 		return active && exhausted;

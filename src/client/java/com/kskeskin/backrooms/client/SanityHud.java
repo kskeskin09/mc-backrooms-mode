@@ -61,7 +61,7 @@ public final class SanityHud {
 				int color;
 				if (c == 'O') {
 					color = OUTLINE;
-				} else if (fill >= 2 || (fill >= 1 && col < 5)) {
+				} else if (fill >= 2 || (fill >= 1 && col >= 4)) {   // half: the left half goes first (Kerem)
 					color = c == 'L' ? LIGHT : c == 'D' ? FOLD : PINK;
 				} else {
 					color = EMPTY;

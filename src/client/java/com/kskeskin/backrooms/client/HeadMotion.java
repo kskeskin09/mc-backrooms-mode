@@ -52,12 +52,14 @@ public final class HeadMotion {
 		// steps: the head rocks side to side once per two steps, nods once per step
 		double speed = Math.sqrt(p.getDeltaMovement().x * p.getDeltaMovement().x + p.getDeltaMovement().z * p.getDeltaMovement().z);
 		boolean moving = p.onGround() && speed > 0.03;
-		float amp = !moving ? 0.0F : p.isSprinting() ? 1.6F : 0.7F;
+		// the more tired from running, the more the head rolls and nods (Kerem), up to about twice as much
+		float tired = Stamina.tiredness();
+		float amp = (!moving ? 0.0F : p.isSprinting() ? 1.6F : 0.7F) * (1.0F + 1.2F * tired);
 		stepPhase += dt * (p.isSprinting() ? 7.6F : 5.4F);
 		float sway = (float) Math.sin(stepPhase) * amp;
 		float nod = (float) Math.abs(Math.sin(stepPhase)) * amp * 0.45F;
 		// a slow, barely-there drift even standing still, like a real head never holds perfectly still
-		float idle = (float) Math.sin(now / 1.0e9 * 0.7) * 0.25F;
+		float idle = (float) Math.sin(now / 1.0e9 * 0.7) * (0.25F + 1.1F * tired * tired);   // panting: sways even standing
 		float rollTarget = lean + sway + idle;
 		roll += (rollTarget - roll) * Math.min(1.0F, dt * 8.0F);
 		pitchOff += ((nod + clamp(-tilt * 0.004F, -0.8F, 0.8F)) - pitchOff) * Math.min(1.0F, dt * 8.0F);

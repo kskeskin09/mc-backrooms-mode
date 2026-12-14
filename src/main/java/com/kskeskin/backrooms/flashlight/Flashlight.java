@@ -37,6 +37,8 @@ import com.kskeskin.backrooms.net.FlashlightStatePayload;
  */
 public final class Flashlight {
 	public static final int RANGE = 32;   // Kerem: further
+	/** Changing an empty battery for the next one takes this long (Kerem: 3 s), dark meanwhile. */
+	public static final int SWAP_TICKS = 60;
 	private static final Random RANDOM = new Random();
 	private static final Map<UUID, Beam> BEAMS = new HashMap<>();
 	private static final Set<UUID> ON = new HashSet<>();
@@ -77,7 +79,7 @@ public final class Flashlight {
 	public static boolean beaming(ServerPlayer player) {
 		if (!isOn(player)) return false;
 		Beam b = BEAMS.get(player.getUUID());
-		return b == null || !b.dim;
+		return b == null || (!b.dim && b.swapLeft <= 0);
 	}
 
 	/** Where the beam points right now (look direction plus the sway), or null if it is off. */
@@ -152,6 +154,15 @@ public final class Flashlight {
 			// out of the hand in any way (another slot, moved, dropped ...): off, and it stays off.
 			// Swapping it between the hands keeps it in a hand, so it stays on.
 			if (ON.contains(p.getUUID()) && (!holding(p) || !p.isAlive())) switchOff(p, "item.backrooms.flashlight.off");
+			// changing the battery (Kerem: 3 s, dark meanwhile, then it comes back on with the new one)
+			if (beam.swapLeft > 0) {
+				tellClients(server, p, beam, 0);
+				if (--beam.swapLeft == 0 && ON.contains(p.getUUID()) && holding(p) && battery(p) != null) {
+					click(p, true);
+					tell(p, "item.backrooms.flashlight.on");
+				}
+				continue;
+			}
 			boolean shining = ON.contains(p.getUUID()) && !p.isSpectator();
 			ItemStack battery = shining ? battery(p) : null;
 			if (shining && battery == null) switchOff(p, "item.backrooms.flashlight.empty");
@@ -162,7 +173,17 @@ public final class Flashlight {
 			// drain: one tick of charge; an empty battery is used up (the next one takes over)
 			battery.setDamageValue(battery.getDamageValue() + 1);
 			float charge = 1.0F - (float) battery.getDamageValue() / battery.getMaxDamage();
-			if (battery.getDamageValue() >= battery.getMaxDamage()) battery.shrink(1);
+			if (battery.getDamageValue() >= battery.getMaxDamage()) {
+				battery.shrink(1);
+				if (battery(p) != null) {
+					// another battery: the light goes out while the old one comes out and the new one goes in
+					beam.swapLeft = SWAP_TICKS;
+					click(p, false);
+					tell(p, "item.backrooms.flashlight.changing");
+					tellClients(server, p, beam, 0);
+					continue;
+				}
+			}
 			beam.flicker(charge);
 			tellClients(server, p, beam, beam.dim ? 2 : 1);
 		}
@@ -188,6 +209,8 @@ public final class Flashlight {
 		float yawOff, pitchOff;
 		int flickerLeft;
 		boolean dim;
+		/** Ticks left of a battery change (0 = none). */
+		int swapLeft;
 		/** What the clients were last told: 0 off, 1 on, 2 on but wavering (dark moment); -1 nothing yet. */
 		int sent = -1;
 
