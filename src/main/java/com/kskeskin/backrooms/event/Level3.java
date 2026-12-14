@@ -289,7 +289,26 @@ public final class Level3 {
 		return 20 * (int) Math.round(Math.max(min, Math.min(max, v)));
 	}
 
+	private static List<ServerPlayer> playersIn(MinecraftServer server, ServerLevel level) {
+		List<ServerPlayer> list = new ArrayList<>();
+		for (ServerPlayer q : server.getPlayerList().getPlayers()) if (q.level() == level) list.add(q);
+		return list;
+	}
+
+	/** The catch is over: the siren stops and the power stays on (a fresh lit stretch); the Weeping freezes in the light. */
+	private static void endCatchPower(MinecraftServer server) {
+		if (!CATCHES.isEmpty()) return;
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_3);
+		if (level == null) return;
+		siren = false;
+		phase = Phase.ON;
+		phaseLeft = seconds(60, 15, 30, 100);
+		setLights(level, playersIn(server, level), true);
+	}
+
 	private static void power(MinecraftServer server, ServerLevel level, List<ServerPlayer> inLevel) {
+		// while a Weeping is eating someone the lights stay on and the siren goes on: nothing changes until it's over
+		if (!CATCHES.isEmpty() && !inLevel.isEmpty()) return;
 		if (inLevel.isEmpty()) {
 			// nobody here: everything back to normal for whoever comes next
 			if (phase != Phase.ON || !lightsOn || siren) {
@@ -494,6 +513,10 @@ public final class Level3 {
 	public static void startCatch(MinecraftServer server, ServerPlayer p, WeeperEntity by) {
 		CATCHES.put(p.getUUID(), p.position());
 		setHeld(p, true);
+		// the lights come on at once so the victim sees it, but the siren keeps wailing while it eats them (Kerem);
+		// the power cycle waits until the catch is over (see power, endCatchPower)
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_3);
+		if (level != null && !lightsOn) setLights(level, playersIn(server, level), true);
 		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.START, by.getId()));
 	}
 
@@ -502,6 +525,7 @@ public final class Level3 {
 		if (CATCHES.remove(p.getUUID()) == null) return;
 		setHeld(p, false);
 		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.RESCUED, by.getId()));
+		endCatchPower(server);
 	}
 
 	/**
@@ -528,6 +552,8 @@ public final class Level3 {
 		}
 		ServerPlayNetworking.send(p, new WakeUpPayload());
 		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.TAKEN, by.getId()));
+		// it has eaten: now the siren stops (and in the light it freezes)
+		endCatchPower(server);
 	}
 
 	private static void setHeld(ServerPlayer p, boolean held) {

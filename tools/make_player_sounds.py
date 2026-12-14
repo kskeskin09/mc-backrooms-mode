@@ -1,8 +1,10 @@
 """Synthesises the flashlight switch click and the out-of-breath breathing (stamina refill).
 
   flashlight_click_on.ogg / flashlight_click_off.ogg : a tactile push switch, press + release
-  breath_heavy_{1,2}.ogg, breath_medium_{1,2}.ogg, breath_light_{1,2}.ogg : one human breathing cycle (in + out) each,
-  noise shaped by mouth/throat formants; the heavier the faster, louder, with a faint breathy voice. The client plays one cycle after another while stamina refills.
+  breath_heavy_{1,2}.ogg, breath_medium_{1,2}.ogg, breath_light_{1,2}.ogg : one breathing cycle (in + out) each,
+  heard from inside a gas mask (Kerem): the in-breath drawn hissing and rasping through the filter, the out-breath
+  pushed through the rubber valve (a flutter and a click), everything hollow and muffled by the mask; the heavier the
+  faster and louder. The client plays one cycle after another while stamina refills.
 Run: python3 tools/make_player_sounds.py   (needs numpy and ffmpeg with libvorbis)
 """
 import os, subprocess, tempfile, wave
@@ -83,6 +85,56 @@ def smooth_noise(n, rate, rng):
     return np.interp(np.linspace(0, k - 1, n), np.arange(k), pts)
 
 
+def peak(x, f0, bw, gain):
+    """Adds a resonance (a peak of the given gain) to a sound."""
+    spec = np.fft.rfft(x)
+    fr = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(spec * (1 + gain / (1 + ((fr - f0) / (bw / 2)) ** 2)), len(x))
+
+
+def lowpass(x, fc, order=4):
+    spec = np.fft.rfft(x)
+    fr = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(spec / np.sqrt(1 + (fr / fc) ** (2 * order)), len(x))
+
+
+def hollow(x, delay_ms, g):
+    """The small closed space of the mask: a short feedback comb."""
+    d = max(1, int(delay_ms / 1000 * SR))
+    y = np.copy(x)
+    for i in range(d, len(y), d):
+        j = min(len(y), i + d)
+        y[i:j] += g * y[i - d:j - d]
+    return y
+
+
+def gas_mask(x_in, x_out, t, ti, gap, te, rng):
+    n = len(t)
+    # in: through the filter canister, a narrow hiss with a dry rasp in it
+    rasp = 1 + 0.35 * np.sign(np.sin(2 * np.pi * rng.uniform(38, 48) * t)) * (0.5 + 0.5 * smooth_noise(n, 6, rng))
+    xi = lowpass(x_in * rasp, 2400)
+    xi = peak(xi, 1100, 300, 5.0)
+    xi = peak(xi, 2100, 400, 3.0)
+    # out: through the rubber exhale valve, a flutter of the flap at the start of the push, muffled
+    u = np.clip((t - ti - gap) / te, 0, 1)
+    flap = np.where((t > ti + gap) & (u < 0.45), 0.55 * np.abs(np.sin(2 * np.pi * rng.uniform(26, 34) * t)), 0.0)
+    xo = lowpass(x_out * (1 - 0.4 + flap * 1.3), 1500)
+    xo = peak(xo, 420, 160, 6.0)
+    # the valve's little click as it opens and as it falls shut
+    clk = np.zeros(n)
+    for at, a in ((ti + gap + 0.012, 1.0), (ti + gap + te * 0.92, 0.6)):
+        i = int(at * SR)
+        if 0 <= i < n - 400:
+            m = 400
+            clk[i:i + m] += a * rng.standard_normal(m) * np.exp(-np.arange(m) / (0.0012 * SR))
+    clk = lowpass(peak(clk, 900, 300, 4.0), 3000) * 0.5 * np.max(np.abs(xo))
+    x = xi * 1.15 + xo + clk
+    # all of it inside the rubber and the visor: hollow, boxy, no air above ~3 kHz
+    x = hollow(x, 1.7, 0.45)
+    x = peak(x, 650, 250, 2.0)
+    return lowpass(x, 3000)
+
+
 def breath(kind, rng):
     """One human breath through a half-open mouth: an airy "hhh" in, a fuller "hhah" out.
     Breath noise is shaped by mouth/throat resonances (formants) instead of a plain band of hiss,
@@ -124,7 +176,7 @@ def breath(kind, rng):
         # tiny catch of voice at the very top of a heavy in-breath
         x_in += voice * 0.25 * shaped(glot * a_in * np.clip((u_in - 0.6) / 0.4, 0, 1) ** 2, in_f, lambda u: 3000) * 3.0
 
-    x = x_in + x_out
+    x = gas_mask(x_in, x_out, t, ti, gap, te, rng)
     fade = int(0.01 * SR)
     x[:fade] *= np.linspace(0, 1, fade)
     x[-fade:] *= np.linspace(1, 0, fade)
