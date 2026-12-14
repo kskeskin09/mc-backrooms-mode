@@ -128,6 +128,8 @@ public final class RealityCollapse {
 		// slip through reality (no death screen, no trip through the overworld respawn).
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayer player) || !Backrooms.isBound(player)) return true;
+			// eaten by a Weeping: a real death (Kerem), with the death screen; see Level3.finishCatch
+			if (source.is(Level3.WEEPING)) return true;
 			player.setHealth(player.getMaxHealth());
 			PENDING_TELEPORT.put(player.getUUID(), 60);
 			return false;
@@ -136,6 +138,10 @@ public final class RealityCollapse {
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Backrooms.isBackrooms(level.dimension()));
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			if (!Backrooms.isBound(newPlayer)) return;
+			boolean eaten = Level3.restoreKept(newPlayer);
+			// the others went on without them meanwhile: wake up next to them in their level (Kerem)
+			if (Backrooms.catchUp(newPlayer.level().getServer(), newPlayer)) return;
+			if (eaten && Backrooms.isInBackrooms(newPlayer)) ServerPlayNetworking.send(newPlayer, new com.kskeskin.backrooms.net.WakeUpPayload());
 			if (Backrooms.isInBackrooms(newPlayer)) {
 				ASSIGNED_SPOT.remove(newPlayer.getUUID());
 				Backrooms.onArrive(newPlayer.level().getServer(), newPlayer);

@@ -20,13 +20,17 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
   kaydedilmez (`Level3` takip eder). Çıkış koridoruna giremez (kapı aralığına bile); içerideki hiçbir şey onu etkilemez.
 - Karanlıkta yüzüne bakan bir Ağlayan'a 10 blok içinde görüş hattı varsa sis açılır (gözleri görünsün diye).
 
-**Yakalama (≤2 blok), v0.11.2 kuralı (Kerem, 2026-12-14):**
-1. Kurban donar ve ona döndürülür, yüksek sesli çığlık, ekranı siyah toz kaplar (`CaughtOverlay`).
+**Yakalama (≤2 blok), v0.12.1 kuralı (Kerem, 2026-12-14):**
+1. Kurban donar ve ona döndürülür, yüksek sesli çığlık. ~1,2 sn içinde (`CaughtOverlay`): görüntü kenarlardan güçlenen
+   karıncalanma, Ağlayan ekranın her yerine kara toz savurur (hemen kararmaz), görüntü kırmızıya kayar, titreme toz ve
+   kırmızılık arttıkça şiddetlenir; toz yüzü tamamen kaplayınca ekran kararır ve oyuncu **gerçekten ölür** (ölüm ekranı,
+   "… Ağlayan'ın kara tozuna gömüldü"). İzleyenler aynı sürede kara tozun kurbanı kapladığını görür (parçacıklar).
 2. Işıklar **hemen yanar** (kurban yüzünü görür) ama **siren devam eder** ve elektrik döngüsü Ağlayan "yiyene" kadar durur.
 3. Bitince siren durur, ışıklar açık kalır (yeni bir aydınlık süre başlar) ve Ağlayan donar.
-4. Kurban Level 3 doğma noktasında uyanır; sadece giydiği hazmat, 1 el feneri ve en dolu pil kalır, gerisi silinir.
-5. **Kurtarma yok** artık (eskiden ışık/başkasının feneri kurtarıyordu). Not: `WeeperEntity` ve `CaughtOverlay`'deki
-   javadoc'ta hâlâ eski "rescued" anlatımı geçiyor; davranışın doğrusu burası ve `Level3`.
+4. Respawn'da Level 3 doğma noktasında uyanır; sadece giydiği hazmat, 1 el feneri ve en dolu pil kalır, gerisi silinir
+   (eşya yere düşmez). Ölüyken diğerleri leveli geçerse, respawn'da onların uyandığı yeni levelde uyanır.
+5. **Kurtarma yok** artık (eskiden ışık/başkasının feneri kurtarıyordu). Not: `WeeperEntity` javadoc'unda hâlâ eski
+   "rescued" anlatımı geçiyor; davranışın doğrusu burası ve `Level3`.
 
 ## Hayalet tren (`Level5` + `client/GhostTrainClient`, Level 5)
 - İlki 1–2 dk sonra, sonra her 4–6 dk'da bir. Sadece düz rayda ya da bir kavşak kolunun aşağısında.

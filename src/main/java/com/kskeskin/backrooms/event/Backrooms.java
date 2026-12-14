@@ -416,6 +416,32 @@ public final class Backrooms {
 		if (saved != null) setRespawn(server, player, Vec3.atBottomCenterOf(saved));
 	}
 
+	/**
+	 * A player who was dead while the others left the level (Kerem): on respawn they wake up beside the others, at the
+	 * arrival of the level the others are in now. Returns whether they were moved.
+	 */
+	public static boolean catchUp(MinecraftServer server, ServerPlayer player) {
+		int mine = currentLevel(player), group = -1;
+		for (ServerPlayer q : server.getPlayerList().getPlayers()) {
+			if (q == player || !isBound(q) || !q.isAlive() || q.isSpectator() || !isInBackrooms(q)) continue;
+			group = Math.max(group, currentLevel(q));
+		}
+		if (group <= mine) return false;
+		switch (group) {
+			case 1 -> LevelTransition.arriveLate(server, player);
+			case 2 -> Level2.arrive(server, player);
+			case 3 -> Level3.arrive(server, player);
+			case 4 -> Level4.arrive(server, player);
+			case 5 -> Level5.arrive(server, player);
+			default -> {
+				return false;
+			}
+		}
+		ServerPlayNetworking.send(player, new WakeUpPayload());
+		onArrive(server, player);
+		return true;
+	}
+
 	/** Makes the player respawn at {@code pos} in Level 0 (a forced spawn point, like /spawnpoint). */
 	public static void setRespawn(MinecraftServer server, ServerPlayer player, Vec3 pos) {
 		setRespawn(server, player, LEVEL_0, pos);

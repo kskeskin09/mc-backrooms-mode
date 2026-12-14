@@ -76,5 +76,6 @@
   "subtitles.backrooms.ghost_train": "A train is coming",
   "subtitles.backrooms.distant_train": "A train in the distance",
   "block.backrooms.keypad": "Keypad",
-  "block.backrooms.code_clock": "Platform Clock"
+  "block.backrooms.code_clock": "Platform Clock",
+  "death.attack.backrooms.weeping": "%1$s was buried in the Weeping's black dust"
 }

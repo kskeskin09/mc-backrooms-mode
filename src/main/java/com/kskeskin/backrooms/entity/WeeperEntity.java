@@ -60,8 +60,8 @@ public class WeeperEntity extends PathfinderMob {
 	public static final double QUIET_RANGE = 15.0;
 	/** Catches a player this close (blocks). */
 	public static final double CATCH_RANGE = 2.0;
-	/** Ticks of the catch (scream + black dust filling the screen) before the player is taken. */
-	public static final int CATCH_TICKS = 60;
+	/** Ticks of the catch (scream + black dust filling the screen) before the player dies (Kerem: 1-1.5 s). */
+	public static final int CATCH_TICKS = 26;
 	private static final int CRY_TICKS = 90;
 
 	/** What it is voicing (synced; the client plays it bound to the entity and cuts it the moment this changes). */
@@ -270,6 +270,17 @@ public class WeeperEntity extends PathfinderMob {
 		setYRot(yaw);
 		setYBodyRot(yaw);
 		setYHeadRot(yaw);
+		// what the others see: the black dust it throws swarms over the victim, thicker and thicker
+		float prog = (float) catchTicks / CATCH_TICKS;
+		net.minecraft.core.particles.DustParticleOptions dust = new net.minecraft.core.particles.DustParticleOptions(0x050303, 1.2F + 2.3F * prog);
+		level.sendParticles(dust, victim.getX(), victim.getY() + 0.3 + 1.2 * prog, victim.getZ(), (int) (8 + 70 * prog),
+				0.3, 0.3 + 0.6 * prog, 0.3, 0.0);
+		Vec3 from = getEyePosition(), to = victim.getEyePosition();
+		for (int i = 0; i < 6; i++) {
+			double t = random.nextDouble();
+			Vec3 at = from.add(to.subtract(from).scale(t));
+			level.sendParticles(dust, at.x, at.y, at.z, 1, 0.15, 0.15, 0.15, 0.0);
+		}
 		if (++catchTicks >= CATCH_TICKS) {
 			ServerPlayer v = victim;
 			victim = null;

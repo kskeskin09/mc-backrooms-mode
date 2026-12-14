@@ -76,5 +76,6 @@
   "subtitles.backrooms.ghost_train": "Bir tren geliyor",
   "subtitles.backrooms.distant_train": "Uzakta bir tren",
   "block.backrooms.keypad": "Şifre Paneli",
-  "block.backrooms.code_clock": "Peron Saati"
+  "block.backrooms.code_clock": "Peron Saati",
+  "death.attack.backrooms.weeping": "%1$s, Ağlayan'ın kara tozuna gömüldü"
 }

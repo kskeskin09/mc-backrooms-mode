@@ -18,6 +18,8 @@ public final class HeadMotion {
 	/** Smoothed turning speed (degrees per second), for the motion blur. */
 	private static float turnSpeed, tiltSpeed;
 
+	private static final java.util.Random SHAKE = new java.util.Random();
+
 	private HeadMotion() {
 	}
 
@@ -64,6 +66,13 @@ public final class HeadMotion {
 		roll += (rollTarget - roll) * Math.min(1.0F, dt * 8.0F);
 		pitchOff += ((nod + clamp(-tilt * 0.004F, -0.8F, 0.8F)) - pitchOff) * Math.min(1.0F, dt * 8.0F);
 		yawOff += ((sway * 0.35F) - yawOff) * Math.min(1.0F, dt * 8.0F);
+		// caught by a Weeping: the view trembles, harder and harder (Kerem)
+		float shake = CaughtOverlay.shake();
+		if (shake > 0.0F) {
+			float sy = (SHAKE.nextFloat() - 0.5F) * 2 * shake, sp = (SHAKE.nextFloat() - 0.5F) * 2 * shake;
+			roll += (SHAKE.nextFloat() - 0.5F) * shake;
+			return new float[]{yawOff + sy, pitchOff + sp};
+		}
 		return new float[]{yawOff, pitchOff};
 	}
 

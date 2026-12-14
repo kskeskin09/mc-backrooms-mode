@@ -528,32 +528,54 @@ public final class Level3 {
 		endCatchPower(server);
 	}
 
+	/** Death by a Weeping (its own death message). */
+	public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> WEEPING =
+			net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, com.kskeskin.backrooms.BackroomsMod.id("weeping"));
+	/** What a player taken by a Weeping keeps, given back when they respawn: head, chest, legs, feet, slot 0, slot 1. */
+	private static final Map<UUID, List<ItemStack>> KEPT = new HashMap<>();
+	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
 	/**
-	 * Taken: the player wakes up (eyes opening) at their Level 3 spawn point. They keep only the hazmat suit pieces
-	 * they wear, one flashlight (if they had one) and their fullest battery (if any); everything else is gone for good.
+	 * Taken (Kerem, v0.12.1): the dust has covered the face, the screen is black and the player dies for real (death
+	 * screen, own death message). When they respawn at their Level 3 spawn point they have only the hazmat suit pieces
+	 * they wore, one flashlight (if they had one) and their fullest battery (if any); everything else is gone for good.
+	 * If the others leave Level 3 meanwhile, they wake up next to them in the next level instead.
 	 */
 	public static void finishCatch(MinecraftServer server, ServerPlayer p, WeeperEntity by) {
 		if (CATCHES.remove(p.getUUID()) == null) return;
 		setHeld(p, false);
 		keepOnlyEssentials(p);
-		BlockPos spawn = p.getAttached(ModAttachments.LEVEL3_SPAWN);
-		Float yaw = p.getAttached(ModAttachments.LEVEL3_SPAWN_YAW);
-		ServerLevel level = server.getLevel(Backrooms.LEVEL_3);
-		if (level != null) {
-			Vec3 to;
-			if (spawn != null) {
-				to = Vec3.atBottomCenterOf(spawn);
-			} else {
-				int[] s = LayoutHolder.level3().arrival(0);
-				to = new Vec3(s[0] + 0.5, Level3Layout.FLOOR_Y + 1, s[1] + 0.5);
-			}
-			p.teleport(new TeleportTransition(level, to, Vec3.ZERO, yaw == null ? Level3Layout.ARRIVAL_YAW : yaw, 0.0F, TeleportTransition.DO_NOTHING));
-			p.setDeltaMovement(Vec3.ZERO);
-		}
-		ServerPlayNetworking.send(p, new WakeUpPayload());
+		List<ItemStack> kept = new ArrayList<>();
+		for (EquipmentSlot slot : ARMOR) kept.add(p.getItemBySlot(slot).copy());
+		kept.add(p.getInventory().getItem(0).copy());
+		kept.add(p.getInventory().getItem(1).copy());
+		KEPT.put(p.getUUID(), kept);
+		// nothing to drop: it is kept aside until the respawn
+		p.getInventory().clearContent();
+		for (EquipmentSlot slot : EquipmentSlot.values()) p.setItemSlot(slot, ItemStack.EMPTY);
 		ServerPlayNetworking.send(p, new CaughtPayload(CaughtPayload.TAKEN, by.getId()));
+		ServerLevel level = (ServerLevel) p.level();
+		net.minecraft.world.damagesource.DamageSource source = new net.minecraft.world.damagesource.DamageSource(
+				level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(WEEPING), by);
+		p.hurtServer(level, source, Float.MAX_VALUE);
+		if (p.isAlive()) {
+			// could not be killed (creative...): just give the things back
+			restoreKept(p);
+		}
 		// it has eaten: now the siren stops (and in the light it freezes)
 		endCatchPower(server);
+	}
+
+	/** After the respawn: the things a Weeping left them. Returns whether there were any (they died to one). */
+	public static boolean restoreKept(ServerPlayer p) {
+		List<ItemStack> kept = KEPT.remove(p.getUUID());
+		if (kept == null) return false;
+		for (int i = 0; i < ARMOR.length; i++) if (!kept.get(i).isEmpty()) p.setItemSlot(ARMOR[i], kept.get(i));
+		if (!kept.get(4).isEmpty()) p.getInventory().setItem(0, kept.get(4));
+		if (!kept.get(5).isEmpty()) p.getInventory().setItem(1, kept.get(5));
+		p.inventoryMenu.slotsChanged(p.getInventory());
+		p.containerMenu.broadcastChanges();
+		return true;
 	}
 
 	private static void setHeld(ServerPlayer p, boolean held) {

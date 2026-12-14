@@ -165,6 +165,16 @@ public final class LevelTransition {
 		}
 	}
 
+	/** Someone who was dead while the others went through: into Level 1 beside them. */
+	public static void arriveLate(MinecraftServer server, ServerPlayer player) {
+		ServerLevel level1 = server.getLevel(Backrooms.LEVEL_1);
+		int already = 0;
+		if (level1 != null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p.level() == level1) already++;
+		List<Level1Layout.Spot> spots = LayoutHolder.level1().arrival(already + 1);
+		Level1Layout.Spot s = spots.get(Math.min(already, spots.size() - 1));
+		Backrooms.sendToLevel1(server, player, new Vec3(s.x() + 0.5, Level1Layout.FLOOR_Y + 1, s.z() + 0.5), s.yaw(), true);
+	}
+
 	/** Testing: start the transition for these players right now. */
 	public static void forceStart(MinecraftServer server, List<ServerPlayer> players) {
 		if (moving == null && !players.isEmpty()) start(server, players);

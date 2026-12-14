@@ -26,8 +26,8 @@ IT'S COMING FOR YOU / I'D RATHER DIE BY THE BOMBS ("bombalarla ölmeyi tercih ed
 Dokular `tools/make_level3_writing.py` (TEXTS, `Level3Layout.TEXTS` ile aynı olmalı).
 
 ## Ağlayan
-Ayrıntı ve **yakalama kuralı (v0.11.2)**: [../varliklar.md](../varliklar.md).
-Özet: ışıkta donar, karanlıkta 6 b/sn; yakalanınca ışıklar yanar, siren Ağlayan yiyene kadar sürer, sonra durur ve Ağlayan donar; kurtarma yok.
+Ayrıntı ve **yakalama kuralı (v0.12.1)**: [../varliklar.md](../varliklar.md).
+Özet: ışıkta donar, karanlıkta 6 b/sn; yakalanınca ışıklar yanar, siren Ağlayan yiyene kadar sürer, sonra durur ve Ağlayan donar; kurtarma yok; kurban ~1,2 sn'lik toz/kırmızı/titreme sahnesinden sonra gerçekten ölür.
 
 ## Çıkış
 - Tünellerin %4'ünde duvarda rastgele bir yerde yangın kapısı, varışın 800x800 karesinde yok.
