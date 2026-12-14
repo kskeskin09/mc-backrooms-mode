@@ -1,0 +1,28 @@
+# Oyun içi komutlar
+
+Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS`). Kaynak: `event/BackroomsCommands.java`.
+
+## Oynanış / test
+| Komut | Ne yapar |
+|---|---|
+| `/backrooms collapse` | Gerçeklik çöküşünü hemen başlatır. |
+| `/backrooms enter` | Doğrudan Level 0'da uyanır. |
+| `/backrooms level1` | Bir beyaz odadan geçmiş gibi Level 1'e geçer (`LevelTransition.forceStart`). |
+| `/backrooms level2` | Level 1 merdiven odasından çıkmış gibi Level 2'ye geçer. |
+| `/backrooms level3` | Level 2 çıkışından çıkmış gibi Level 3'e geçer. |
+| `/backrooms level4` | Level 3 STAFF kapısından çıkmış gibi Level 4'e geçer. |
+| `/backrooms level5` | Level 4 merdiven odasından çıkmış gibi Level 5'e geçer. |
+| `/backrooms release` | Overworld'e döner, Backrooms'a bağlılığı ve Level 0 doğma noktasını siler. |
+
+## Debug (çoğu CI duman testi için)
+| Komut | Çıktı |
+|---|---|
+| `/backrooms debug meeting <oyuncu 1-16>` | Buluşma odası/varil kurar ve takımları ekler (`MEETING barrel=... items=...`). |
+| `/backrooms debug levels` | Level 0/1 kontrolleri (`L0_ROOM_OK`, `L1_*_OK`). |
+| `/backrooms debug level2` | Level 2 kontrolleri (`L2_*_OK`). |
+| `/backrooms debug level3` / `level3exit` / `level3where` | Level 3 kontrolleri / çıkış odası / en yakın çıkışın konumu (`L3_EXIT_AT x z`). |
+| `/backrooms debug level4` / `level4exit` / `level4where` | Level 4 için aynısı (`L4_EXIT_AT x z`). |
+| `/backrooms debug level5` / `level5exit` / `level5where` | Level 5 için aynısı (`L5_EXIT_AT x z`). |
+| `/backrooms debug train` | Level 5'te hemen bir hayalet tren gönderir. |
+
+İpucu: `*where` komutları çıkışın koordinatını verir; `tp` ile oraya gidip çıkışı hızlıca test edebilirsin.

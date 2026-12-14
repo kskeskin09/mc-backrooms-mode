@@ -1,0 +1,33 @@
+# Çıkışlar ve level geçişleri
+
+## Tüm levellerde geçerli kurallar (Kerem)
+- **Herkes aynı çıkışı kullanır.** Bir çıkışın **ilk kapısını** ilk açan kişi o çıkışı grup için seçer
+  (`CHOSEN_EXIT` level attachment'ı, `Backrooms.claimExit`). Diğer herkese "**<isim> bir çıkış buldu.**" yazar.
+  Diğer çıkış kapıları artık açılmaz ("Diğerleri başka bir çıkış buldu... bu kapı açılmıyor.").
+- **x/n sayacı** sadece seçilen çıkış odasında görünür (hotbar üstünde, "counter" kanalı, yerinde güncellenir).
+  Odadakiler tekrar dışarı çıkabilir.
+- Tek oyunculu: bekleme yok, doğrudan geçer.
+- Kapı yaprağı oynanabilir taraftadır; arkadaki oda **tamamen mühürlüdür** (başka yerden çıkıntı görünmez).
+- Oyunun koyduğu çıkış kapıları açılınca açık kalır. **Geri dönüş yok.**
+- Varışa yakın çıkış yoktur (her levelin kendi yarıçapı var, aşağıda).
+- Kilitli kapı: "Kapı kilitli."
+- Henüz yapılmamış bir levele giden son kapı "Level N yakında" der (şu an Level 5'in çıkışı: "Level 6 yakında").
+
+## İki kapılı çıkış odası kalıbı (Level 1–5)
+1. İlk kapı (yangın kapısı / STAFF kapısı) açılır → çıkış seçilir.
+2. İçeride x/n. Son oyuncu da kapıdan geçince ilk kapı **kendiliğinden sessizce kapanır ve sonsuza dek kilitlenir**.
+3. Ancak bundan sonra ikinci kapı açılabilir; açılınca açık kalır. Oyuncular teker teker geçip sonraki levele varır.
+4. Odanın içinde dış sesler (siren, uğultu, damla, ışık tıkırtısı) ve sis kesilir.
+
+## Geçiş tablosu
+| Geçiş | Çıkış nerede / nasıl | Varış |
+|---|---|---|
+| **0 → 1** | Duvarlarda gizli koyu meşe görünümlü kapı (`ExitDoorBlock`), ~her 3 bölgede 1; varışın 3x3 bölgesinde yok. Önündeki lamba "sinirli" (dakikada ~7 titreme). Kapı **3x3 beyaz odaya** açılır (mühürlü hücrede gizli). Herkes içeride → oda parlar, uğultu yükselir, ekran bembeyaz → Level 1'de beyazdan açılarak uyanma. | Otopark arka duvarı boyunca yan yana (dolarsa sonraki sıra). |
+| **1 → 2** | Garaj duvarındaki yangın kapısı → sessiz, aydınlık merdiven odası (Level 1 duvarları): 3 uzun sahanlık, sağda 2 geniş **5 basamak yukarı**, üstte 3x4 alan ve solda kapı. Level 2 oyuncuları bu odayı görmez. | Şehirde (212,4,394)'ten doğuya yan yana, kuzeye bakarak. |
+| **2 → 3** | Dünya başına seçilen bir koyu meşe apartman girişinin arkasında, girişin arka duvarında yangın kapısı → çatılı 2x2 spiral merdiven (9 basamak) → 3x3 bodrum → alt yangın kapısı. Varışın ±40 karesinde yok. | Sığınak tünelinin güneyinde yan yana, "IT CAN'T MOVE IN THE LIGHT" yazan kuzey duvarına bakarak. |
+| **3 → 4** | Tünel duvarında yangın kapısı (tünellerin %4'ünde, varışın 800x800 karesinde yok), üstünde parlak yeşil EXIT ışığı (karanlıkta 10 bloktan görünür). Arkada düz 3 geniş koridor (12 derin), tavan tamamen beyaz ışık; Ağlayan giremez. İkinci kapı gri **STAFF** kapısı (krem kulp). | Üst geçit bloğundaki STAFF kapısının önünde, duvara yan yana. |
+| **4 → 5** | Bir üst geçidin bir ucunda, kepengin yanında yangın kapısı. İlk çıkış her iki yönde 4–7 üst geçit uzakta, sonra 2–4'te bir (art arda değil). Arkada 1 blok sahanlık + aydınlık sütun etrafında 30 basamak aşağı inen merdiven; alt sahanlığın yanında kırmızı yangın kapısı. | Level 5'te aynı kırmızı kapının önünde, bir çıkıntıda (kapı arkada kapalı kalır). |
+| **5 → 6** | Bazı düz tünellerde, yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı (düz tünellerin ~%9'u), varışın 800x800 karesinde yok. Arkada beyaz aydınlık koridor, ikinci STAFF kapısı → "Level 6 yakında". | — |
+
+## Doğma noktaları
+Level 0: ilk indiğin yer (`LEVEL0_SPAWN`). Diğerleri: o levelin varış noktası (`LEVELn_SPAWN`). Level 3'te Ağlayan'a yakalanınca da buraya dönülür.

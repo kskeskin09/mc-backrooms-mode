@@ -1,0 +1,55 @@
+# Oyun sistemleri
+
+## Gerçeklik çöküşü (`RealityCollapse`)
+Yeni dünyada 2–5 dk sonra: müzik anında kesilir; ~18 sn dünya sallanır ve ekran bozulur (`GlitchEffect`), oyuncuların
+etrafındaki bloklar giderek hızlanarak tek tek kaybolur, oyuncular aniden alttaki bloklara gömülüp geri çekilir (noclip),
+sonunda herkesin altındaki zemin aynı anda çatlar ve boşluğa düşerler. Boşluk canı yavaşça azaltır; 4 kalpte ekran kararır,
+tüm sesler kesilir (`BlackoutPayload`) ve herkes Level 0'da uyanır.
+
+## Uyanma (`WakeUpOverlay`)
+Göz kapakları (elips açıklık) yavaşça açılır, birkaç ağır kırpma, görüş bir süre loş. Her level varışında ve yakalanma sonrası.
+
+## Backrooms'a bağlılık (`Backrooms.bind`)
+Bağlı oyuncu gerçekten ölmez: ölüm yerine o levelin doğma noktasına ışınlanır, envanter kalır. Girişte dışarıdan
+eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
+
+## STAY TOGETHER ve varil
+- Level 0: çöküşten sonra herkes buluşma odasına ~4–5 oda uzaklıkta uyanır. Sprey boyalı ok ve "STAY TOGETHER" yazıları
+  (başlangıçta, dönüşlerde, dönüşten sonraki odada, düzlüklerde iki odada bir; her yerde 2 ok) bir odaya götürür.
+  Oradaki varilde her oyuncuya bir sarı **hazmat takımı** (gaz maskesi, radyasyon işaretli ceket, pantolon, lastik bot; kırılamaz).
+  Oyuncu başına ömür boyu bir takım (`GOT_SUIT`). Hazmat ceketle birinci şahıs kollar sarı kol + siyah eldiven.
+- Level 2: varışta varil, oyuncu başına 1 el feneri + 1 pil; varilin üstünde parlayan beyaz "STAY TOGETHER" tabelası.
+- Level 3: varışın batısında varil, oyuncu başına 2 pil.
+
+## Akıl sağlığı (`SANITY`, 0–20 puan)
+- Backrooms'ta açlık barının yerine 10 küçük beyin (`SanityHud`).
+- Düşüş sadece **Level 3'ün karanlığında**: dakikada %5 (1 puan). Level 0 ve 1'de düşüş yok.
+- %70'in altında: ekran kenarları kararır + kulak çınlaması (`SanityEffects`), düştükçe güçlenir.
+
+## Stamina (`client/Stamina`, tüm leveller)
+12.5 sn kesintisiz koşu, 5 sn'de dolar. Biterse %30'un üstüne çıkana kadar koşamazsın. Bar XP barının yerinde
+(Backrooms'ta XP barı gizli; son 3 sn kırmızı). Dolarken nefes nefese (1/3 ses). 0.11.2'den beri nefes sesleri gaz maskesinin içinden
+nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-ornek.ogg`; `tools/make_player_sounds.py`).
+
+## El feneri (`flashlight/`, `client/FlashlightLight`)
+- Sağ tık aç/kapa (kol sallanmaz), her iki elde çalışır. Tık sesi 12 bloktan duyulur.
+- En az şarjlı pilden çalışır; her pil 150 sn. %20'nin altında dakikada ~3 kez titrer (titreme anında Ağlayan hareket edebilir).
+  Pil açıklamasında "Şarj: %N".
+- Işık **istemci tarafında dinamik** (LambDynamicLights tarzı), Sodium ile çalışır; köşelerden döner, duvardan geçmez.
+  Sunucu sadece açık/titreme durumunu yayar ve Ağlayan için ışın yönünü tutar. Iris'te hook ışık bulamazsa
+  istemci ışık bloklarına geri düşer (logda "Flashlight:" satırları).
+- Level 4/5'te hiçbir blok kullanılamaz ama el feneriyle sağ tık yine çalışır.
+
+## Bildirimler (`Notices` → `NoticeQueue`)
+Hotbar üstünde sırayla kısa notlar; biri beklerken ekrandaki iki kat hızlı biter. Aynı kanaldaki notlar (x/n sayacı) yerinde güncellenir.
+
+## Kafa hareketi ve bulanıklık (`HeadMotion`, 0.11.1+)
+Etrafa bakarken kafa dönüşe hafifçe yatar; yürürken/koşarken adımlarla sallanır (birkaç derece). Hızlı dönüşlerde
+vanilla `box_blur` tabanlı hareket bulanıklığı (`backrooms:motion_blur_*`).
+
+## Lambalar ve uğultu
+- Tüm floresanlar ışık seviyesi 15, blok başına 1 azalır (~6–7 blok gerçekten parlak).
+- Uğultu (`HumSoundInstance`) sabit, takılmaz. Level 0 titremeleri: bkz. [levels/level0.md](levels/level0.md).
+
+## Duraklatma
+Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...) ve ortam sesleri durur.
