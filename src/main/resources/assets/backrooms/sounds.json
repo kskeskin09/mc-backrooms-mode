@@ -197,5 +197,13 @@
       "backrooms:static"
     ],
     "subtitle": "subtitles.backrooms.static"
+  },
+  "rail_ambience": {
+    "sounds": [
+      {
+        "name": "backrooms:rail_ambience",
+        "stream": true
+      }
+    ]
   }
 }

@@ -27,7 +27,7 @@
 | **2 → 3** | Dünya başına seçilen bir koyu meşe apartman girişinin arkasında, girişin arka duvarında yangın kapısı → çatılı 2x2 spiral merdiven (9 basamak) → 3x3 bodrum → alt yangın kapısı. Varışın ±40 karesinde yok. | Sığınak tünelinin güneyinde yan yana, "IT CAN'T MOVE IN THE LIGHT" yazan kuzey duvarına bakarak. |
 | **3 → 4** | Tünel duvarında yangın kapısı (tünellerin %4'ünde, varışın 800x800 karesinde yok), üstünde parlak yeşil EXIT ışığı (karanlıkta 10 bloktan görünür). Arkada düz 3 geniş koridor (12 derin), tavan tamamen beyaz ışık; Ağlayan giremez. İkinci kapı gri **STAFF** kapısı (krem kulp). | Üst geçit bloğundaki STAFF kapısının önünde, duvara yan yana. |
 | **4 → 5** | Bir üst geçidin bir ucunda, kepengin yanında yangın kapısı. İlk çıkış her iki yönde 4–7 üst geçit uzakta, sonra 2–4'te bir (art arda değil). Arkada 1 blok sahanlık + aydınlık sütun etrafında 30 basamak aşağı inen merdiven; alt sahanlığın yanında kırmızı yangın kapısı. | Level 5'te aynı kırmızı kapının önünde, bir çıkıntıda (kapı arkada kapalı kalır). |
-| **5 → 6** | Bazı düz tünellerde, yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı (düz tünellerin ~%9'u), varışın 800x800 karesinde yok. Arkada beyaz aydınlık koridor, ikinci STAFF kapısı → "Level 6 yakında". | — |
+| **5 → 6** | Bazı düz tünellerde, yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı (düz tünellerin ~%5,5'i), varışın 500x500 karesinde yok. Arkada beyaz aydınlık koridor, ikinci STAFF kapısı → "Level 6 yakında". | — |
 
 ## Doğma noktaları
 Level 0: ilk indiğin yer (`LEVEL0_SPAWN`). Diğerleri: o levelin varış noktası (`LEVELn_SPAWN`). Level 3'te Ağlayan'a yakalanınca da buraya dönülür.

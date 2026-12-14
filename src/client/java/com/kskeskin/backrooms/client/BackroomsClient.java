@@ -117,6 +117,7 @@ public class BackroomsClient implements ClientModInitializer {
 		DripAmbience.tick(client, inLevel1);
 		StationAnnouncements.tick(client, inLevel4);
 		DistantTrains.tick(client, inLevel5);
+		RailAmbience.tick(client, inLevel5);
 		GhostTrainClient.tick(client);
 		// Level 4: it pours all the time, as hard as rain gets, never a storm (Kerem)
 		if (inLevel4) {

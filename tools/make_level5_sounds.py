@@ -4,6 +4,8 @@
                            rising for 8 s to full blast (the game cuts it off right there, Kerem)
   distant_train_N.ogg    - a train passing somewhere far off in the tunnels: muffled rumble and rail noise that swells
                            and dies away, long tunnel echo
+  rail_ambience.ogg      - a seamless loop (Kerem): constant faint rail creaking and train clatter somewhere deep in the
+                           tunnels, no direction
 Run: python3 tools/make_level5_sounds.py   (needs numpy and ffmpeg with libvorbis)
 """
 import os, subprocess, wave
@@ -129,6 +131,47 @@ def distant(seed):
     return out
 
 
+def rail_ambience():
+    """A 40 s seamless loop: far rumble that slowly swells and fades, irregular clatter, the rails ticking and singing."""
+    rng = np.random.default_rng(77)
+    loop, xf = 40.0, 4.0
+    dur = loop + xf
+    t = t_axis(dur)
+    rumble = band(np.cumsum(rng.normal(0, 1, len(t))), 18, 140)
+    rumble /= np.max(np.abs(rumble))
+    swell = 0.6 + 0.25 * np.sin(2 * np.pi * t / 13.0 + 1.0) + 0.15 * np.sin(2 * np.pi * t / 7.3)
+    rumble *= swell
+    # clatter: runs of wheel clacks (a train somewhere) that come and go
+    clack = np.zeros_like(t)
+    for start, length in ((2.0, 9.0), (17.0, 7.0), (29.0, 11.0)):
+        seg = clacks(length, lambda u: 3.5 + 1.5 * rng.random(), rng, 250, 1200)
+        seg /= np.max(np.abs(seg)) + 1e-9
+        seg *= np.sin(np.pi * np.linspace(0, 1, len(seg))) ** 2
+        a = int(start * SR)
+        e = min(len(t), a + len(seg))
+        clack[a:e] += seg[: e - a]
+    # metal ticking and a faint rail hum
+    tick = np.zeros_like(t)
+    tt = t_axis(0.03)
+    for _ in range(60):
+        a = int(rng.random() * (len(t) - len(tt)))
+        tick[a:a + len(tt)] += rng.normal(0, 1, len(tt)) * np.exp(-tt * 150) * (0.3 + 0.7 * rng.random())
+    tick = band(tick, 1500, 5000)
+    tick /= np.max(np.abs(tick)) + 1e-9
+    sing = band(rng.normal(0, 1, len(t)), 700, 1300)
+    sing /= np.max(np.abs(sing))
+    sing *= 0.5 + 0.5 * np.sin(2 * np.pi * t / 11.0) ** 2
+    mix = rumble + 0.45 * clack + 0.12 * tick + 0.06 * sing
+    mix = band(mix, 18, 2500)
+    out = reverb(mix, rng, rt=3.0, wet=0.6, length=4.0, tone=1200, pre=0.06)[: len(t)]
+    # seamless: crossfade the extra tail into the head
+    n, x = int(loop * SR), int(xf * SR)
+    w = np.linspace(0, 1, x)
+    res = out[:n].copy()
+    res[:x] = out[:x] * w + out[n:n + x] * (1 - w)
+    return res
+
+
 def save(name, sig, peak=0.9):
     sig = sig / (np.max(np.abs(sig)) + 1e-9) * peak
     wav = os.path.join("/tmp", name + ".wav")
@@ -144,3 +187,4 @@ if __name__ == "__main__":
     save("ghost_train", ghost_train(), 0.95)
     for i, seed in enumerate((11, 22, 33), 1):
         save("distant_train_%d" % i, distant(seed), 0.8)
+    save("rail_ambience", rail_ambience(), 0.8)

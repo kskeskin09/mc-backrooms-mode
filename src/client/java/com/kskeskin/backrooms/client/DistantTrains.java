@@ -22,10 +22,10 @@ public final class DistantTrains {
 			return;
 		}
 		if (TransitionOverlay.whiteness() > 0.5F) return;
-		// the first one 40..100 s after arriving, then every 1..3 min
-		if (wait < 0) wait = 800 + RANDOM.nextInt(1200);
+		// the first one 20..40 s after arriving, then every 40 s..2 min (Kerem)
+		if (wait < 0) wait = 400 + RANDOM.nextInt(401);
 		if (--wait > 0) return;
-		wait = 1200 + RANDOM.nextInt(2400);
+		wait = 800 + RANDOM.nextInt(1601);
 		if (GhostTrainClient.active()) return;
 		client.getSoundManager().play(new Far());
 	}

@@ -9,7 +9,7 @@ import java.util.Random;
  *
  * <h2>Tunnels</h2>
  * Like Level 3, the tunnels follow a jittered grid: row j runs east-west at z = {@link #rowZ}(j), column i runs
- * north-south at x = {@link #colX}(i), about {@link #CELL} (400) blocks apart. Where they meet is a junction (a node);
+ * north-south at x = {@link #colX}(i), about {@link #CELL} (250) blocks apart. Where they meet is a junction (a node);
  * the stretch between two neighbouring nodes is a tunnel (an edge), open or solid rock. Edges are open more often than
  * in Level 3, so most junctions are forks (3 ways) or crossings (4 ways); every node has at least two tunnels.
  * Some tunnels bend gently to one side and back ({@link #bow}): the centre line moves up to {@link #MAX_BOW} blocks
@@ -31,10 +31,10 @@ import java.util.Random;
  *
  * <h2>Exits</h2>
  * Some straight tunnels have an exit: a STAFF door in the ledge-side wall with a green EXIT light above. None inside the
- * 800x800 square around the arrival. Behind it a bright corridor ({@link #ROOM_DEPTH}) and a second STAFF door.
+ * 500x500 square around the arrival. Behind it a bright corridor ({@link #ROOM_DEPTH}) and a second STAFF door.
  */
 public final class Level5Layout {
-	public static final int CELL = 400;
+	public static final int CELL = 250;
 	public static final int JITTER = 40;
 	/** Interior offsets -HALF..HALF; walls at +-(HALF + 1). */
 	public static final int HALF = 4;
@@ -47,8 +47,8 @@ public final class Level5Layout {
 	public static final int TRACK_Y = 3;
 	/** Standing on the ledge: feet at y4. */
 	public static final int LEDGE_WALK_Y = 4;
-	/** Kerem: the lamps sit on the 2nd block above the floor. */
-	public static final int LAMP_Y = 4;
+	/** Kerem: the lamps sit on the 4th block above the floor (floor = gravel at y2). */
+	public static final int LAMP_Y = 6;
 	public static final int TOP = 15;
 	public static final int LAMP_STEP = 10;
 	/** Air above the gravel by |offset| 0..5. */
@@ -57,8 +57,8 @@ public final class Level5Layout {
 	public static final int WIDEN = 4;
 
 	/** Chance that a straight tunnel (outside the exit-free square) has an exit (see the README estimate). */
-	public static final double EXIT_CHANCE = 0.09;
-	public static final int EXIT_FREE_HALF = 400;
+	public static final double EXIT_CHANCE = 0.055;
+	public static final int EXIT_FREE_HALF = 250;
 	public static final int LEDGE_HALF = 4;
 	public static final int ARRIVAL_LEDGE_HALF = 6;
 	public static final int ROOM_DEPTH = 10;
