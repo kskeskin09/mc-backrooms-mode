@@ -25,6 +25,11 @@ public final class BackroomsCommands {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("backrooms")
 						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.then(Commands.literal("exit").executes(ctx -> {
+							if (ExitTeleport.teleport(ctx.getSource().getPlayerOrException())) return 1;
+							ctx.getSource().sendFailure(Component.translatable("backrooms.exit.unavailable"));
+							return 0;
+						}))
 						.then(Commands.literal("collapse").executes(ctx -> {
 							RealityCollapse.triggerNow(ctx.getSource().getServer());
 							ctx.getSource().sendSuccess(() -> Component.literal("Reality is collapsing..."), true);

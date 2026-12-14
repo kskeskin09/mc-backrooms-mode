@@ -26,6 +26,7 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 | `RealityCollapse` | Yeni dünyada 2–5 dk sonra çöküş: sarsıntı, bloklar kaybolur, noclip, boşluğa düşüş. |
 | `Backrooms` | Boyut anahtarları `LEVEL_0..5`, `sendToLevelN`, `claimExit`/`isExitAllowed`, bind/unbind, eşya temizleme, doğma noktası, `release`. |
 | `BackroomsCommands` | `/backrooms ...` komutları (bkz. [komutlar.md](komutlar.md)). |
+| `ExitTeleport` | `/backrooms exit` için mevcut levelin düzeninden en yakın ilk kapıyı bulur ve önündeki alanı kontrol eder. |
 | `LevelTransition` | Level 0 → 1: beyaz oda, x/n sayacı, beyazlaşma geçişi. |
 | `Stairwell` | Level 1 → 2: merdiven odası. |
 | `Level2`..`Level5` | Her levelin sunucu mantığı (varış, varil, siren, elektrik kesintisi, çıkış odası, hayalet tren ...). Her birinin `report()`/`exitReport()` metodları CI için. |

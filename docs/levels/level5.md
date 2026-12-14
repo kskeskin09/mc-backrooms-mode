@@ -18,6 +18,10 @@
 ## Varış
 Level 4'ün kırmızı yangın kapısından bir çıkıntıya; o kapı arkada kapalı kalır.
 
+## Akıl sağlığı
+Level 5'te geçirilen her 3 dakikanın sonunda 1 puan (yarım beyin) eksilir. Süre oyuncu başına kaydedilir.
+Ölü veya izleyici olarak geçirilen süre sayılmaz.
+
 ## Sesler
 - Uzak tren sesleri (`DistantTrains`): ilki 20–40 sn sonra, sonra her 40 sn–2 dk, her seferinde başka yönden.
 - Sürekli, kısık, yönsüz ray/takırtı arka planı (`RailAmbience`, `rail_ambience.ogg`, 40 sn kesintisiz döngü).
@@ -28,4 +32,8 @@ Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../va
 ## Çıkış
 - Tüm tünellerin 10'da 1'inde (Kerem; kavisli tünellerde kapı olmadığı için düz tünellerin 1/7'si) yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı; varışın 500x500 karesinde
   yok.
-- Arkada beyaz aydınlık koridor, ikinci STAFF kapısı → "Level 6 yakında".
+- Girişin ardındaki koridorun iç ölçüleri 3 blok genişlik, 15 blok uzunluk ve 4 blok yükseklik. Zemin, duvarlar ve tavan cilalı granit.
+- Toplam 6 STAFF kapısı var. Girişin tam karşısında ortalanmış bir kapı ve iki yan duvarın 4. ve 12. sıralarında karşılıklı ikişer kapı bulunur. Her yan duvarın dizilimi 3 boş, 1 kapı, 7 boş, 1 kapı, 3 boş.
+- Tek aydınlatma, 8. sırada karşılıklı iki kırmızı metro lambası. Zeminin üstündeki ilk blok 1 sayılır, lambalar 3. blokta (y6).
+- Herkes içeri girdiğinde giriş kapanıp kilitlenir. Beş iç kapı da açılabilir. Her birinin eşiğinde "Level 6 yakında" mesajı görünür.
+- Test için Level 5'te `/backrooms exit` kullan. Yeni düzen yeni üretilen chunk'larda geçerlidir.

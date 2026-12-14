@@ -35,14 +35,15 @@ import com.kskeskin.backrooms.world.Level5Layout;
  *   <li><b>Arrival:</b> out of the red fire door at the bottom of the Level 4 stairwell, onto a ledge in a tunnel.
  *       That door stays shut behind them.</li>
  *   <li><b>Exit:</b> STAFF doors with a green EXIT light above, in some tunnels. Same rules as before: the first one
- *       opened is everyone's ("x bir çıkış buldu"), x/n inside, the door locks after the last one, then the second
- *       door opens. Level 6 does not exist yet.</li>
+ *       opened is everyone's ("x bir çıkış buldu"), x/n inside, the door locks after the last one, then all five
+ *       inner doors unlock. Level 6 does not exist yet.</li>
  *   <li><b>Ghost trains</b> (Kerem): first after 1-2 min, then every 4-6 min, near players in a tunnel or at a junction, a headlight comes out of
  *       the fog with a rising train noise, and at its loudest, right before it would hit, light and sound cut out.</li>
  * </ul>
  */
 public final class Level5 {
 	private static final Random RANDOM = new Random();
+	private static final int SANITY_INTERVAL = 3 * 60 * 20;
 	private static final Set<UUID> SHOWING_COUNTER = new HashSet<>();
 	private static final Map<UUID, Integer> TOLD_SOON = new HashMap<>();
 	/** Per player: server tick before which no ghost train comes to them. */
@@ -124,10 +125,25 @@ public final class Level5 {
 
 	// ---------------------------------------------------------------- tick
 
+	private static void tickSanity(ServerPlayer player) {
+		Float sanity = player.getAttached(ModAttachments.SANITY);
+		if (sanity != null && sanity <= 0) return;
+		Integer elapsed = player.getAttached(ModAttachments.LEVEL5_SANITY_TICKS);
+		int ticks = elapsed == null ? 1 : elapsed + 1;
+		if (ticks >= SANITY_INTERVAL) {
+			player.setAttached(ModAttachments.SANITY, Math.max(0.0F, (sanity == null ? 20.0F : sanity) - 1.0F));
+			ticks = 0;
+		}
+		player.setAttached(ModAttachments.LEVEL5_SANITY_TICKS, ticks);
+	}
+
 	private static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 4 != 0) return;
 		ServerLevel level = server.getLevel(Backrooms.LEVEL_5);
 		if (level == null) return;
+		for (ServerPlayer p : level.players()) {
+			if (!p.isSpectator() && p.isAlive()) tickSanity(p);
+		}
+		if (server.getTickCount() % 4 != 0) return;
 		List<ServerPlayer> inLevel = new ArrayList<>();
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (Backrooms.isInLevel5(p) && !p.isSpectator() && p.isAlive()) inLevel.add(p);
@@ -174,11 +190,9 @@ public final class Level5 {
 		SHOWING_COUNTER.addAll(now);
 	}
 
-	/** In the doorway of the open second door: Level 6 is not there yet. */
+	/** In any of the five inner doorways: Level 6 is not there yet. */
 	private static void atBottomDoor(MinecraftServer server, Level5Layout.Exit e, ServerPlayer p) {
-		int d = (p.getBlockX() - e.x()) * e.intoX() + (p.getBlockZ() - e.z()) * e.intoZ();
-		int a = (p.getBlockX() - e.x()) * e.intoZ() + (p.getBlockZ() - e.z()) * e.intoX();
-		if (a != 0 || d < Level5Layout.ROOM_DEPTH + 1) return;
+		if (!e.atExit(p.getBlockX(), p.getBlockZ())) return;
 		int now = server.getTickCount();
 		Integer last = TOLD_SOON.get(p.getUUID());
 		if (last != null && now - last < 100) return;
@@ -327,9 +341,18 @@ public final class Level5 {
 		BlockPos ledge = top.offset(-e.intoX(), 0, -e.intoZ());
 		boolean ok = l5.getBlockState(top).is(ModBlocks.STAFF_DOOR) && l5.getBlockState(bottom).is(ModBlocks.STAFF_DOOR)
 				&& l5.getBlockState(inRoom).isAir() && l5.getBlockState(ledge).isAir() && !l5.getBlockState(ledge.below()).isAir()
-				&& l5.getBlockState(inRoom.above(Level5Layout.ROOM_HEIGHT)).is(ModBlocks.WHITE_ROOM_LIGHT)
+				&& l5.getBlockState(inRoom.above(4)).is(net.minecraft.world.level.block.Blocks.POLISHED_GRANITE)
 				&& l5.getBlockState(top.above(2)).is(ModBlocks.METRO_EXIT_LIGHT)
 				&& canOpen(l5, top) && !canOpen(l5, bottom);
+		for (int side : new int[]{-1, 1}) {
+			int dx = side * e.intoZ(), dz = side * e.intoX();
+			ok &= l5.getBlockState(top.offset(8 * e.intoX() + dx, 2, 8 * e.intoZ() + dz)).is(ModBlocks.METRO_LAMP);
+			for (int depth : new int[]{4, 12}) {
+				BlockPos door = top.offset(depth * e.intoX() + 2 * dx, 0, depth * e.intoZ() + 2 * dz);
+				ok &= l5.getBlockState(door).is(ModBlocks.STAFF_DOOR) && !canOpen(l5, door)
+						&& e.equals(LayoutHolder.level5().exitWithBottomDoor(door.getX(), door.getZ()));
+			}
+		}
 		return (ok ? "L5_EXITROOM_OK " : "L5_EXITROOM_BAD ") + top + " " + l5.getBlockState(top) + " bottom " + l5.getBlockState(bottom) + " room " + l5.getBlockState(inRoom);
 	}
 

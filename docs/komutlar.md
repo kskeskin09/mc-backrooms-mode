@@ -12,6 +12,7 @@ Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS
 | `/backrooms level3` | Level 2 çıkışından çıkmış gibi Level 3'e geçer. |
 | `/backrooms level4` | Level 3 STAFF kapısından çıkmış gibi Level 4'e geçer. |
 | `/backrooms level5` | Level 4 merdiven odasından çıkmış gibi Level 5'e geçer. |
+| `/backrooms exit` | Level 0–5'te oyuncuyu yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar. Kapıyı açmaz, grup seçimini ve şifreyi değiştirmez. |
 | `/backrooms release` | Overworld'e döner, Backrooms'a bağlılığı ve Level 0 doğma noktasını siler. |
 
 ## Debug (çoğu CI duman testi için)
@@ -25,4 +26,4 @@ Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS
 | `/backrooms debug level5` / `level5exit` / `level5where` | Level 5 için aynısı (`L5_EXIT_AT x z`). |
 | `/backrooms debug train` | Level 5'te hemen bir hayalet tren gönderir. |
 
-İpucu: `*where` komutları çıkışın koordinatını verir; `tp` ile oraya gidip çıkışı hızlıca test edebilirsin.
+İpucu: `*where` komutları test için koordinat verir. Kendi konumundan en yakın çıkışa gitmek için `/backrooms exit` kullan.

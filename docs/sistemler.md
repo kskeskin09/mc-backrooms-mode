@@ -23,7 +23,8 @@ eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
 
 ## Akıl sağlığı (`SANITY`, 0–20 puan)
 - Backrooms'ta açlık barının yerine 10 küçük beyin (`SanityHud`).
-- Düşüş sadece **Level 3'ün karanlığında**: dakikada %5 (1 puan). Level 0 ve 1'de düşüş yok.
+- Level 3'te karanlıkta çıkış odası dışında dakikada 1 puan (%5) azalır.
+- Level 5'te her 3 dakikada bir 1 puan (%5, yarım beyin) azalır. Diğer levellerde düşüş yok.
 - %70'in altında: ekran kenarları kararır + kulak çınlaması (`SanityEffects`), düştükçe güçlenir.
 
 ## Stamina (`client/Stamina`, tüm leveller)

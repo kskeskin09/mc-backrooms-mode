@@ -26,12 +26,12 @@ import java.util.Random;
  * ledge (granite, iron railing, a step at each end) with the door in the wall behind it (offsets -6 / -5, wall -7).
  * Heights: stone y0-1, gravel y2, rails/sleepers y3 (where you walk), ledge block y3. Air above the gravel:
  * 8 high in the middle, stepping down to 7 and 6 towards the walls (granite stairs make the steps an arch).
- * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls on the 2nd block above the floor (y4), every
+ * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls on the 4th block above the floor (y6), every
  * {@link #LAMP_STEP} blocks per wall, staggered, so there is one every 5 blocks along the tunnel.
  *
  * <h2>Exits</h2>
  * Some straight tunnels have an exit: a STAFF door in the ledge-side wall with a green EXIT light above. None inside the
- * 500x500 square around the arrival. Behind it a bright corridor ({@link #ROOM_DEPTH}) and a second STAFF door.
+ * 500x500 square around the arrival. Behind it a granite corridor with two lamps and five STAFF exits.
  */
 public final class Level5Layout {
 	public static final int CELL = 250;
@@ -61,8 +61,21 @@ public final class Level5Layout {
 	public static final int EXIT_FREE_HALF = 250;
 	public static final int LEDGE_HALF = 4;
 	public static final int ARRIVAL_LEDGE_HALF = 6;
-	public static final int ROOM_DEPTH = 10;
-	public static final int ROOM_HEIGHT = 3;
+	public static final int ROOM_DEPTH = 15;
+	public static final int ROOM_HEIGHT = 4;
+	private static final int ROOM_MIDDLE = (ROOM_DEPTH + 1) / 2;
+
+	private static boolean sideExit(int depth) {
+		return depth == 4 || depth == ROOM_DEPTH - 3;
+	}
+
+	private static boolean doorAt(int depth, int across) {
+		return (depth == ROOM_DEPTH + 1 && across == 0) || (sideExit(depth) && Math.abs(across) == 2);
+	}
+
+	private static boolean behindDoor(int depth, int across) {
+		return (depth == ROOM_DEPTH + 2 && across == 0) || (sideExit(depth) && Math.abs(across) == 3);
+	}
 
 	private final long seed;
 
@@ -282,6 +295,11 @@ public final class Level5Layout {
 			return new int[]{x + (ROOM_DEPTH + 1) * intoX, LEDGE_WALK_Y, z + (ROOM_DEPTH + 1) * intoZ};
 		}
 
+		public boolean atExit(int px, int pz) {
+			int[] l = local(px, pz);
+			return doorAt(l[0], l[1]) || behindDoor(l[0], l[1]);
+		}
+
 		/** {depth (through the door), across} of (px, pz) relative to the door. */
 		int[] local(int px, int pz) {
 			int d = (px - x) * intoX + (pz - z) * intoZ;
@@ -364,8 +382,8 @@ public final class Level5Layout {
 	public Exit exitWithBottomDoor(int x, int z) {
 		for (Exit e : doorsNear(x, z)) {
 			if (e.arrival()) continue;
-			int[] b = e.bottomDoor();
-			if (b[0] == x && b[2] == z) return e;
+			int[] l = e.local(x, z);
+			if (doorAt(l[0], l[1])) return e;
 		}
 		return null;
 	}
@@ -375,7 +393,7 @@ public final class Level5Layout {
 		for (Exit e : doorsNear(x, z)) {
 			if (e.arrival()) continue;
 			int[] l = e.local(x, z);
-			if (l[0] >= 1 && l[0] <= ROOM_DEPTH + 2 && Math.abs(l[1]) <= 1) return e;
+			if ((l[0] >= 1 && l[0] <= ROOM_DEPTH && Math.abs(l[1]) <= 1) || e.atExit(x, z)) return e;
 		}
 		return null;
 	}
@@ -405,7 +423,7 @@ public final class Level5Layout {
 	/** Cell kinds (low 2 bits of a cell = direction 0 N, 1 E, 2 S, 3 W). */
 	public static final int AIR = 0, STONE = 1, GRAVEL = 2, GRANITE = 3, RAIL = 4, SLEEPER = 5, PLANK = 6, BARS = 7,
 			STEP = 8, ROOF_STEP = 9, LAMP = 10, EXIT_LIGHT = 11, STAFF_LOWER = 12, STAFF_UPPER = 13, FIRE_LOWER = 14,
-			FIRE_UPPER = 15, ROOM_LIGHT = 16,
+			FIRE_UPPER = 15,
 			/** An invisible weak light over the middle of the tunnel (Kerem: the lamps should light it as far as the rails). */
 			FILL_LIGHT = 17;
 
@@ -541,11 +559,14 @@ public final class Level5Layout {
 			if (e.arrival()) continue;
 			if (d >= 1 && d <= ROOM_DEPTH && Math.abs(a) <= 1) {
 				for (int y = LEDGE_WALK_Y; y < LEDGE_WALK_Y + ROOM_HEIGHT; y++) col[y] = cell(AIR, 0);
-				col[LEDGE_WALK_Y + ROOM_HEIGHT] = cell(ROOM_LIGHT, 0);
-			} else if (d == ROOM_DEPTH + 1 && a == 0) {
-				col[LEDGE_WALK_Y] = cell(STAFF_LOWER, into);
-				col[LEDGE_WALK_Y + 1] = cell(STAFF_UPPER, into);
-			} else if (d == ROOM_DEPTH + 2 && a == 0) {
+				if (d == ROOM_MIDDLE && Math.abs(a) == 1) {
+					col[LEDGE_WALK_Y + 2] = cell(LAMP, dirOf(-a * e.intoZ(), -a * e.intoX()));
+				}
+			} else if (doorAt(d, a)) {
+				int facing = a == 0 ? into : dirOf(a * e.intoZ(), a * e.intoX());
+				col[LEDGE_WALK_Y] = cell(STAFF_LOWER, facing);
+				col[LEDGE_WALK_Y + 1] = cell(STAFF_UPPER, facing);
+			} else if (behindDoor(d, a)) {
 				col[LEDGE_WALK_Y] = cell(AIR, 0);
 				col[LEDGE_WALK_Y + 1] = cell(AIR, 0);
 			}

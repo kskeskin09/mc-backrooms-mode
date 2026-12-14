@@ -104,7 +104,6 @@ public class Level5ChunkGenerator extends ChunkGenerator {
 			case Level5Layout.STAFF_UPPER -> door(ModBlocks.STAFF_DOOR, d, true);
 			case Level5Layout.FIRE_LOWER -> door(ModBlocks.FIRE_DOOR, d, false);
 			case Level5Layout.FIRE_UPPER -> door(ModBlocks.FIRE_DOOR, d, true);
-			case Level5Layout.ROOM_LIGHT -> ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
 			case Level5Layout.FILL_LIGHT -> Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 7);
 			default -> Blocks.AIR.defaultBlockState();
 		};

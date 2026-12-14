@@ -34,6 +34,10 @@ public final class ModAttachments {
 	public static final AttachmentType<java.util.List<BlockPos>> LOCKED_STAIRWELLS =
 			AttachmentRegistry.createPersistent(BackroomsMod.id("locked_stairwells"), BlockPos.CODEC.listOf());
 
+	/** Active ticks toward the next sanity loss in Level 5, saved per player. */
+	public static final AttachmentType<Integer> LEVEL5_SANITY_TICKS =
+			AttachmentRegistry.createPersistent(BackroomsMod.id("level5_sanity_ticks"), Codec.INT);
+
 	/**
 	 * On players: sanity, 0..20 (shown instead of the hunger bar in the Backrooms). Synced to the owner.
 	 * Level 0 never drains it; deeper levels will.

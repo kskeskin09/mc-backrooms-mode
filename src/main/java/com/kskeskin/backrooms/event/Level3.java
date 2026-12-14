@@ -64,7 +64,7 @@ import com.kskeskin.backrooms.world.Level3Layout;
  *   <li><b>Power cuts:</b> the lights stay on for about a minute (30-100 s, usually around 60), then flicker and go
  *       out with a heavy "pat". They stay out for about 20 s (10-40 s), then come back. While they are on: the
  *       fluorescent hum, and sanity does not drop. In the dark: no hum, 5 blocks of sight without a flashlight, and
- *       sanity drops 8 % a minute (1.6 of the 20 points, so 0.8 of the 10 brains).</li>
+ *       sanity drops 5 % a minute (1 point, half a brain).</li>
  *   <li><b>The Weeping</b> (WeeperEntity): a region (grid cell) is home to one with a chance of 40 %, none in the
  *       3x3 regions around the arrival. They are put into the world when a player comes within a region of their home
  *       (out of sight, at least 40 blocks away), taken out again when nobody is within 200 blocks, and come back where
@@ -80,7 +80,7 @@ import com.kskeskin.backrooms.world.Level3Layout;
 public final class Level3 {
 	/** Lamps within this many blocks of a player are switched with the power. */
 	private static final int LAMP_RANGE = 64;
-	/** 8 % of 20 sanity points a minute (Kerem), applied every second. */
+	/** 5 % of 20 sanity points a minute, applied every second. */
 	private static final float DARK_DRAIN_PER_SECOND = 1.0F / 60.0F;
 
 	private static final Random RANDOM = new Random();
