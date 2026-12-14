@@ -27,7 +27,7 @@ eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
 - %70'in altında: ekran kenarları kararır + kulak çınlaması (`SanityEffects`), düştükçe güçlenir.
 
 ## Stamina (`client/Stamina`, tüm leveller)
-12.5 sn kesintisiz koşu, 10 sn'de dolar (bu sürede nefes nefese). Biterse %30'un üstüne çıkana kadar koşamazsın. Bar XP barının yerinde
+10 sn kesintisiz koşu, 5 sn'de dolar (bu sürede nefes nefese). Biterse %30'un üstüne çıkana kadar koşamazsın. Bar XP barının yerinde
 (Backrooms'ta XP barı gizli; son 3 sn kırmızı). Dolarken nefes nefese (1/3 ses). 0.11.2'den beri nefes sesleri gaz maskesinin içinden
 nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-ornek.ogg`; `tools/make_player_sounds.py`).
 

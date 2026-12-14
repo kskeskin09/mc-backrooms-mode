@@ -13,15 +13,15 @@ import com.kskeskin.backrooms.ModSounds;
 import com.kskeskin.backrooms.event.Backrooms;
 
 /**
- * Stamina in the Backrooms: enough for 12.5 s of non-stop sprinting (walking costs nothing), back to full in 10 s.
+ * Stamina in the Backrooms: enough for 10 s of non-stop sprinting (walking costs nothing), back to full in 5 s.
  * Run dry and you can't sprint again until it is above 30 %. A bar shows over the experience bar while you sprint
  * or it refills (red for the last 3 s of running). While it refills you are out of breath: one breathing cycle after
  * another, heavier the lower it is; once full, the last breath ends and it is quiet.
  */
 public final class Stamina {
-	private static final float DRAIN = 1.0F / 250.0F;   // 12.5 s (Kerem)
-	private static final float REFILL = 1.0F / 200.0F;  // 10 s of catching breath (Kerem)
-	private static final float RED_BELOW = 0.3F;        // 3.75 s of running left
+	private static final float DRAIN = 1.0F / 200.0F;   // 10 s (Kerem)
+	private static final float REFILL = 1.0F / 100.0F;  // 5 s
+	private static final float RED_BELOW = 0.3F;        // 3 s of running left
 	private static final float RUN_AGAIN_ABOVE = 0.3F;
 
 	private static final int BAR_WIDTH = 182;
