@@ -85,10 +85,10 @@ public final class Level4Layout {
 	public static final int WINDOW_W = MID - 10, WINDOW_E = MID + 9;
 
 	/**
-	 * Exits (Kerem 2026-12-14): never in the overpass next to the arrival; the first one in each direction 3..5
-	 * overpasses away (on average the 5th counting the arrival), then every 2..4 (on average 3).
+	 * Exits (Kerem 2026-12-14): never in the overpass next to the arrival; the first one in each direction 3..4
+	 * overpasses away (the 4th or 5th counting the arrival), then every 2..3 (Kerem).
 	 */
-	public static final int EXIT_MIN = 3, EXIT_MAX = 5;
+	public static final int EXIT_MIN = 3, EXIT_MAX = 4;
 	/**
 	 * Exit stairwell behind the fire door: a one-block landing, then stairs winding down around a central pillar
 	 * (3x3, one step down per block, 8 per turn) for STEPS steps; the next block is the bottom landing with the second
@@ -143,8 +143,8 @@ public final class Level4Layout {
 		return null;
 	}
 
-	/** Overpasses after an exit before the next one may have one: 2..4 (never two in a row). */
-	public static final int EXIT_GAP_MIN = 2, EXIT_GAP_MAX = 4;
+	/** Overpasses after an exit before the next one may have one: 2..3 (never two in a row). */
+	public static final int EXIT_GAP_MIN = 2, EXIT_GAP_MAX = 3;
 
 	private long rnd(int dir, int n) {
 		return mix(seed ^ 0x4C4556454C34L ^ (dir * 0x9E3779B97F4A7C15L) ^ (n * 0xC2B2AE3D27D4EB4FL));
@@ -152,7 +152,7 @@ public final class Level4Layout {
 
 	/**
 	 * Which end of overpass i has an exit door: -1 west, +1 east, 0 none. In both directions the first exit is
-	 * EXIT_MIN..EXIT_MAX overpasses away (1.2-2 km), after that more follow every 2-4 overpasses (never in two
+	 * EXIT_MIN..EXIT_MAX overpasses away (1.2-1.6 km), after that more follow every 2-3 overpasses (never in two
 	 * overpasses in a row, never at both ends of one), random per world.
 	 */
 	public int exitSide(int i) {
@@ -166,6 +166,49 @@ public final class Level4Layout {
 		}
 		if (at != k) return 0;
 		return (rnd(dir, 1000 + n) & 1) == 0 ? -1 : 1;
+	}
+
+	/** Row (h) of the code clock: the row in front of the first step of the stairs. */
+	public static final int CLOCK_H = BAY_S - 9;
+
+	/** Index of the overpass near z, or Integer.MIN_VALUE. */
+	private int hn(int z) {
+		int[] n = hallNear(z);
+		return n == null ? Integer.MIN_VALUE : n[0];
+	}
+
+	/** x of the keypad in overpass i (beside its exit door), or Integer.MIN_VALUE if it has no exit. */
+	public int keypadX(int i) {
+		int side = exitSide(i);
+		return side == 0 ? Integer.MIN_VALUE : side < 0 ? HALL_W + 1 : HALL_E - 1;
+	}
+
+	/** The keypad block of an exit: {x, y, z}. */
+	public int[] keypad(Exit e) {
+		return new int[]{keypadX(e.hall()), HALL_FLOOR_Y + 2, hallZ(e.hall()) + HALL_DEPTH - 1};
+	}
+
+	/** The exit whose keypad is at (x, y, z), or null. */
+	public Exit exitWithKeypad(int x, int y, int z) {
+		int[] n = hallNear(z);
+		if (n == null || y != HALL_FLOOR_Y + 2 || n[1] != HALL_DEPTH - 1 || x != keypadX(n[0])) return null;
+		return exit(n[0]);
+	}
+
+	/** Time on the code clock of overpass i, in 5-minute steps 0..143 (00:00 .. 11:55), random per world. */
+	public int clockTime(int i) {
+		return (int) Math.floorMod(mix(seed ^ 0x434C4F434BL ^ (i * 0x9E3779B97F4A7C15L)), 144);
+	}
+
+	/** The keypad code of an exit: the time on its clock as "hhmm" (Kerem: 00..11, never 12). */
+	public String code(Exit e) {
+		int t = clockTime(e.hall());
+		return String.format("%02d%02d", t / 12, (t % 12) * 5);
+	}
+
+	/** The overpass index whose code clock is at (x, z), for the chunk generator. */
+	public int clockHall(int z) {
+		return hn(z);
 	}
 
 	/** The first exit overpass going north (negative index) or south. */
@@ -383,15 +426,19 @@ public final class Level4Layout {
 
 	private char mainPlatform(int x, int y, int z, int h) {
 		boolean edge = x == MAIN_W || x == MAIN_E;
-		if (y == BED_Y) return edge ? ' ' : 'S';
+		// the channel under the edge (Kerem): steps facing the tracks, rain water in the rest of it
+		if (y == BED_Y) return edge ? (x == MAIN_W ? '(' : ')') : 'S';
 		if (y < BED_Y) return 'S';
 		if (y == PLATFORM_Y) return edge ? 'e' : (x == MAIN_W + 1 || x == MAIN_E - 1) ? 'Y' : 'P';
 		boolean near = nearHall(h);
 		boolean roof = roofed(z);
+		// exit overpasses only (Kerem): a platform clock hanging in front of the stairs, in line with the divider
+		// between them; the time it shows is the code of the exit door's keypad
+		if (h == CLOCK_H && x == DIVIDER_X && (y == 10 || y == 11) && exitSide(hn(z)) != 0) return y == 10 ? '9' : '|';
 		int zr = Math.floorMod(z, COLUMN_EVERY);
 		boolean underHall = h >= 0 && h < HALL_DEPTH;
 		// the stair opening (and the protrusion over it) stays free of roof
-		boolean stairOpening = h >= BAY_S - 9 && h < 0 && x >= (h >= BAY_S ? BAY_W : BLOCK_W) && x <= (h >= BAY_S ? BAY_E : BLOCK_E);
+		boolean stairOpening = h >= BAY_S - 8 && h < 0 && x >= (h >= BAY_S ? BAY_W : BLOCK_W) && x <= (h >= BAY_S ? BAY_E : BLOCK_E);
 		if (underHall || stairOpening) return ' ';
 		int fromEdge = Math.min(x - MAIN_W, MAIN_E - x);
 		if (roof) {
@@ -435,7 +482,7 @@ public final class Level4Layout {
 
 	private char thinPlatform(int x, int y, int z, int h) {
 		boolean edge = x == THIN_W;
-		if (y == BED_Y) return edge ? ' ' : 'S';
+		if (y == BED_Y) return edge ? '(' : 'S';
 		if (y < BED_Y) return 'S';
 		if (y == PLATFORM_Y) return edge ? 'e' : x == THIN_W + 1 ? 'Y' : 'P';
 		if (nearHall(h)) return ' ';
@@ -561,6 +608,8 @@ public final class Level4Layout {
 			if (h >= 2 && h <= 5) return 'Z'; // 4 wide, the whole height
 			return 'h';
 		}
+		// the keypad of an exit door (Kerem): on the long wall right beside it, at eye level
+		if (h == HALL_DEPTH - 1 && ry == 2 && x == keypadX(hall)) return '8';
 		if (h == 0) {
 			// open to the protrusion (past the gates); the rest of the 20 wide window
 			if (x > BAY_W && x < BAY_E && ry <= 3) return ' ';

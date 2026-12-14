@@ -37,9 +37,15 @@ public final class FlashlightLight {
 	/** Light level of a spot right in front of the lens, and how much it loses per block of beam. */
 	private static final float LEVEL_NEAR = 15.0F;
 	private static final float LOSS_PER_BLOCK = 0.25F;
-	/** The ring of rays around the centre one: degrees off the centre, levels weaker. */
-	private static final float RING_ANGLE = 8.0F;
-	private static final float RING_WEAKER = 2.0F;
+	/**
+	 * The cone (Kerem): rings of rays around the centre one, {degrees off the centre, rays, levels weaker, light lost per
+	 * block around the spot}. Each ray lights where it really lands, so a beam held low along the floor lights a long
+	 * stretch of it (the near rays land close, the upper ones far away) and a beam at a wall makes a round patch.
+	 */
+	private static final float[][] RINGS = {{6.0F, 6, 0.5F, 1.6F}, {12.0F, 10, 2.0F, 2.0F}, {18.0F, 12, 4.0F, 2.5F}};
+	/** Dusty air (Kerem): faint light along the middle of the beam, and dust motes floating in it. */
+	private static final float HAZE_LEVEL = 6.0F, HAZE_LOSS = 0.12F;
+	private static final int HAZE_RANGE = 24;
 	/** A weak battery's dark moment takes this many levels off. */
 	private static final float DIM = 6.0F;
 	/** Levels lost per block away from a spot (like vanilla light). */
@@ -159,8 +165,41 @@ public final class FlashlightLight {
 			if (!(entity instanceof Player p)) continue;
 			SWAYS.computeIfAbsent(e.getIntKey(), k -> new Sway()).tick(p);
 		}
+		dust(client, level);
 		// if the per-frame hook doesn't run for some reason, at least once a tick
 		if (System.nanoTime() - lastFrame > 200_000_000L) update(client, 1.0F, false);
+	}
+
+	private static final java.util.Random DUST_RANDOM = new java.util.Random();
+	private static final net.minecraft.core.particles.DustParticleOptions MOTE = new net.minecraft.core.particles.DustParticleOptions(0xE6E0D0, 0.45F);
+
+	/** Dust motes floating in the beams (only where it is dark; in a lit place nobody sees them). */
+	private static void dust(Minecraft client, ClientLevel level) {
+		if (client.isPaused()) return;
+		for (Int2IntOpenHashMap.Entry e : STATES.int2IntEntrySet()) {
+			Entity entity = level.getEntity(e.getIntKey());
+			if (!(entity instanceof Player p) || p.isSpectator() || p.distanceToSqr(client.player) > 64 * 64) continue;
+			Sway sway = SWAYS.get(e.getIntKey());
+			Vec3 eye = p.getEyePosition();
+			float yaw = p.getYRot() + (sway == null ? 0.0F : sway.yawOff), pitch = p.getXRot() + (sway == null ? 0.0F : sway.pitchOff);
+			Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
+			BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(dir.scale(20)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+			double end = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().distanceTo(eye) : 20;
+			if (end < 2.0) continue;
+			Vec3 side = dir.cross(new Vec3(0, 1, 0));
+			if (side.lengthSqr() < 1.0E-4) side = new Vec3(1, 0, 0);
+			side = side.normalize();
+			Vec3 up = side.cross(dir).normalize();
+			for (int i = 0; i < 4; i++) {
+				double t = 1.5 + DUST_RANDOM.nextDouble() * (end - 1.5);
+				double r = t * Math.tan(Math.toRadians(12)) * Math.sqrt(DUST_RANDOM.nextDouble());
+				double a = DUST_RANDOM.nextDouble() * Math.PI * 2;
+				Vec3 at = eye.add(dir.scale(t)).add(side.scale(r * Math.cos(a))).add(up.scale(r * Math.sin(a)));
+				BlockPos bp = BlockPos.containing(at);
+				if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, bp) >= 8 || level.getBlockState(bp).isSolidRender()) continue;
+				level.addParticle(MOTE, at.x, at.y, at.z, (DUST_RANDOM.nextDouble() - 0.5) * 0.01, (DUST_RANDOM.nextDouble() - 0.5) * 0.01, (DUST_RANDOM.nextDouble() - 0.5) * 0.01);
+			}
+		}
 	}
 
 	/** Every frame, before the level is drawn. */
@@ -179,6 +218,7 @@ public final class FlashlightLight {
 		if (frame && now - lastCompute < 8_000_000L) return;
 
 		List<float[]> spots = new ArrayList<>();
+		List<float[]> haze = new ArrayList<>();
 		for (Int2IntOpenHashMap.Entry e : STATES.int2IntEntrySet()) {
 			Entity entity = level.getEntity(e.getIntKey());
 			if (!(entity instanceof Player p) || p.isSpectator()) continue;
@@ -187,24 +227,32 @@ public final class FlashlightLight {
 			Vec3 eye = p.getEyePosition(partial);
 			float yaw = p.getViewYRot(partial) + yawOff, pitch = p.getViewXRot(partial) + pitchOff;
 			float dim = (e.getIntValue() == 2 ? DIM : 0.0F) + warning(level, p, e.getIntKey(), now);
-			ray(level, p, eye, yaw, pitch, dim, spots);
-			for (int i = 0; i < 6; i++) {
-				double a = Math.PI * 2 * i / 6;
-				ray(level, p, eye, yaw + (float) (RING_ANGLE * Math.cos(a)), pitch + (float) (RING_ANGLE * Math.sin(a)), RING_WEAKER + dim, spots);
+			ray(level, p, eye, yaw, pitch, dim, SPREAD_LOSS, spots);
+			for (float[] ring : RINGS) {
+				int n = (int) ring[1];
+				for (int i = 0; i < n; i++) {
+					double a = Math.PI * 2 * (i + 0.5 * (ring[0] / 6.0F)) / n;
+					// off the centre on a circle (yaw stretched by 1/cos(pitch) so the cone stays round looking up/down)
+					double cos = Math.max(0.2, Math.cos(Math.toRadians(pitch)));
+					ray(level, p, eye, yaw + (float) (ring[0] * Math.cos(a) / cos), pitch + (float) (ring[0] * Math.sin(a)), ring[2] + dim, ring[3], spots);
+				}
 			}
+			haze.add(new float[]{(float) eye.x, (float) eye.y, (float) eye.z, yaw, pitch, dim});
 		}
 		// Level 5: a ghost train's headlights
 		GhostTrainClient.spots(level, partial, spots);
 		checkHook(level, now);
 		if (fallback || !PLACED.isEmpty()) placeLights(level, spots);
-		float[] flat = new float[spots.size() * 7];
-		for (int i = 0; i < spots.size(); i++) System.arraycopy(spots.get(i), 0, flat, i * 7, 7);
+		spots = dedupe(spots);
+		float[] flat = new float[spots.size() * 8];
+		for (int i = 0; i < spots.size(); i++) System.arraycopy(spots.get(i), 0, flat, i * 8, 8);
 		if (same(flat, lastSpots)) return;
 		lastSpots = flat;
 		lastCompute = now;
 
 		Long2ByteOpenHashMap next = new Long2ByteOpenHashMap();
 		for (float[] s : spots) spread(level, s, next);
+		for (float[] h : haze) haze(level, h, next);
 		Long2ByteOpenHashMap old = light;
 		light = next.isEmpty() ? EMPTY : next;
 		markChanged(level, old, next);
@@ -241,8 +289,43 @@ public final class FlashlightLight {
 		return now < t[0] ? 3.0F + 2.0F * WARN_RANDOM.nextFloat() : 0.0F;
 	}
 
-	/** One ray: where it lands (or two spots in the air if it reaches nothing), as {x, y, z, level, startX, startY, startZ}. */
-	private static void ray(ClientLevel level, Player p, Vec3 eye, float yaw, float pitch, float weaker, List<float[]> spots) {
+	/** Several rays landing in the same block: only the brightest one counts. */
+	private static List<float[]> dedupe(List<float[]> spots) {
+		it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<float[]> best = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+		List<float[]> out = new ArrayList<>();
+		for (float[] s : spots) {
+			long k = BlockPos.asLong((int) s[4], (int) s[5], (int) s[6]);
+			float[] b = best.get(k);
+			if (b == null) {
+				best.put(k, s);
+				out.add(s);
+			} else if (s[3] > b[3]) {
+				System.arraycopy(s, 0, b, 0, 8);
+			}
+		}
+		return out;
+	}
+
+	/** Faint light in the air along the middle of a beam (Kerem: like light in dusty air). */
+	private static void haze(ClientLevel level, float[] h, Long2ByteOpenHashMap out) {
+		Vec3 eye = new Vec3(h[0], h[1], h[2]);
+		Vec3 dir = Vec3.directionFromRotation(h[4], h[3]);
+		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(dir.scale(HAZE_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, Minecraft.getInstance().player));
+		double end = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().distanceTo(eye) : HAZE_RANGE;
+		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+		for (double d = 1.5; d < end; d += 0.5) {
+			Vec3 at = eye.add(dir.scale(d));
+			m.set(at.x, at.y, at.z);
+			int v = Math.round(HAZE_LEVEL - HAZE_LOSS * (float) d - h[5]);
+			if (v < 1) break;
+			if (level.getBlockState(m).isSolidRender()) continue;
+			long k = m.asLong();
+			if (v > out.get(k)) out.put(k, (byte) v);
+		}
+	}
+
+	/** One ray: where it lands (or two spots in the air if it reaches nothing), as {x, y, z, level, startX, startY, startZ, loss}. */
+	private static void ray(ClientLevel level, Player p, Vec3 eye, float yaw, float pitch, float weaker, float loss, List<float[]> spots) {
 		Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
 		BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(dir.scale(Flashlight.RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
 		if (hit.getType() != HitResult.Type.BLOCK) {
@@ -250,22 +333,22 @@ public final class FlashlightLight {
 			for (double f : new double[]{0.45, 0.85}) {
 				double d = Flashlight.RANGE * f;
 				Vec3 at = eye.add(dir.scale(d));
-				add(spots, at, BlockPos.containing(at), LEVEL_NEAR - LOSS_PER_BLOCK * (float) d - weaker);
+				add(spots, at, BlockPos.containing(at), LEVEL_NEAR - LOSS_PER_BLOCK * (float) d - weaker, loss);
 			}
 			return;
 		}
 		double d = hit.getLocation().distanceTo(eye);
 		Vec3 at = hit.getLocation().subtract(dir.scale(0.3));
-		add(spots, at, hit.getBlockPos().relative(hit.getDirection()), LEVEL_NEAR - LOSS_PER_BLOCK * (float) d - weaker);
+		add(spots, at, hit.getBlockPos().relative(hit.getDirection()), LEVEL_NEAR - LOSS_PER_BLOCK * (float) d - weaker, loss);
 	}
 
 	static void addSpot(List<float[]> spots, Vec3 at, BlockPos start, float lv) {
-		add(spots, at, start, lv);
+		add(spots, at, start, lv, SPREAD_LOSS);
 	}
 
-	private static void add(List<float[]> spots, Vec3 at, BlockPos start, float lv) {
+	private static void add(List<float[]> spots, Vec3 at, BlockPos start, float lv, float loss) {
 		if (lv < 1.0F) return;
-		spots.add(new float[]{(float) at.x, (float) at.y, (float) at.z, Math.min(15.0F, lv), start.getX(), start.getY(), start.getZ()});
+		spots.add(new float[]{(float) at.x, (float) at.y, (float) at.z, Math.min(15.0F, lv), start.getX(), start.getY(), start.getZ(), loss});
 	}
 
 	/** Lights the blocks around a spot, through open space only (never through a wall). */
@@ -282,7 +365,7 @@ public final class FlashlightLight {
 		while (!queue.isEmpty() && count < MAX_BLOCKS_PER_SPOT) {
 			BlockPos b = queue.poll();
 			double dx = b.getX() + 0.5 - s[0], dy = b.getY() + 0.5 - s[1], dz = b.getZ() + 0.5 - s[2];
-			double v = lv - SPREAD_LOSS * Math.sqrt(dx * dx + dy * dy + dz * dz);
+			double v = lv - s[7] * Math.sqrt(dx * dx + dy * dy + dz * dz);
 			int value = (int) Math.round(v);
 			if (value < 1) continue;
 			count++;
@@ -301,7 +384,7 @@ public final class FlashlightLight {
 
 	private static boolean same(float[] a, float[] b) {
 		if (a.length != b.length) return false;
-		for (int i = 0; i < a.length; i += 7) {
+		for (int i = 0; i < a.length; i += 8) {
 			for (int k = 0; k < 3; k++) if (Math.abs(a[i + k] - b[i + k]) > 0.06F) return false;
 			if (Math.abs(a[i + 3] - b[i + 3]) > 0.06F) return false;
 		}

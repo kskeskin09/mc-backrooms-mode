@@ -56,8 +56,12 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, com.kskeskin.backrooms.net.Level3LightsPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.FlashlightStatePayload.TYPE, com.kskeskin.backrooms.net.FlashlightStatePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.GhostTrainPayload.TYPE, com.kskeskin.backrooms.net.GhostTrainPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.KeypadOpenPayload.TYPE, com.kskeskin.backrooms.net.KeypadOpenPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.KeypadResultPayload.TYPE, com.kskeskin.backrooms.net.KeypadResultPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(com.kskeskin.backrooms.net.KeypadCodePayload.TYPE, com.kskeskin.backrooms.net.KeypadCodePayload.CODEC);
 
 		RealityCollapse.init();
+		com.kskeskin.backrooms.event.Keypads.init();
 		BackroomsCommands.init();
 		LevelTransition.init();
 

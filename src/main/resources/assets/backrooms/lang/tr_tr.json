@@ -74,5 +74,7 @@
   "block.backrooms.metro_exit_light": "Tünel Çıkış Işığı",
   "backrooms.level6.soon": "Bu kapının ardında henüz bir şey yok... (Level 6 yakında)",
   "subtitles.backrooms.ghost_train": "Bir tren geliyor",
-  "subtitles.backrooms.distant_train": "Uzakta bir tren"
+  "subtitles.backrooms.distant_train": "Uzakta bir tren",
+  "block.backrooms.keypad": "Şifre Paneli",
+  "block.backrooms.code_clock": "Peron Saati"
 }

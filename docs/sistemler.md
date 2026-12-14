@@ -38,7 +38,10 @@ nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-orne
 - Işık **istemci tarafında dinamik** (LambDynamicLights tarzı), Sodium ile çalışır; köşelerden döner, duvardan geçmez.
   Sunucu sadece açık/titreme durumunu yayar ve Ağlayan için ışın yönünü tutar. Iris'te hook ışık bulamazsa
   istemci ışık bloklarına geri düşer (logda "Flashlight:" satırları).
-- Level 4/5'te hiçbir blok kullanılamaz ama el feneriyle sağ tık yine çalışır.
+- **Koni (Kerem):** merkez + 3 halka ışın (6°, 12°, 18°); her ışın gerçekten düştüğü yeri aydınlatır, bu yüzden yere
+  paralele yakın tutunca zeminde uzun bir alan aydınlanır. Hüzme boyunca havada hafif ışık (tozlu hava) ve karanlıkta
+  hüzmede uçuşan toz zerreleri.
+- Level 4/5'te hiçbir blok kullanılamaz (Level 4 tuş takımı hariç) ama el feneriyle sağ tık yine çalışır.
 
 ## Bildirimler (`Notices` → `NoticeQueue`)
 Hotbar üstünde sırayla kısa notlar; biri beklerken ekrandaki iki kat hızlı biter. Aynı kanaldaki notlar (x/n sayacı) yerinde güncellenir.

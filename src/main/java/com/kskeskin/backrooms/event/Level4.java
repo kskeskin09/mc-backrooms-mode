@@ -82,7 +82,11 @@ public final class Level4 {
 	/** May the door whose lower half is at {@code lower} be opened now? (STAFF doors: never.) */
 	public static boolean canOpen(ServerLevel level, BlockPos lower) {
 		Level4Layout layout = LayoutHolder.level4();
-		if (isTopDoor(lower)) return !isLocked(level, lower) && Backrooms.isExitAllowed(level, lower);
+		if (isTopDoor(lower)) {
+			// the keypad beside it must have been given the code first (Kerem)
+			Level4Layout.Exit top = layout.exitWithDoor(lower.getX(), lower.getZ());
+			return !isLocked(level, lower) && Keypads.unlocked(level, top) && Backrooms.isExitAllowed(level, lower);
+		}
 		Level4Layout.Exit e = layout.exitWithBottomDoor(lower.getX(), lower.getZ());
 		return e != null && lower.getY() == e.bottomDoor()[1] && isLocked(level, doorPos(e));
 	}
@@ -189,7 +193,8 @@ public final class Level4 {
 		BlockState rail = l4.getBlockState(new BlockPos(Level4Layout.TRACKS[1] + 1, Level4Layout.TRACK_Y, z));
 		BlockState sleeper = l4.getBlockState(new BlockPos(Level4Layout.TRACKS[1] + 3, Level4Layout.TRACK_Y, z));
 		BlockState noSleeper = l4.getBlockState(new BlockPos(Level4Layout.TRACKS[1] + 3, Level4Layout.TRACK_Y, z + 1));
-		boolean channel = l4.getBlockState(new BlockPos(Level4Layout.MAIN_W, Level4Layout.BED_Y, z)).isAir()
+		BlockState ch = l4.getBlockState(new BlockPos(Level4Layout.MAIN_W, Level4Layout.BED_Y, z));
+		boolean channel = ch.getBlock() instanceof net.minecraft.world.level.block.StairBlock && ch.getValue(net.minecraft.world.level.block.StairBlock.WATERLOGGED)
 				&& l4.getBlockState(new BlockPos(Level4Layout.MAIN_W, Level4Layout.PLATFORM_Y, z)).is(net.minecraft.world.level.block.Blocks.SMOOTH_STONE_SLAB)
 				&& l4.getBlockState(new BlockPos(Level4Layout.MAIN_W + 1, Level4Layout.PLATFORM_Y, z)).getBlock() == com.kskeskin.backrooms.world.Level4ChunkGenerator.stateAt(layout, Level4Layout.MAIN_W + 1, Level4Layout.PLATFORM_Y, z).getBlock();
 		boolean tracks = rail.is(net.minecraft.world.level.block.Blocks.ANVIL) && !sleeper.isAir() && noSleeper.isAir();
@@ -227,7 +232,19 @@ public final class Level4 {
 				&& l4.getBlockState(inRoom).isAir() && l4.getBlockState(top.offset(-e.out(), 0, 0)).isAir()
 				&& l4.getBlockState(firstStep).getBlock() instanceof net.minecraft.world.level.block.StairBlock
 				&& bottom.getY() < Level4Layout.HALL_FLOOR_Y - 25
-				&& canOpen(l4, top) && !canOpen(l4, bottom);
-		return (ok ? "L4_EXITROOM_OK " : "L4_EXITROOM_BAD ") + top + " " + l4.getBlockState(top) + " bottom " + l4.getBlockState(bottom) + " room " + l4.getBlockState(inRoom);
+				&& !canOpen(l4, top) && !canOpen(l4, bottom);
+		// keypad and code clock: locked until the clock's time is typed
+		Level4Layout layout = LayoutHolder.level4();
+		int[] k = layout.keypad(e);
+		BlockPos kp = new BlockPos(k[0], k[1], k[2]);
+		BlockPos clockPos = new BlockPos(Level4Layout.DIVIDER_X, 10, layout.hallZ(e.hall()) + Level4Layout.CLOCK_H);
+		BlockState clock = l4.getBlockState(clockPos);
+		String code = Keypads.code(e);
+		boolean clockOk = clock.is(ModBlocks.CODE_CLOCK) && String.format("%02d%02d", clock.getValue(com.kskeskin.backrooms.block.CodeClockBlock.TIME) / 12,
+				clock.getValue(com.kskeskin.backrooms.block.CodeClockBlock.TIME) % 12 * 5).equals(code);
+		boolean keypadOk = l4.getBlockState(kp).is(ModBlocks.KEYPAD);
+		if (keypadOk) l4.setBlock(kp, l4.getBlockState(kp).setValue(com.kskeskin.backrooms.block.KeypadBlock.LIGHT, com.kskeskin.backrooms.block.KeypadBlock.GREEN), 3);
+		ok &= clockOk && keypadOk && canOpen(l4, top);
+		return (ok ? "L4_EXITROOM_OK code " + code + " " : "L4_EXITROOM_BAD clock=" + clockOk + " " + clock + " keypad=" + keypadOk + " ") + top + " " + l4.getBlockState(top) + " bottom " + l4.getBlockState(bottom) + " room " + l4.getBlockState(inRoom);
 	}
 }

@@ -74,5 +74,7 @@
   "block.backrooms.metro_exit_light": "Tunnel Exit Light",
   "backrooms.level6.soon": "There is nothing behind this door yet... (Level 6 is coming)",
   "subtitles.backrooms.ghost_train": "A train is coming",
-  "subtitles.backrooms.distant_train": "A train in the distance"
+  "subtitles.backrooms.distant_train": "A train in the distance",
+  "block.backrooms.keypad": "Keypad",
+  "block.backrooms.code_clock": "Platform Clock"
 }

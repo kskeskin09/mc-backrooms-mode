@@ -11,7 +11,7 @@
 ## Peronlar ve raylar
 - Ana peron 7+7=14 geniş; ince doğu peronu 6 geniş (çatı/saat/tabela yok, banklar sadece raya bakar, yarısı kadar).
 - Sütunlar kenardan 4. blokta, bank/lamba 5. blokta. Banklar 3 uzun (demir parmaklık + 3 ladin tuzak kapısı oturak).
-- Kenar hücreler düz taş basamak + 1 derin kanal; sarı çizgi. Ray yatağı peronun 1 altı.
+- Kenar hücreler düz taş basamak + 1 derin kanal; kanalda raylara bakan taş merdivenler, boş kısımlarında yağmur suyu (su dolu merdiven); sarı çizgi. Ray yatağı peronun 1 altı.
 - Raylar: enine "basamak, örs, basamak x3, örs, basamak"; örs her blokta, basamak her 2. blokta; örslerin altında koyu meşe kalas.
   Her yanda kenar, hat, 1 boşluk, hat, kenar (iki yanda çift hat). Hat aralarında her 24 blokta zincir telli katener direkleri.
 - Çatı sadece üst geçidin etrafındaki yarıda (12 geniş, dış 2'şer blok daha alçak, sütunlarda durur); açık yarıda lamba direkleri
@@ -35,6 +35,10 @@ PA gongu + anlaşılmaz boğuk anons; ilki 40–90 sn sonra, sonra her 1.5–3.5
 
 ## Çıkış
 - Bir üst geçidin bir ucunda, kepengin yanında (kuzey sıra) yangın kapısı. Her iki yönde rastgele: varıştaki geçitten sonraki ilk geçitte
-  asla yok; ilki 3–5 üst geçit uzakta (varışla birlikte ortalama 5. geçit), sonra 2–4 üst geçitte bir (ortalama 3), art arda değil, tek uçta.
+  asla yok; ilki 3–4 üst geçit uzakta (varışla birlikte 4. ya da 5. geçit), sonra 2–3 üst geçitte bir, art arda değil, tek uçta.
+- **Şifre (Kerem):** çıkış kapısının hemen yanındaki duvarda 4 haneli tuş takımı. Kod, o üst geçidin merdivenlerinin
+  önünde (ilk basamaktan bir önceki sıra, iki merdiveni ayıran tutamakla aynı hizada) tavandan asılı analog peron saatinin
+  gösterdiği saat: rastgele, 5'in katı, 00:00–11:55 (12 yok), örn. 03:15 → 0315. Saat yalnızca çıkışlı üst geçitlerde var.
+  Doğru kod: tuş takımı kalıcı yeşil yanar, kapı açılabilir. Yanlış: 1 sn kırmızı yanıp söner, yazılan silinir.
 - Arkada 1 blok sahanlık, aydınlık 3x3 sütun etrafında 30 basamak aşağı dönen merdiven (sütunda alttan 4 yukarıda tek ışık);
   alt sahanlığın hemen yanında kırmızı yangın kapısı. Oda yok. Aynı x/n + kilit kuralları → Level 5.

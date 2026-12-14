@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "backrooms:block/keypad_red",
+    "side": "minecraft:block/light_gray_concrete",
+    "top": "minecraft:block/light_gray_concrete"
+  }
+}

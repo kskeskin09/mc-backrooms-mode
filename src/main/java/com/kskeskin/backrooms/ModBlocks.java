@@ -100,6 +100,12 @@ public final class ModBlocks {
 	/** Round platform clock, stopped. */
 	public static final Block STATION_CLOCK = register("station_clock", com.kskeskin.backrooms.block.StationClockBlock::new,
 			props(MapColor.SNOW, SoundType.METAL).noOcclusion());
+	/** Platform clock in front of the stairs of an exit overpass; its time is the keypad code (Kerem). */
+	public static final Block CODE_CLOCK = register("code_clock", com.kskeskin.backrooms.block.CodeClockBlock::new,
+			props(MapColor.SNOW, SoundType.METAL).noOcclusion());
+	/** 4-digit keypad beside an exit door (Kerem); its little lamp glows green or red. */
+	public static final Block KEYPAD = register("keypad", com.kskeskin.backrooms.block.KeypadBlock::new,
+			props(MapColor.METAL, SoundType.METAL).lightLevel(state -> state.getValue(com.kskeskin.backrooms.block.KeypadBlock.LIGHT) == 0 ? 0 : 4));
 	/** Closed roller shutter at the ends of the overpass. */
 	public static final Block ROLLER_SHUTTER = register("roller_shutter", Block::new, props(MapColor.METAL, SoundType.METAL));
 	/** Steel body of a ticket gate (card reader on top). */

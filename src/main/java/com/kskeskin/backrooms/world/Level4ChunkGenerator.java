@@ -176,6 +176,11 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['{'] = with(bars, BlockStateProperties.SOUTH, true);
 		p['}'] = with(bars, BlockStateProperties.NORTH, true);
 		p['a'] = Blocks.SPRUCE_TRAPDOOR.defaultBlockState();
+		// the channel under the platform edges (Kerem): steps facing the tracks, with rain water in them
+		p['('] = stair(Blocks.STONE_STAIRS, Direction.EAST).setValue(StairBlock.WATERLOGGED, true);
+		p[')'] = stair(Blocks.STONE_STAIRS, Direction.WEST).setValue(StairBlock.WATERLOGGED, true);
+		// the keypad beside an exit door, on the wall facing into the overpass
+		p['8'] = ModBlocks.KEYPAD.defaultBlockState().setValue(com.kskeskin.backrooms.block.KeypadBlock.FACING, Direction.NORTH);
 		// exit doors face outwards; 'E'/'F' and 'U'/'V' are resolved per position (west or east end)
 		palette = p;
 		return p;
@@ -190,6 +195,9 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		}
 		// the door at the bottom of the stairwell leads on to the north
 		if (c == 'U' || c == 'V') return door(ModBlocks.FIRE_DOOR, Direction.NORTH, c == 'V');
+		// the code clock: its time depends on the overpass
+		if (c == '9') return ModBlocks.CODE_CLOCK.defaultBlockState()
+				.setValue(com.kskeskin.backrooms.block.CodeClockBlock.TIME, layout.clockTime(layout.clockHall(z)));
 		return c < 128 ? palette()[c] : Blocks.AIR.defaultBlockState();
 	}
 

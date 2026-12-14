@@ -34,6 +34,8 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.Level3LightsPayload.TYPE, (payload, context) -> Level3Client.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.GhostTrainPayload.TYPE, (payload, context) -> GhostTrainClient.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.FlashlightStatePayload.TYPE, (payload, context) -> FlashlightLight.receive(payload));
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.KeypadOpenPayload.TYPE, (payload, context) -> KeypadScreen.open(payload));
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.KeypadResultPayload.TYPE, (payload, context) -> KeypadScreen.result(payload));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.WEEPER,
 				com.kskeskin.backrooms.client.render.WeeperRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {

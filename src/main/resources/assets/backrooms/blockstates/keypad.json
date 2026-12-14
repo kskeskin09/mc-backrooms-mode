@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,light=0": {
+      "model": "backrooms:block/keypad_dark"
+    },
+    "facing=north,light=1": {
+      "model": "backrooms:block/keypad_green"
+    },
+    "facing=north,light=2": {
+      "model": "backrooms:block/keypad_red"
+    },
+    "facing=east,light=0": {
+      "model": "backrooms:block/keypad_dark",
+      "y": 90
+    },
+    "facing=east,light=1": {
+      "model": "backrooms:block/keypad_green",
+      "y": 90
+    },
+    "facing=east,light=2": {
+      "model": "backrooms:block/keypad_red",
+      "y": 90
+    },
+    "facing=south,light=0": {
+      "model": "backrooms:block/keypad_dark",
+      "y": 180
+    },
+    "facing=south,light=1": {
+      "model": "backrooms:block/keypad_green",
+      "y": 180
+    },
+    "facing=south,light=2": {
+      "model": "backrooms:block/keypad_red",
+      "y": 180
+    },
+    "facing=west,light=0": {
+      "model": "backrooms:block/keypad_dark",
+      "y": 270
+    },
+    "facing=west,light=1": {
+      "model": "backrooms:block/keypad_green",
+      "y": 270
+    },
+    "facing=west,light=2": {
+      "model": "backrooms:block/keypad_red",
+      "y": 270
+    }
+  }
+}

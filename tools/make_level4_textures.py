@@ -1,5 +1,9 @@
 """Textures for Level 4 (the empty train station): hanging track signs (both faces of both halves), the platform clock
-(stopped), the roller shutter and the ticket gate. Run from the repository root."""
+(stopped), the roller shutter and the ticket gate; the code clocks (144 faces, every 5 minutes 00:00..11:55, Kerem)
+and the exit door keypad (dark / green / red). Also writes the code clock's blockstate and models.
+Run from the repository root."""
+import json
+import os
 import math
 import random
 from PIL import Image, ImageDraw
@@ -75,7 +79,7 @@ def signs():
     im.save(OUT + "station_sign_edge.png")
 
 
-def clock():
+def clock_face(hours, minutes):
     S = 64
     im = Image.new("RGB", (S, S), (38, 46, 40))
     d = ImageDraw.Draw(im)
@@ -87,13 +91,53 @@ def clock():
         x0, y0 = c + 19 * math.sin(a), c - 19 * math.cos(a)
         x1, y1 = c + 25 * math.sin(a), c - 25 * math.cos(a)
         d.line([x0, y0, x1, y1], fill=(20, 20, 20), width=3)
-    # stopped at 3:33
-    h = math.radians((3 + 33 / 60) * 30)
-    m = math.radians(33 * 6)
+    h = math.radians((hours % 12 + minutes / 60) * 30)
+    m = math.radians(minutes * 6)
     d.line([c, c, c + 13 * math.sin(h), c - 13 * math.cos(h)], fill=(15, 15, 15), width=3)
     d.line([c, c, c + 20 * math.sin(m), c - 20 * math.cos(m)], fill=(15, 15, 15), width=2)
     d.ellipse([c - 2, c - 2, c + 2, c + 2], fill=(180, 30, 30))
-    im.save(OUT + "station_clock_face.png")
+    return im
+
+
+def clock():
+    # the ordinary platform clocks: stopped at 3:33
+    clock_face(3, 33).save(OUT + "station_clock_face.png")
+
+
+def code_clocks():
+    """Clocks in front of the stairs of exit overpasses: one face per 5 minutes, and the block's models."""
+    models = "src/main/resources/assets/backrooms/models/block/"
+    base = json.load(open(models + "station_clock.json"))
+    # centred on its block (the ordinary clock hangs half into the block to the west)
+    for el in base["elements"]:
+        el["from"][0] += 8
+        el["to"][0] += 8
+    base["textures"] = {"front": "#face", "back": "#face", "edge": "backrooms:block/station_sign_edge", "particle": "#face"}
+    json.dump(base, open(models + "code_clock_base.json", "w"), indent=2)
+    variants = {}
+    os.makedirs(OUT + "code_clock", exist_ok=True)
+    for t in range(144):
+        clock_face(t // 12, (t % 12) * 5).save(OUT + "code_clock/%d.png" % t)
+        json.dump({"parent": "backrooms:block/code_clock_base", "textures": {"face": "backrooms:block/code_clock/%d" % t}},
+                  open(models + "code_clock_%d.json" % t, "w"))
+        variants["time=%d" % t] = {"model": "backrooms:block/code_clock_%d" % t}
+    json.dump({"variants": variants}, open("src/main/resources/assets/backrooms/blockstates/code_clock.json", "w"), indent=1)
+
+
+def keypad():
+    """The exit door keypad: a steel plate with a small display, 12 keys and a lamp (dark / green / red)."""
+    S = 16
+    for name, lamp in (("dark", (40, 42, 40)), ("green", (60, 235, 90)), ("red", (240, 50, 40))):
+        im = Image.new("RGB", (S, S), (150, 154, 158))
+        d = ImageDraw.Draw(im)
+        d.rectangle([3, 1, 12, 14], fill=(70, 74, 78))
+        d.rectangle([4, 2, 11, 4], fill=(25, 40, 30))     # display
+        for r in range(4):
+            for col in range(3):
+                x, y = 4 + col * 3, 6 + r * 2
+                d.rectangle([x, y, x + 1, y], fill=(205, 208, 210))
+        d.rectangle([13, 2, 14, 3], fill=lamp)            # the lamp
+        im.save(OUT + "keypad_%s.png" % name)
 
 
 def shutter():
@@ -130,5 +174,7 @@ def gate():
 
 signs()
 clock()
+code_clocks()
+keypad()
 shutter()
 gate()
