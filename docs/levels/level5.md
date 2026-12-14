@@ -26,6 +26,6 @@ Level 4'ün kırmızı yangın kapısından bir çıkıntıya; o kapı arkada ka
 Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../varliklar.md](../varliklar.md). Test: `/backrooms debug train`.
 
 ## Çıkış
-- Düz tünellerin ~%5,5'inde yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı; varışın 500x500 karesinde
-  yok. Oran, tüneller kısalınca eski 400'lük düzenle aynı bulma süresini verecek şekilde simülasyonla ayarlandı (Kerem'in hedefi 20–25 dk).
+- Tüm tünellerin 10'da 1'inde (Kerem; kavisli tünellerde kapı olmadığı için düz tünellerin 1/7'si) yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı; varışın 500x500 karesinde
+  yok.
 - Arkada beyaz aydınlık koridor, ikinci STAFF kapısı → "Level 6 yakında".

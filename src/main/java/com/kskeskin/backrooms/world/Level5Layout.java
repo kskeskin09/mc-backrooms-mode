@@ -56,8 +56,8 @@ public final class Level5Layout {
 	/** At a door the tunnel is 2 wider on the ledge side, from this many blocks before the ledge's steps (Kerem: 3-4). */
 	public static final int WIDEN = 4;
 
-	/** Chance that a straight tunnel (outside the exit-free square) has an exit (see the README estimate). */
-	public static final double EXIT_CHANCE = 0.055;
+	/** Chance that a straight tunnel (outside the exit-free square) has an exit: 1/7 of the straight ones = 1 in 10 of all tunnels (Kerem). */
+	public static final double EXIT_CHANCE = 0.143;
 	public static final int EXIT_FREE_HALF = 250;
 	public static final int LEDGE_HALF = 4;
 	public static final int ARRIVAL_LEDGE_HALF = 6;

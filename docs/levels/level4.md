@@ -4,8 +4,8 @@
 **Boyut:** `backrooms:level4` (min_y -32). Kerem'in planı proje klasöründe: `level4/level4-plan.png`, anons örneği `level4/anons-ornek.ogg`.
 
 ## Genel
-- Sonsuz K-G hat; tren/insan/araba yok. Gece, gökyüzü ışığı yok. **Sürekli en şiddetli yağmur**, gök gürültüsü yok.
-- Sisli karanlık (4..52, #1a1e24, ambient 0.08). Yanlar: y21'e kadar istinat duvarları + yeşil tel çit + karanlık sis.
+- Sonsuz K-G hat; tren/insan/araba yok. Gece, gökyüzü ışığı yok. **Sürekli şiddetli yağmur** (en şiddetlinin %75'i, Kerem: biraz daha aydınlık görünsün), gök gürültüsü yok.
+- Açık gri sisli hava (#8e939b, 14..112, ambient 0.5; raylar görünsün diye 2026-12-14'te aydınlatıldı). Yanlar: y21'e kadar istinat duvarları + yeşil tel çit + karanlık sis.
 - İstasyonda hiçbir şey kullanılamaz (el feneri sağ tıkı yine çalışır).
 
 ## Peronlar ve raylar
@@ -28,13 +28,13 @@
 - Turnikelerin ötesindeki kısmın altında 6x6 blok; STAFF kapıları **asla açılmaz** (not da yok).
 
 ## Varış
-STAFF kapısının önünde, duvara yan yana, hatta bakarak.
+STAFF kapısının önünde yan yana, **sırtı kapıya, dışarıya (güneye) bakarak** (Kerem 2026-12-14).
 
 ## Anonslar
 PA gongu + anlaşılmaz boğuk anons; ilki 40–90 sn sonra, sonra her 1.5–3.5 dk, her seferinde başka yönden.
 
 ## Çıkış
-- Bir üst geçidin bir ucunda, kepengin yanında (kuzey sıra) yangın kapısı. Her iki yönde rastgele: ilki 4–7 üst geçit (1.6–2.8 km)
-  uzakta, sonra 2–4 üst geçitte bir, art arda değil, tek uçta. Hedef ~10 dk (kontrol + stamina koşusu ile; tahmin 6–10.5).
+- Bir üst geçidin bir ucunda, kepengin yanında (kuzey sıra) yangın kapısı. Her iki yönde rastgele: varıştaki geçitten sonraki ilk geçitte
+  asla yok; ilki 3–5 üst geçit uzakta (varışla birlikte ortalama 5. geçit), sonra 2–4 üst geçitte bir (ortalama 3), art arda değil, tek uçta.
 - Arkada 1 blok sahanlık, aydınlık 3x3 sütun etrafında 30 basamak aşağı dönen merdiven (sütunda alttan 4 yukarıda tek ışık);
   alt sahanlığın hemen yanında kırmızı yangın kapısı. Oda yok. Aynı x/n + kilit kuralları → Level 5.

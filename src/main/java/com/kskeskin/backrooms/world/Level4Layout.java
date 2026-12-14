@@ -84,8 +84,11 @@ public final class Level4Layout {
 	/** The overpass windows (Kerem): 20 wide, the whole inside height, in both long walls, centred on the stairs. */
 	public static final int WINDOW_W = MID - 10, WINDOW_E = MID + 9;
 
-	/** Exits: one overpass in each direction, this many overpasses away from the arrival. */
-	public static final int EXIT_MIN = 4, EXIT_MAX = 7;
+	/**
+	 * Exits (Kerem 2026-12-14): never in the overpass next to the arrival; the first one in each direction 3..5
+	 * overpasses away (on average the 5th counting the arrival), then every 2..4 (on average 3).
+	 */
+	public static final int EXIT_MIN = 3, EXIT_MAX = 5;
 	/**
 	 * Exit stairwell behind the fire door: a one-block landing, then stairs winding down around a central pillar
 	 * (3x3, one step down per block, 8 per turn) for STEPS steps; the next block is the bottom landing with the second
@@ -104,7 +107,7 @@ public final class Level4Layout {
 	// columns 9 apart: 8 blocks between them, the roof lights over those 8 go 2 off, 1 on, 2 off, 1 on, 2 off (Kerem)
 	public static final int COLUMN_EVERY = 9, BENCH_EVERY = 9, SIGN_EVERY = 27, CLOCK_EVERY = 54, LAMP_EVERY = 5, POLE_EVERY = 24;
 
-	public static final float ARRIVAL_YAW = 180.0F; // facing north
+	public static final float ARRIVAL_YAW = 0.0F; // facing south, away from the STAFF door (Kerem)
 
 	private final long seed;
 	public Level4Layout(long seed) {
@@ -149,7 +152,7 @@ public final class Level4Layout {
 
 	/**
 	 * Which end of overpass i has an exit door: -1 west, +1 east, 0 none. In both directions the first exit is
-	 * EXIT_MIN..EXIT_MAX overpasses away (1.6-2.8 km), after that more follow every 2-4 overpasses (never in two
+	 * EXIT_MIN..EXIT_MAX overpasses away (1.2-2 km), after that more follow every 2-4 overpasses (never in two
 	 * overpasses in a row, never at both ends of one), random per world.
 	 */
 	public int exitSide(int i) {
