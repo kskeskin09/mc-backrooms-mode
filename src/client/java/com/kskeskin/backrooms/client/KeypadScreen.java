@@ -32,11 +32,11 @@ public final class KeypadScreen extends Screen {
 	}
 
 	static void open(KeypadOpenPayload payload) {
-		Minecraft.getInstance().setScreen(new KeypadScreen(payload.pos()));
+		Minecraft.getInstance().gui.setScreen(new KeypadScreen(payload.pos()));
 	}
 
 	static void result(KeypadResultPayload payload) {
-		if (Minecraft.getInstance().screen instanceof KeypadScreen s) s.answer(payload.ok());
+		if (Minecraft.getInstance().gui.screen() instanceof KeypadScreen s) s.answer(payload.ok());
 	}
 
 	@Override
