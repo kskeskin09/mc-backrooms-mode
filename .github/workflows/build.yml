@@ -23,6 +23,19 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
+      - name: probe
+        shell: bash {0}
+        run: |
+          ./gradlew compileJava --no-daemon -q
+          j=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-clientonly-deobf-26.3.jar' | head -1)
+          c=$(find ~/.gradle/caches/fabric-loom -name 'minecraft-common-deobf-26.3.jar' | head -1)
+          mkdir -p /tmp/x && cd /tmp/x && unzip -q -o "$j" && unzip -q -o "$c" 'net/*'
+          javap -p -cp . net/minecraft/client/Minecraft | grep -i "screen\|Gui " | head -30
+          javap -p -cp . net/minecraft/client/gui/Gui | grep -i "screen" | head -20
+          grep -rl "setScreen" net/minecraft/client | head -5
+          javap -p -cp . net/minecraft/client/gui/screens/Screen | grep -i "close\|tick\|pause\|render\|extract" | head -20
+      - name: stop
+        run: exit 1
       - name: build
         run: ./gradlew build --stacktrace || (sleep 60 && ./gradlew build --stacktrace)
       - name: client model check
