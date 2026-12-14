@@ -126,13 +126,15 @@ public final class Level2 {
 			for (int i = 0; i < items.size() && i < slots.size(); i++) box.setItem(slots.get(i), items.get(i));
 			box.setChanged();
 		}
-		// "STAY TOGETHER" on the side facing the arrival spots
-		BlockPos signPos = barrel.south();
-		BlockState sign = Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH);
+		// "STAY TOGETHER" on a sign on top of the barrel, turned to face the arrival spots (Kerem), white glowing text
+		BlockPos signPos = barrel.above();
+		double dx = Level2City.SPAWN_X + 1.0 - Level2City.BARREL_X, dz = Level2City.SPAWN_Z - Level2City.BARREL_Z;
+		int rotation = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 22.5), 16);
+		BlockState sign = Blocks.SPRUCE_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.StandingSignBlock.ROTATION, rotation);
 		level.setBlockAndUpdate(signPos, sign);
 		if (level.getBlockEntity(signPos) instanceof SignBlockEntity be) {
 			List<Component> lines = List.of(Component.empty(), Component.literal("STAY"), Component.literal("TOGETHER"), Component.empty());
-			SignText text = new SignText(lines, lines, DyeColor.WHITE, false);
+			SignText text = new SignText(lines, lines, DyeColor.WHITE, true);
 			be.setText(text, SignTextSlot.FRONT);
 			be.setWaxed(true);
 			be.setChanged();
@@ -338,7 +340,7 @@ public final class Level2 {
 		if (l2.getBlockEntity(barrel) instanceof BarrelBlockEntity box) {
 			for (int i = 0; i < box.getContainerSize(); i++) items += box.getItem(i).getCount();
 		}
-		boolean signOk = l2.getBlockEntity(barrel.south()) instanceof SignBlockEntity sbe
+		boolean signOk = l2.getBlockEntity(barrel.above()) instanceof SignBlockEntity sbe
 				&& sbe.getText(SignTextSlot.FRONT).getMessages(false).get(2).getString().equals("TOGETHER");
 		sb.append(items == 2 && signOk ? " L2_BARREL_OK" : " L2_BARREL_BAD items=" + items + " sign=" + signOk);
 		// a flashlight spot: the invisible light block gives light

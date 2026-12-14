@@ -108,7 +108,7 @@ public final class ModBlocks {
 	// ---- Level 5: the metro tunnels
 	/** Caged bulkhead lamp on the tunnel walls: dim light (reddish through the Level 5 block light tint). */
 	public static final Block METRO_LAMP = register("metro_lamp", com.kskeskin.backrooms.block.MetroLampBlock::new,
-			props(MapColor.COLOR_BLACK, SoundType.GLASS).noOcclusion().noCollision().lightLevel(state -> 11));
+			props(MapColor.COLOR_BLACK, SoundType.GLASS).noOcclusion().noCollision().lightLevel(state -> 13));   // Kerem: reach the rails
 	/** Green EXIT light in the granite wall over a Level 5 exit (STAFF) door. */
 	public static final Block METRO_EXIT_LIGHT = register("metro_exit_light", WallDecalLikeBlock::new,
 			props(MapColor.COLOR_GREEN, SoundType.GLASS).lightLevel(state -> 6));
