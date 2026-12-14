@@ -13,7 +13,7 @@
 ## Elektrik kesintisi (Kerem'in son hâli)
 - Işıklar ~60 sn açık (30–100). Sonra ışıklar **önce** "pat" diye söner (titreme yok), **0.5 sn sonra** hava saldırısı sireni başlar.
 - Siren karanlık boyunca her yerde eşit yükseklikte (konumsuz) çalar; elektrik gelince kısa bir fade ile durur.
-- Karanlık ~20 sn (10–40).
+- Karanlık ~25 sn (20–40).
 - Işıklar açıkken: uğultu, akıl sağlığı düşmez. Karanlıkta: 5 blok görüş (sis), kendi fenerin açıksa 22; akıl sağlığı dakikada **%5** düşer.
 
 ## Varış

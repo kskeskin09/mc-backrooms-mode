@@ -333,7 +333,7 @@ public final class Level3 {
 				if (--phaseLeft > 0) return;
 				// ... and half a second later the air-raid siren starts, until the power is back
 				phase = Phase.OFF;
-				phaseLeft = seconds(20, 6, 10, 40);
+				phaseLeft = seconds(25, 5, 20, 40);
 				siren = true;
 			}
 			case OFF -> {
