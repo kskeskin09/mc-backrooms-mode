@@ -12,8 +12,11 @@ Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS
 | `/backrooms level3` | Level 2 çıkışından çıkmış gibi Level 3'e geçer. |
 | `/backrooms level4` | Level 3 STAFF kapısından çıkmış gibi Level 4'e geçer. |
 | `/backrooms level5` | Level 4 merdiven odasından çıkmış gibi Level 5'e geçer. |
-| `/backrooms exit` | Level 0–5'te oyuncuyu yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar. Kapıyı açmaz, grup seçimini ve şifreyi değiştirmez. |
+| `/backrooms exit` | Level 0–5'te oyuncuyu yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar. Level 7'de doğru kabinin önüne götürür. Kapıyı açmaz, grup seçimini ve şifreyi değiştirmez. |
 | `/backrooms release` | Overworld'e döner, Backrooms'a bağlılığı ve Level 0 doğma noktasını siler. |
+| `/backrooms level7` | Girişteki boş bir kabine geçer. |
+| `/backrooms level8` | Kırmızı havuzun ortak çıkış kabinine geçer. |
+| `/backrooms debug level7` ve `/backrooms debug level8` | Suyu, ızgarayı, gideri, lamba rengini ve 24 kabini kontrol eder. |
 
 ## Debug (çoğu CI duman testi için)
 | Komut | Çıktı |

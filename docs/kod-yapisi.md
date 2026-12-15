@@ -6,7 +6,7 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 ## Giriş noktaları
 | Sınıf | Ne yapar |
 |---|---|
-| `BackroomsMod` | Ana init: bloklar, eşyalar, sesler, attachment'lar, entity'ler, el feneri, 6 chunk generator (`backrooms:level0..5`), tüm ağ paketleri, `RealityCollapse`, `BackroomsCommands`, `LevelTransition`. |
+| `BackroomsMod` | Ana init: bloklar, eşyalar, sesler, attachment'lar, entity'ler, el feneri, havuzlarla birlikte 7 chunk generator (`backrooms:level0..5`, `backrooms:pool`), tüm ağ paketleri, `RealityCollapse`, `BackroomsCommands`, `LevelTransition`. |
 | `client/BackroomsClient` | İstemci init: paket alıcıları, overlay'ler, sesler, HUD, renderer'lar. |
 
 ## Kayıtlar (`com.kskeskin.backrooms`)
@@ -35,6 +35,11 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 | `Notices` | Hotbar üstü notlar (sunucu tarafı). |
 | `LevelDebug` | `/backrooms debug levels` kontrolleri. |
 | `SilentCommands` | Vanilla komutlarını sessizce çalıştırır. |
+
+## Havuzlar
+Level 7 ve 8 aynı PoolLayout ve PoolChunkGenerator sınıflarını kullanır. Boyut JSON'undaki red bayrağı görünümü seçer.
+Pools sınıfı kabin atamasını (POOL_SLOT), ortak geçişi ve ses seviyesini (POOL_FLOW) yönetir.
+İstemcide PoolFlow ses döngüsünü oynatır. tools/make_pool_assets.py doku, model ve sesi üretir.
 
 ## Dünya üretimi (`world/`)
 Her level için iki sınıf: **`LevelNLayout`** (Minecraft'tan bağımsız, tohumdan deterministik saf düzen) ve

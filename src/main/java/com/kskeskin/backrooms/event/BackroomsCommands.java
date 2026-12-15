@@ -130,6 +130,18 @@ public final class BackroomsCommands {
 							ctx.getSource().sendSuccess(() -> Component.literal(LevelDebug.report(ctx.getSource().getServer())), false);
 							return 1;
 						})))
+						.then(Commands.literal("level7").executes(ctx ->
+								Pools.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), 7, -1) ? 1 : 0))
+						.then(Commands.literal("debug").then(Commands.literal("level7").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Pools.report(ctx.getSource().getServer(), 7)), false);
+							return 1;
+						})))
+						.then(Commands.literal("level8").executes(ctx ->
+								Pools.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), 8, -1) ? 1 : 0))
+						.then(Commands.literal("debug").then(Commands.literal("level8").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Pools.report(ctx.getSource().getServer(), 8)), false);
+							return 1;
+						})))
 						.then(Commands.literal("release").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
 							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN);

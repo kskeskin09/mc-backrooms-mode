@@ -93,6 +93,7 @@ public class BackroomsClient implements ClientModInitializer {
 		SanityEffects.tick(client);
 		Stamina.tick(client);
 		FlashlightLight.tick(client);
+		PoolFlow.tick(client);
 		if (client.player == null || client.level == null) {
 			lastDimension = null;
 			return;
@@ -106,7 +107,7 @@ public class BackroomsClient implements ClientModInitializer {
 		boolean inLevel3 = dim == Backrooms.LEVEL_3;
 		boolean inLevel4 = dim == Backrooms.LEVEL_4;
 		boolean inLevel5 = dim == Backrooms.LEVEL_5;
-		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || inLevel4 || inLevel5 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
+		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || inLevel4 || inLevel5 || dim == Backrooms.LEVEL_7 || dim == Backrooms.LEVEL_8 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
 		if (!inLevel0 && !client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
 		lastDimension = dim;
 

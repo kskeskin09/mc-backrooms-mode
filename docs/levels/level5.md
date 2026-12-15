@@ -35,5 +35,5 @@ Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../va
 - Girişin ardındaki koridorun iç ölçüleri 3 blok genişlik, 15 blok uzunluk ve 4 blok yükseklik. Zemin, duvarlar ve tavan cilalı granit.
 - Toplam 6 STAFF kapısı var. Girişin tam karşısında ortalanmış bir kapı ve iki yan duvarın 4. ve 12. sıralarında karşılıklı ikişer kapı bulunur. Her yan duvarın dizilimi 3 boş, 1 kapı, 7 boş, 1 kapı, 3 boş.
 - Tek aydınlatma, 8. sırada karşılıklı iki kırmızı metro lambası. Zeminin üstündeki ilk blok 1 sayılır, lambalar 3. blokta (y6).
-- Herkes içeri girdiğinde giriş kapanıp kilitlenir. Beş iç kapı da açılabilir. Her birinin eşiğinde "Level 6 yakında" mesajı görünür.
+- Herkes içeri girdiğinde giriş kapanıp kilitlenir. Beş iç kapı da açılabilir. Her biri [Level 7](level7.md) girişindeki bir kabine götürür.
 - Test için Level 5'te `/backrooms exit` kullan. Yeni düzen yeni üretilen chunk'larda geçerlidir.

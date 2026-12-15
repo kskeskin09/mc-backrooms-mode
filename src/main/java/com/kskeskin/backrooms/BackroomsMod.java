@@ -60,6 +60,8 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.KeypadResultPayload.TYPE, com.kskeskin.backrooms.net.KeypadResultPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(com.kskeskin.backrooms.net.KeypadCodePayload.TYPE, com.kskeskin.backrooms.net.KeypadCodePayload.CODEC);
 
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("pool"), com.kskeskin.backrooms.world.PoolChunkGenerator.CODEC);
+		com.kskeskin.backrooms.event.Pools.init();
 		RealityCollapse.init();
 		com.kskeskin.backrooms.event.Keypads.init();
 		BackroomsCommands.init();

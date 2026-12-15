@@ -5,10 +5,10 @@ Bu dosya, bu repoda çalışacak her yapay zekâ asistanı (Claude, Codex, Copil
 
 ## Proje bir bakışta
 - **Ne:** Minecraft için çok oyunculu odaklı bir Backrooms modu. Oyun normal başlar, 2–5 dk sonra "gerçeklik
-  çöküşü" olur, herkes Level 0'da uyanır ve level level ilerler (şu an Level 0–5 var, Level 6 yok).
+  çöküşü" olur, herkes Level 0'da uyanır ve level level ilerler (Level 0–5, 7 ve 8 var, Level 6 atlanır).
 - **Platform:** Fabric, Minecraft **26.3** (Mojang isimleri, obfuscation yok), Fabric Loader 0.20.1,
   Loom 1.19-SNAPSHOT, Fabric API 0.169.0+26.3, **Java 25**. `fabric.mod.json` → `"minecraft": "~26.3"`.
-- **Sürüm:** `gradle.properties` içindeki `version` (şu an 0.12.0). Her yayında artır.
+- **Sürüm:** `gradle.properties` içindeki `version` (şu an 0.13.0). Her yayında artır.
 - **Sahibi:** Kerem (GitHub `kskeskin09`). **Kerem Türkçe yazar — ona Türkçe cevap ver.** Kod, yorumlar ve
   commit mesajları İngilizce.
 
@@ -32,7 +32,7 @@ Tam liste: [docs/kurallar-ve-tercihler.md](docs/kurallar-ve-tercihler.md).
 - `./gradlew build` → `build/libs/backrooms-<version>.jar`. Java 25 gerekir.
 - **Bulut sandbox'ları çoğu zaman `maven.fabricmc.net` / Mojang sunucularına ulaşamaz** → yerelde derleyemezsin.
   Derleme ve test **GitHub Actions** ile yapılır (`.github/workflows/build.yml`): build + `checkModels` + jar
-  artifact + adanmış sunucuda duman testi (`/backrooms debug ...` komutlarını konsola yazıp `L0_..L5_` satırlarını arar).
+  artifact + adanmış sunucuda duman testi (`/backrooms debug ...` komutlarını konsola yazıp `L0_..L5_, L7_ ve L8_` satırlarını arar).
 - Maven Central bazen 429 verir → çalışmayı yeniden başlat.
 - Kerem jar'ı Actions çalışmasının artifact'ından indirir (zip → jar). Prism Launcher + Sodium + Iris kullanır.
 - Ayrıntı: [docs/derleme-ve-ci.md](docs/derleme-ve-ci.md).
@@ -48,7 +48,7 @@ Tam liste: [docs/kurallar-ve-tercihler.md](docs/kurallar-ve-tercihler.md).
 | [docs/cikislar-ve-gecisler.md](docs/cikislar-ve-gecisler.md) | Çıkış/geçiş kuralları (tüm leveller) |
 | [docs/sistemler.md](docs/sistemler.md) | Çöküş, uyanma, akıl sağlığı, stamina, el feneri, bildirimler, kafa hareketi |
 | [docs/varliklar.md](docs/varliklar.md) | Ağlayan (Weeping), hayalet tren |
-| [docs/levels/](docs/levels/) | Her level için tasarım kuralları (0–5) |
+| [docs/levels/](docs/levels/) | Her level için tasarım kuralları (0–5, 7 ve 8) |
 | [docs/fikirler.md](docs/fikirler.md) | Onaylanmamış level fikirleri |
 
 ## Dikkat: bilinen tuzaklar

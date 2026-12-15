@@ -46,6 +46,8 @@ public final class ModSounds {
 	public static final SoundEvent DISTANT_TRAIN = register("distant_train");
 	public static final SoundEvent RAIL_AMBIENCE = register("rail_ambience");
 
+	public static final SoundEvent POOL_FLOW = register("pool_flow");
+
 	private ModSounds() {
 	}
 

@@ -36,7 +36,7 @@ import com.kskeskin.backrooms.world.Level5Layout;
  *       That door stays shut behind them.</li>
  *   <li><b>Exit:</b> STAFF doors with a green EXIT light above, in some tunnels. Same rules as before: the first one
  *       opened is everyone's ("x bir çıkış buldu"), x/n inside, the door locks after the last one, then all five
- *       inner doors unlock. Level 6 does not exist yet.</li>
+ *       inner doors unlock. Each leads to a changing stall in Level 7.</li>
  *   <li><b>Ghost trains</b> (Kerem): first after 1-2 min, then every 4-6 min, near players in a tunnel or at a junction, a headlight comes out of
  *       the fog with a rising train noise, and at its loudest, right before it would hit, light and sound cut out.</li>
  * </ul>
@@ -45,7 +45,6 @@ public final class Level5 {
 	private static final Random RANDOM = new Random();
 	private static final int SANITY_INTERVAL = 3 * 60 * 20;
 	private static final Set<UUID> SHOWING_COUNTER = new HashSet<>();
-	private static final Map<UUID, Integer> TOLD_SOON = new HashMap<>();
 	/** Per player: server tick before which no ghost train comes to them. */
 	private static final Map<UUID, Integer> TRAIN_COOLDOWN = new HashMap<>();
 
@@ -65,7 +64,6 @@ public final class Level5 {
 		ServerTickEvents.END_SERVER_TICK.register(Level5::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SHOWING_COUNTER.clear();
-			TOLD_SOON.clear();
 			TRAIN_COOLDOWN.clear();
 		});
 	}
@@ -166,7 +164,6 @@ public final class Level5 {
 			Level5Layout.Exit e = layout.roomAt(p.getBlockX(), p.getBlockZ());
 			BlockPos top = doorPos(e);
 			if (Backrooms.claimExit(server, level, top, p)) inside.computeIfAbsent(top, k -> new ArrayList<>()).add(p);
-			atBottomDoor(server, e, p);
 		}
 		Set<UUID> now = new HashSet<>();
 		for (Map.Entry<BlockPos, List<ServerPlayer>> en : inside.entrySet()) {
@@ -179,7 +176,17 @@ public final class Level5 {
 					Notices.counter(p, group.size(), inLevel.size());
 				}
 			}
-			if (!locked && group.size() == inLevel.size()) lock(level, top);
+			if (!locked && group.size() == inLevel.size()) {
+				lock(level, top);
+				locked = true;
+			}
+			if (locked) {
+				var exit = layout.exitWithDoor(top.getX(), top.getZ());
+				for (ServerPlayer p : group) {
+					int slot = exit.destination(p.getBlockX(), p.getBlockZ());
+					if (slot >= 0) Pools.arrive(server, p, 7, slot);
+				}
+			}
 		}
 		for (UUID id : SHOWING_COUNTER) {
 			if (now.contains(id)) continue;
@@ -188,16 +195,6 @@ public final class Level5 {
 		}
 		SHOWING_COUNTER.clear();
 		SHOWING_COUNTER.addAll(now);
-	}
-
-	/** In any of the five inner doorways: Level 6 is not there yet. */
-	private static void atBottomDoor(MinecraftServer server, Level5Layout.Exit e, ServerPlayer p) {
-		if (!e.atExit(p.getBlockX(), p.getBlockZ())) return;
-		int now = server.getTickCount();
-		Integer last = TOLD_SOON.get(p.getUUID());
-		if (last != null && now - last < 100) return;
-		TOLD_SOON.put(p.getUUID(), now);
-		Notices.translated(p, "backrooms.level6.soon");
 	}
 
 	// ---------------------------------------------------------------- ghost trains

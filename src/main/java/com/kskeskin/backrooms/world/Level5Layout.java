@@ -295,6 +295,14 @@ public final class Level5Layout {
 			return new int[]{x + (ROOM_DEPTH + 1) * intoX, LEDGE_WALK_Y, z + (ROOM_DEPTH + 1) * intoZ};
 		}
 
+		/** Four side doors and the end door each prefer a separate stall. */
+		public int destination(int px, int pz) {
+			if (!atExit(px, pz)) return -1;
+			int[] l = local(px, pz);
+			if (l[1] == 0) return 4;
+			return (l[0] == 4 ? 0 : 2) + (l[1] > 0 ? 1 : 0);
+		}
+
 		public boolean atExit(int px, int pz) {
 			int[] l = local(px, pz);
 			return doorAt(l[0], l[1]) || behindDoor(l[0], l[1]);

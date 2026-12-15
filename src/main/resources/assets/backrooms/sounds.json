@@ -1,4 +1,5 @@
 {
+  "pool_flow": {"sounds": ["backrooms:pool_flow"]},
   "fluorescent_hum": {
     "sounds": [
       {

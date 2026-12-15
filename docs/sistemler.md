@@ -57,3 +57,6 @@ vanilla `box_blur` tabanlı hareket bulanıklığı (`backrooms:motion_blur_*`).
 
 ## Duraklatma
 Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...) ve ortam sesleri durur.
+
+## Havuz geçişi
+[Level 7](levels/level7.md) çıkışında su şırıltısı tüm oyunculara aynı şiddette ulaşır. Ses içerideki oyuncu oranıyla artar. [Level 8](levels/level8.md) başladığında kesilir.

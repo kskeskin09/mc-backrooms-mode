@@ -37,6 +37,7 @@ final class ExitTeleport {
 
 	private static BlockPos nearest(ServerPlayer player) {
 		int x = player.getBlockX(), z = player.getBlockZ();
+		if (player.level().dimension() == Backrooms.LEVEL_7) return Pools.door(Pools.exit(player.level()));
 		if (Backrooms.isInLevel0(player)) return regionDoor(x, z, true);
 		if (Backrooms.isInLevel1(player)) return regionDoor(x, z, false);
 		if (Backrooms.isInLevel2(player)) {

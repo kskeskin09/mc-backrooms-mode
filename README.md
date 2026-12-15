@@ -14,7 +14,9 @@ Oradan her levelin tek bir ortak çıkışını bulup birlikte bir sonrakine ge�
 | 2 | **Sonsuz karlı şehir** | Her yöne tekrar eden Sovyet şehri, kış sisi, tüm haritada duyulan siren, el feneri + pil. | Bir apartman girişinin arkasında spiral merdiven |
 | 3 | **Sığınak** | Elektrik kesintileri + hava saldırısı sireni, duvarlarda kanlı yazılar, **Ağlayan**: ışıkta donar, karanlıkta avlar. | Yeşil EXIT ışıklı yangın kapısı → STAFF kapısı |
 | 4 | **Boş tren istasyonu** | Sonsuz peronlar, yağmur, anlaşılmaz anonslar, üst geçitler, 3:33'te durmuş saat. | Bir üst geçidin ucunda yangın kapısı → 30 basamak aşağı |
-| 5 | **Metro tünelleri** | Granit tüneller, kırmızımsı kafesli lambalar, kirli sis, **hayalet trenler**. | Yeşil EXIT ışıklı STAFF kapısı → "Level 6 yakında" |
+| 5 | **Metro tünelleri** | Granit tüneller, kırmızımsı kafesli lambalar, kirli sis, **hayalet trenler**. | Ortak koridordaki beş STAFF kapısından Level 7'ye geçilir. |
+| 7 | **[Olimpik havuz](docs/levels/level7.md)** | Aynalı soyunma odaları ve 48 blok derinliğinde havuz. | Karşı taraftaki 12 kabinden birinde su sesi başlar. |
+| 8 | **[Kırmızı havuz](docs/levels/level8.md)** | Aynı kabin, kırmızı floresanlar, kan lekeleri ve koyu kırmızı su. | Henüz yok. |
 
 Tüm leveller: her şey kırılamaz, dışarıdan eşya getirilemez, ölünce eşya kaybolmaz ve o levelin başında uyanırsın;
 herkes aynı çıkışı kullanır ("<isim> bir çıkış buldu"), çıkış odasında **x/n** sayacı herkesi bekler.
@@ -26,6 +28,8 @@ Akıl sağlığı barı (açlık yerine), stamina barı (XP yerine), kafa hareke
 | `/backrooms collapse` | Çöküşü hemen başlatır |
 | `/backrooms enter` | Doğrudan Level 0 |
 | `/backrooms level1` … `level5` | O levele hemen geçer (test) |
+| `/backrooms level7` veya `/backrooms level8` | Havuzlara geçer. |
+| `/backrooms exit` | Level 0–5 ve 7'de çıkışa götürür. |
 | `/backrooms release` | Overworld'e döner, Backrooms bağını siler |
 | `/backrooms debug meeting <n>` | Buluşma odası/varil kurar |
 | `/backrooms debug levels`, `level2`..`level5`, `levelNexit`, `levelNwhere` | CI kontrolleri, çıkış koordinatı |
@@ -70,4 +74,4 @@ Java 25 gerekir. `./gradlew build` → `build/libs/backrooms-<version>.jar`.
 Her push GitHub Actions'ta derlenir, model kontrolü ve adanmış sunucuda duman testi yapılır; jar çalışmanın
 **backrooms-mod-jar** artifact'ı olarak eklenir. Ayrıntı: [docs/derleme-ve-ci.md](docs/derleme-ve-ci.md).
 
-Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.11.2.
+Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.13.0.

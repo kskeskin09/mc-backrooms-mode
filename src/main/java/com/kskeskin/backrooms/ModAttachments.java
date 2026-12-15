@@ -57,7 +57,12 @@ public final class ModAttachments {
 	public static final AttachmentType<Float> LEVEL0_SPAWN_YAW = AttachmentRegistry.create(
 			BackroomsMod.id("level0_spawn_yaw"), builder -> builder.persistent(Codec.FLOAT).copyOnDeath());
 
-	/** On players: the level they are in now (0 = Level 0, 1 = Level 1, 2 = Level 2, 3 = Level 3). There is no way back to a previous level. */
+	/** The assigned pool stall survives death. Flow is a transient, synchronized volume. */
+	public static final AttachmentType<Integer> POOL_SLOT = AttachmentRegistry.create(
+			BackroomsMod.id("pool_slot"), builder -> builder.persistent(Codec.INT).copyOnDeath());
+	public static final AttachmentType<Float> POOL_FLOW = AttachmentRegistry.create(BackroomsMod.id("pool_flow"),
+			builder -> builder.initializer(() -> 0.0F).syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly()));
+
 	public static final AttachmentType<Integer> CURRENT_LEVEL = AttachmentRegistry.create(
 			BackroomsMod.id("current_level"), builder -> builder.persistent(Codec.INT).copyOnDeath());
 

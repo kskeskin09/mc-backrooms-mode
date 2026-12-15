@@ -119,6 +119,17 @@ public final class ModBlocks {
 	public static final Block METRO_EXIT_LIGHT = register("metro_exit_light", WallDecalLikeBlock::new,
 			props(MapColor.COLOR_GREEN, SoundType.GLASS).lightLevel(state -> 6));
 
+	public static final Block POOL_TILE = register("pool_tile", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_MOSAIC = register("pool_mosaic", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_STRIPE = register("pool_stripe", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_DRAIN = register("pool_drain", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_GRATE = register("pool_grate", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_LAMP = register("pool_lamp", Block::new, props(MapColor.SNOW, SoundType.STONE).lightLevel(state -> 15));
+	public static final Block POOL_RED_LAMP = register("pool_red_lamp", Block::new, props(MapColor.SNOW, SoundType.STONE).lightLevel(state -> 15));
+	public static final Block POOL_STAIN = register("pool_stain", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_STAIN_DARK = register("pool_stain_dark", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	public static final Block POOL_SINK = register("pool_sink", com.kskeskin.backrooms.block.PoolSinkBlock::new, props(MapColor.SNOW, SoundType.STONE).noOcclusion());
+
 	private ModBlocks() {
 	}
 
