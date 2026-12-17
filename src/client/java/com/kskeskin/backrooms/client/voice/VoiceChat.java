@@ -207,18 +207,35 @@ public final class VoiceChat {
 		mixThread = null;
 	}
 
+	/**
+	 * The microphone is only opened while talking (and a few seconds after, so quick presses don't cut words);
+	 * otherwise it stays closed (no "microphone in use" light all game long).
+	 */
 	private static void captureLoop() {
 		TargetDataLine line = null;
-		try {
-			line = AudioSystem.getTargetDataLine(MIC);
-			line.open(MIC, FRAME * 2 * 4);
-			line.start();
-			micFailed = false;
-			byte[] raw = new byte[FRAME * 2];
-			while (running) {
+		long lastTalk = 0;
+		byte[] raw = new byte[FRAME * 2];
+		while (running) {
+			try {
+				if (transmitting) lastTalk = System.currentTimeMillis();
+				boolean want = System.currentTimeMillis() - lastTalk < 3000;
+				if (!want) {
+					if (line != null) {
+						line.stop();
+						line.close();
+						line = null;
+					}
+					Thread.sleep(20);
+					continue;
+				}
+				if (line == null) {
+					line = AudioSystem.getTargetDataLine(MIC);
+					line.open(MIC, FRAME * 2 * 4);
+					line.start();
+					micFailed = false;
+				}
 				int n = line.read(raw, 0, raw.length);
-				if (n < raw.length) continue;
-				if (!transmitting) continue;
+				if (n < raw.length || !transmitting) continue;
 				float gain = (float) BackroomsConfig.get().micGain;
 				byte[] enc = new byte[FRAME];
 				for (int i = 0; i < FRAME; i++) {
@@ -228,23 +245,28 @@ public final class VoiceChat {
 				}
 				OUTGOING.add(enc);
 				while (OUTGOING.size() > 25) OUTGOING.poll();
+			} catch (Exception e) {
+				if (!micFailed) BackroomsMod.LOGGER.warn("Backrooms voice: no microphone ({})", e.toString());
+				micFailed = true;
+				if (line != null) {
+					try {
+						line.close();
+					} catch (Exception ignored) {
+					}
+					line = null;
+				}
+				// try again in a while
+				try {
+					Thread.sleep(10000);
+				} catch (InterruptedException ignored) {
+				}
+				micFailed = false;
+				lastTalk = 0;
 			}
-		} catch (Exception e) {
-			micFailed = true;
-			BackroomsMod.LOGGER.warn("Backrooms voice: no microphone ({})", e.toString());
-			// try again in a while
-			try {
-				Thread.sleep(10000);
-			} catch (InterruptedException ignored) {
-			}
-			if (running) {
-				running = false;
-			}
-		} finally {
-			if (line != null) {
-				line.stop();
-				line.close();
-			}
+		}
+		if (line != null) {
+			line.stop();
+			line.close();
 		}
 	}
 

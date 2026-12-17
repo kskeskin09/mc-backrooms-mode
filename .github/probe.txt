@@ -1,8 +1,0 @@
-grep:public static KeyMapping.Category register\|Category register(
-grep:public EntityBoundSoundInstance(
-grep:public void update(final float
-grep:BUBBLE_POP\b.*=\|public static final SimpleParticleType BUBBLE\b\|SPLASH =\|FALLING_DRIPSTONE_WATER =\|ASH =\|SMOKE =
-grep:public void onClose()
-grep:public static void setScreen\|public void setScreen(
-range:net/minecraft/client/gui/GuiGraphicsExtractor@300,420
-range:net/minecraft/client/gui/screens/Screen@1,140
