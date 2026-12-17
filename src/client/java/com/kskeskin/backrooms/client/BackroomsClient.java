@@ -38,6 +38,26 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.KeypadResultPayload.TYPE, (payload, context) -> KeypadScreen.result(payload));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.WEEPER,
 				com.kskeskin.backrooms.client.render.WeeperRenderer::new);
+		// the scares (Kerem's plan), the creatures, voice chat, the settings button in the pause menu
+		ClientPlayNetworking.registerGlobalReceiver(com.kskeskin.backrooms.net.ScarePayload.TYPE, (payload, context) -> ClientScares.receive(payload));
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.WATCHMAN,
+				com.kskeskin.backrooms.client.render.WatchmanRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.RUNNER,
+				com.kskeskin.backrooms.client.render.RunnerRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.TRAIN,
+				com.kskeskin.backrooms.client.render.TrainRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.HAND,
+				com.kskeskin.backrooms.client.render.HandRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.APPARITION,
+				com.kskeskin.backrooms.client.render.ApparitionRenderer::new);
+		com.kskeskin.backrooms.client.voice.VoiceChat.init();
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			if (!(screen instanceof net.minecraft.client.gui.screens.PauseScreen)) return;
+			net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
+							net.minecraft.network.chat.Component.translatable("backrooms.settings.button"),
+							b -> client.gui.setScreen(new com.kskeskin.backrooms.client.config.BackroomsSettingsScreen(screen)))
+					.bounds(4, 4, 110, 20).build());
+		});
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
 			if (payload.phase() == 0) TransitionOverlay.startRise();
 			else TransitionOverlay.arrive();
@@ -74,6 +94,8 @@ public class BackroomsClient implements ClientModInitializer {
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("wake_up"), WakeUpOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("white_room"), TransitionOverlay::extractRenderState);
+		HudElementRegistry.addLast(BackroomsMod.id("voice"), com.kskeskin.backrooms.client.voice.VoiceChat::extractRenderState);
+		HudElementRegistry.addLast(BackroomsMod.id("jumpscare"), ClientScares::extractRenderState);
 
 		ClientTickEvents.END_CLIENT_TICK.register(BackroomsClient::tick);
 		// battery tooltip: the charge left, right under the name (Kerem)
@@ -88,8 +110,11 @@ public class BackroomsClient implements ClientModInitializer {
 
 	private static void tick(Minecraft client) {
 		// singleplayer pause menu: everything of ours waits too (timers, ambience, stamina, notes), like the game
+		// voice chat keeps going in the pause menu of a server (it is not paused there), and stops in singleplayer's
+		com.kskeskin.backrooms.client.voice.VoiceChat.tick(client);
 		if (client.isPaused()) return;
 		NoticeQueue.tick(client);
+		ClientScares.tick(client);
 		SanityEffects.tick(client);
 		Stamina.tick(client);
 		FlashlightLight.tick(client);

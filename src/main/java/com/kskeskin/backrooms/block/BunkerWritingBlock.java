@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
  * {@code tile} picks the 16-pixel slice of one of the messages, see {@code Level3Layout.TEXTS}.
  */
 public class BunkerWritingBlock extends Block {
-	public static final IntegerProperty TILE = IntegerProperty.create("tile", 0, 39);
+	public static final IntegerProperty TILE = IntegerProperty.create("tile", 0, 45);
 
 	public BunkerWritingBlock(Properties properties) {
 		super(properties);

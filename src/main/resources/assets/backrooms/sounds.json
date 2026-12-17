@@ -1,5 +1,9 @@
 {
-  "pool_flow": {"sounds": ["backrooms:pool_flow"]},
+  "pool_flow": {
+    "sounds": [
+      "backrooms:pool_flow"
+    ]
+  },
   "fluorescent_hum": {
     "sounds": [
       {
@@ -206,5 +210,124 @@
         "stream": true
       }
     ]
+  },
+  "train_announce": {
+    "sounds": [
+      {
+        "name": "backrooms:train_announce",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.train_announce"
+  },
+  "train_pass": {
+    "sounds": [
+      {
+        "name": "backrooms:train_pass",
+        "attenuation_distance": 96,
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.backrooms.train_pass"
+  },
+  "jumpscare": {
+    "sounds": [
+      {
+        "name": "backrooms:jumpscare"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.jumpscare"
+  },
+  "wall_knock": {
+    "sounds": [
+      {
+        "name": "backrooms:wall_knock"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.wall_knock"
+  },
+  "running_steps": {
+    "sounds": [
+      {
+        "name": "backrooms:running_steps"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.running_steps"
+  },
+  "car_alarm": {
+    "sounds": [
+      {
+        "name": "backrooms:car_alarm"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.car_alarm"
+  },
+  "watchman_spot": {
+    "sounds": [
+      {
+        "name": "backrooms:watchman_spot",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.backrooms.watchman_spot"
+  },
+  "lantern_creak": {
+    "sounds": [
+      {
+        "name": "backrooms:lantern_creak",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.backrooms.lantern_creak"
+  },
+  "runner_rush": {
+    "sounds": [
+      {
+        "name": "backrooms:runner_rush",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.backrooms.runner_rush"
+  },
+  "rail_rumble": {
+    "sounds": [
+      {
+        "name": "backrooms:rail_rumble"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.rail_rumble"
+  },
+  "scare_sting": {
+    "sounds": [
+      {
+        "name": "backrooms:scare_sting"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.scare_sting"
+  },
+  "footsteps_behind": {
+    "sounds": [
+      {
+        "name": "backrooms:footsteps_behind"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.footsteps_behind"
+  },
+  "blood_bubbles": {
+    "sounds": [
+      {
+        "name": "backrooms:blood_bubbles"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.blood_bubbles"
+  },
+  "hand_grab": {
+    "sounds": [
+      {
+        "name": "backrooms:hand_grab",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.backrooms.hand_grab"
   }
 }

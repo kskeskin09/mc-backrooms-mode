@@ -48,6 +48,36 @@ public final class ModSounds {
 
 	public static final SoundEvent POOL_FLOW = register("pool_flow");
 
+	// ---- scares and chases (tools/make_scare_sounds.py)
+	/** Level 4: crackly, broken PA voice: "train is coming" (twice), after the usual chime. */
+	public static final SoundEvent TRAIN_ANNOUNCE = register("train_announce");
+	/** Level 4: the real train rushing in and through the station (horn, roar, wheels). */
+	public static final SoundEvent TRAIN_PASS = register("train_pass");
+	/** The jumpscare: a harsh shriek and a hit. */
+	public static final SoundEvent JUMPSCARE = register("jumpscare");
+	/** Three knocks on the wall right beside you. */
+	public static final SoundEvent WALL_KNOCK = register("wall_knock");
+	/** Level 0: something running on the wet carpet in the dark. */
+	public static final SoundEvent RUNNING_STEPS = register("running_steps");
+	/** Level 1: a car alarm far away in the garage, 3-4 s. */
+	public static final SoundEvent CAR_ALARM = register("car_alarm");
+	/** Level 1: the Watchman has seen you. */
+	public static final SoundEvent WATCHMAN_SPOT = register("watchman_spot");
+	/** Level 1: the Watchman's lantern creaking as it walks. */
+	public static final SoundEvent LANTERN_CREAK = register("lantern_creak");
+	/** Level 5: the runner coming down the rails (fast bare feet on sleepers, rasping breath). */
+	public static final SoundEvent RUNNER_RUSH = register("runner_rush");
+	/** Level 5: the ground shakes, a deep rumble through the rails. */
+	public static final SoundEvent RAIL_RUMBLE = register("rail_rumble");
+	/** A short dissonant sting when something is seen (or vanishes). */
+	public static final SoundEvent SCARE_STING = register("scare_sting");
+	/** Hallucination: slow footsteps right behind you. */
+	public static final SoundEvent FOOTSTEPS_BEHIND = register("footsteps_behind");
+	/** Level 8: thick bubbles coming up through the blood. */
+	public static final SoundEvent BLOOD_BUBBLES = register("blood_bubbles");
+	/** Level 8: the hand bursting out of the blood and grabbing. */
+	public static final SoundEvent HAND_GRAB = register("hand_grab");
+
 	private ModSounds() {
 	}
 

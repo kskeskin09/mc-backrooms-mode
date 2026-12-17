@@ -383,10 +383,15 @@ public final class Level1Layout {
 		if (eastWest || centre) {
 			addHelper(out, x, z - 5);
 			addHelper(out, x, z + 5);
+			// Kerem 2026-12-17: the parking spots by the walls were too dark
+			addHelper(out, x, z - 8);
+			addHelper(out, x, z + 8);
 		}
 		if (!eastWest || centre) {
 			addHelper(out, x - 5, z);
 			addHelper(out, x + 5, z);
+			addHelper(out, x - 8, z);
+			addHelper(out, x + 8, z);
 		}
 		return out;
 	}

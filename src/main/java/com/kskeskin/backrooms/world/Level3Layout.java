@@ -426,6 +426,15 @@ public final class Level3Layout {
 	}
 
 	public static final int TOTAL_TILES = tileStart(TEXTS.length);
+	/**
+	 * Scare (never placed by the layout): what a writing turns into while you look at it. Their tiles come right after
+	 * the normal ones; each is 3 tiles. Keep in sync with tools/make_level3_writing.py.
+	 */
+	public static final String[] HIDDEN_TEXTS = {"BEHIND YOU", "IT SEES YOU"};
+
+	public static int hiddenTileStart(int hidden) {
+		return TOTAL_TILES + 3 * hidden;
+	}
 
 	/** Writings of a tunnel, worked out once (chunk generation asks for every wall block). */
 	private final java.util.Map<Long, List<int[]>> writingCache = new java.util.concurrent.ConcurrentHashMap<>();

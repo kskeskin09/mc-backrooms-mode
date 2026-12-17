@@ -67,7 +67,7 @@ public final class HeadMotion {
 		pitchOff += ((nod + clamp(-tilt * 0.004F, -0.8F, 0.8F)) - pitchOff) * Math.min(1.0F, dt * 8.0F);
 		yawOff += ((sway * 0.35F) - yawOff) * Math.min(1.0F, dt * 8.0F);
 		// caught by a Weeping: the view trembles, harder and harder (Kerem)
-		float shake = CaughtOverlay.shake();
+		float shake = Math.max(CaughtOverlay.shake(), ClientScares.shake());
 		if (shake > 0.0F) {
 			float sy = (SHAKE.nextFloat() - 0.5F) * 2 * shake, sp = (SHAKE.nextFloat() - 0.5F) * 2 * shake;
 			roll += (SHAKE.nextFloat() - 0.5F) * shake;

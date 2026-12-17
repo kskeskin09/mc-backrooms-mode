@@ -256,6 +256,29 @@ public final class Level5 {
 		return true;
 	}
 
+	/**
+	 * Scares: where the runner starts for {@code p} - {startX, startZ, dirX, dirZ}: on the track centre line
+	 * {@code distance} blocks up a straight stretch, running towards (and past) the player; null if there is no room.
+	 */
+	public static int[] runnerStart(ServerPlayer p, int distance) {
+		Level5Layout layout = LayoutHolder.level5();
+		if (inExitRoom(p)) return null;
+		int x = p.getBlockX(), z = p.getBlockZ();
+		Level5Layout.Pass pass = null;
+		for (Level5Layout.Pass q : layout.passes(x, z)) if (Math.abs(q.off()) <= Level5Layout.HALF) pass = q;
+		if (pass == null || layout.isJunction(x, z) || layout.bow(pass.kind(), pass.i(), pass.j()) != 0) return null;
+		int cx = pass.kind() == Level5Layout.H ? x : layout.colX(pass.i());
+		int cz = pass.kind() == Level5Layout.H ? layout.rowZ(pass.j()) : z;
+		int[] axis = pass.axis();
+		List<int[]> options = new ArrayList<>();
+		for (int s = -1; s <= 1; s += 2) {
+			if (straightRun(layout, cx, cz, -s * axis[0], -s * axis[1], distance + 4)) {
+				options.add(new int[]{cx - s * axis[0] * distance, cz - s * axis[1] * distance, s * axis[0], s * axis[1]});
+			}
+		}
+		return options.isEmpty() ? null : options.get(RANDOM.nextInt(options.size()));
+	}
+
 	private static int[] nearestNodeCentre(Level5Layout layout, int x, int z) {
 		long ci = Math.floorDiv(x + Level5Layout.CELL / 2, Level5Layout.CELL);
 		long cj = Math.floorDiv(z + Level5Layout.CELL / 2, Level5Layout.CELL);

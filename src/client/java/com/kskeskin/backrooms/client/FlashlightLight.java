@@ -212,7 +212,7 @@ public final class FlashlightLight {
 	private static void update(Minecraft client, float partial, boolean frame) {
 		ClientLevel level = client.level;
 		if (level == null) return;
-		if (STATES.isEmpty() && light.isEmpty() && PLACED.isEmpty() && !GhostTrainClient.active()) return;
+		if (STATES.isEmpty() && light.isEmpty() && PLACED.isEmpty() && !GhostTrainClient.active() && !ClientScares.lightsActive()) return;
 		// at most ~120 times a second (it is only redone when a beam really moved)
 		long now = System.nanoTime();
 		if (frame && now - lastCompute < 8_000_000L) return;
@@ -241,6 +241,8 @@ public final class FlashlightLight {
 		}
 		// Level 5: a ghost train's headlights
 		GhostTrainClient.spots(level, partial, spots);
+		// the Watchman's lantern, the train's headlights
+		ClientScares.spots(level, partial, spots);
 		checkHook(level, now);
 		if (fallback || !PLACED.isEmpty()) placeLights(level, spots);
 		spots = dedupe(spots);

@@ -59,6 +59,10 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.KeypadOpenPayload.TYPE, com.kskeskin.backrooms.net.KeypadOpenPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.KeypadResultPayload.TYPE, com.kskeskin.backrooms.net.KeypadResultPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(com.kskeskin.backrooms.net.KeypadCodePayload.TYPE, com.kskeskin.backrooms.net.KeypadCodePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.ScarePayload.TYPE, com.kskeskin.backrooms.net.ScarePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(com.kskeskin.backrooms.net.ScareDonePayload.TYPE, com.kskeskin.backrooms.net.ScareDonePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(com.kskeskin.backrooms.net.VoiceUpPayload.TYPE, com.kskeskin.backrooms.net.VoiceUpPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.VoiceDownPayload.TYPE, com.kskeskin.backrooms.net.VoiceDownPayload.CODEC);
 
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("pool"), com.kskeskin.backrooms.world.PoolChunkGenerator.CODEC);
 		com.kskeskin.backrooms.event.Pools.init();
@@ -66,6 +70,8 @@ public class BackroomsMod implements ModInitializer {
 		com.kskeskin.backrooms.event.Keypads.init();
 		BackroomsCommands.init();
 		LevelTransition.init();
+		com.kskeskin.backrooms.event.Scares.init();
+		com.kskeskin.backrooms.event.Voice.init();
 
 		LOGGER.info("Backrooms: reality is getting thin...");
 	}

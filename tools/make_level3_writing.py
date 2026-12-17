@@ -18,6 +18,9 @@ TEXTS = [
     "IT KILLED MY FAMILY",
     "IT CAN'T MOVE IN THE LIGHT",
 ]
+# Scare (never placed by the layout): a writing turns into one of these while you look at it. 3 tiles each, right
+# after the normal ones. Keep in sync with Level3Layout.HIDDEN_TEXTS.
+HIDDEN = ["BEHIND YOU", "IT SEES YOU"]
 
 FONT = {  # 3x5 pixel font
     "A": [".#.", "#.#", "###", "#.#", "#.#"],
@@ -60,7 +63,7 @@ def tiles(text):
 def main():
     wall = Image.open(os.path.join(BLOCK, "bunker_wall_upper.png")).convert("RGBA")
     index = 0
-    for n, text in enumerate(TEXTS):
+    for n, text in enumerate(TEXTS + HIDDEN):
         r = random.Random(100 + n)
         count = tiles(text)
         strip = Image.new("RGBA", (16 * count, 16))

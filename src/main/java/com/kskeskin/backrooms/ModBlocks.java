@@ -115,6 +115,11 @@ public final class ModBlocks {
 	/** Caged bulkhead lamp on the tunnel walls: dim light (reddish through the Level 5 block light tint). */
 	public static final Block METRO_LAMP = register("metro_lamp", com.kskeskin.backrooms.block.MetroLampBlock::new,
 			props(MapColor.COLOR_BLACK, SoundType.GLASS).noOcclusion().noCollision().lightLevel(state -> 13));   // Kerem: reach the rails
+	/** Scare: a far tunnel lamp flares white for a moment (client-side only), then dies (METRO_LAMP_DEAD). */
+	public static final Block METRO_LAMP_GLARE = register("metro_lamp_glare", com.kskeskin.backrooms.block.MetroLampBlock::new,
+			props(MapColor.SNOW, SoundType.GLASS).noOcclusion().noCollision().lightLevel(state -> 15));
+	public static final Block METRO_LAMP_DEAD = register("metro_lamp_dead", com.kskeskin.backrooms.block.MetroLampBlock::new,
+			props(MapColor.COLOR_BLACK, SoundType.GLASS).noOcclusion().noCollision());
 	/** Green EXIT light in the granite wall over a Level 5 exit (STAFF) door. */
 	public static final Block METRO_EXIT_LIGHT = register("metro_exit_light", WallDecalLikeBlock::new,
 			props(MapColor.COLOR_GREEN, SoundType.GLASS).lightLevel(state -> 6));
@@ -125,9 +130,13 @@ public final class ModBlocks {
 	public static final Block POOL_DRAIN = register("pool_drain", Block::new, props(MapColor.SNOW, SoundType.STONE));
 	public static final Block POOL_GRATE = register("pool_grate", Block::new, props(MapColor.SNOW, SoundType.STONE));
 	public static final Block POOL_LAMP = register("pool_lamp", Block::new, props(MapColor.SNOW, SoundType.STONE).lightLevel(state -> 15));
+	/** A pool lamp that went out (only ever placed on a client, by a scare). */
+	public static final Block POOL_LAMP_OFF = register("pool_lamp_off", Block::new, props(MapColor.SNOW, SoundType.STONE));
 	public static final Block POOL_RED_LAMP = register("pool_red_lamp", Block::new, props(MapColor.SNOW, SoundType.STONE).lightLevel(state -> 15));
 	public static final Block POOL_STAIN = register("pool_stain", Block::new, props(MapColor.SNOW, SoundType.STONE));
 	public static final Block POOL_STAIN_DARK = register("pool_stain_dark", Block::new, props(MapColor.SNOW, SoundType.STONE));
+	/** Mirror over a pool washroom sink; FIGURE shows (client-side, for a moment) somebody standing behind you. */
+	public static final Block MIRROR = register("mirror", com.kskeskin.backrooms.block.MirrorBlock::new, props(MapColor.SNOW, SoundType.GLASS));
 	public static final Block POOL_SINK = register("pool_sink", com.kskeskin.backrooms.block.PoolSinkBlock::new, props(MapColor.SNOW, SoundType.STONE).noOcclusion());
 
 	private ModBlocks() {

@@ -23,10 +23,37 @@ public final class ModEntities {
 					.noLootTable()
 					.build(WEEPER_KEY));
 
+	public static final EntityType<com.kskeskin.backrooms.entity.WatchmanEntity> WATCHMAN = register("watchman",
+			EntityType.Builder.<com.kskeskin.backrooms.entity.WatchmanEntity>of(com.kskeskin.backrooms.entity.WatchmanEntity::new, MobCategory.MISC)
+					.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8));
+	public static final EntityType<com.kskeskin.backrooms.entity.RunnerEntity> RUNNER = register("runner",
+			EntityType.Builder.<com.kskeskin.backrooms.entity.RunnerEntity>of(com.kskeskin.backrooms.entity.RunnerEntity::new, MobCategory.MISC)
+					.sized(0.7F, 2.1F).eyeHeight(1.9F).clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<com.kskeskin.backrooms.entity.TrainEntity> TRAIN = register("train",
+			EntityType.Builder.<com.kskeskin.backrooms.entity.TrainEntity>of(com.kskeskin.backrooms.entity.TrainEntity::new, MobCategory.MISC)
+					.sized(3.0F, 3.8F).eyeHeight(2.0F).clientTrackingRange(16).updateInterval(1));
+	public static final EntityType<com.kskeskin.backrooms.entity.HandEntity> HAND = register("hand",
+			EntityType.Builder.<com.kskeskin.backrooms.entity.HandEntity>of(com.kskeskin.backrooms.entity.HandEntity::new, MobCategory.MISC)
+					.sized(0.8F, 2.5F).eyeHeight(2.0F).clientTrackingRange(8).updateInterval(1));
+	/** Client-only figures (hallucinations, scare figures); never spawned by the server. */
+	public static final EntityType<com.kskeskin.backrooms.entity.ApparitionEntity> APPARITION = register("apparition",
+			EntityType.Builder.<com.kskeskin.backrooms.entity.ApparitionEntity>of(com.kskeskin.backrooms.entity.ApparitionEntity::new, MobCategory.MISC)
+					.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(4));
+
+	private static <T extends net.minecraft.world.entity.Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BackroomsMod.id(name));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.noLootTable().build(key));
+	}
+
 	private ModEntities() {
 	}
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(WEEPER, WeeperEntity.createAttributes());
+		FabricDefaultAttributeRegistry.register(WATCHMAN, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
+		FabricDefaultAttributeRegistry.register(RUNNER, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
+		FabricDefaultAttributeRegistry.register(TRAIN, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
+		FabricDefaultAttributeRegistry.register(HAND, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
+		FabricDefaultAttributeRegistry.register(APPARITION, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
 	}
 }

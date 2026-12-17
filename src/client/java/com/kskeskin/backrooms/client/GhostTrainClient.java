@@ -30,6 +30,8 @@ public final class GhostTrainClient {
 	private static GhostTrainPayload train;
 	private static int age;
 	private static TrainSound sound;
+	/** Some ghost trains (about one in three) have a pale face in the front window, seen in the last moments. */
+	private static boolean face;
 
 	private GhostTrainClient() {
 	}
@@ -40,6 +42,7 @@ public final class GhostTrainClient {
 		if (sound != null) client.getSoundManager().stop(sound);
 		train = payload;
 		age = 0;
+		face = Math.random() < 0.35;
 		sound = new TrainSound(payload);
 		client.getSoundManager().play(sound);
 	}
@@ -48,9 +51,17 @@ public final class GhostTrainClient {
 		if (train == null) return;
 		if (client.level == null || client.level.dimension() != Backrooms.LEVEL_5) {
 			train = null;
+			ClientScares.trainFace(client.level, null);
 			return;
 		}
 		age++;
+		if (face && age > train.ticks() * 0.55 && age < train.ticks()) {
+			GhostTrainPayload t = train;
+			double r = distance(0.0F);
+			ClientScares.trainFace(client.level, new Vec3(t.x() + 0.5 - t.dirX() * r, Level5Layout.TRACK_Y + 0.2, t.z() + 0.5 - t.dirZ() * r));
+		} else {
+			ClientScares.trainFace(client.level, null);
+		}
 		if (age > train.ticks() + CUT) train = null;
 	}
 

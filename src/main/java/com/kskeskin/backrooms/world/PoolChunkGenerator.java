@@ -59,6 +59,8 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 					.setValue(DoorBlock.HALF, y == PoolLayout.FEET ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
 			case NORTH_SINK, SOUTH_SINK -> ModBlocks.POOL_SINK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
 					cell == PoolLayout.Cell.NORTH_SINK ? Direction.NORTH : Direction.SOUTH);
+			case NORTH_MIRROR, SOUTH_MIRROR -> ModBlocks.MIRROR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
+					cell == PoolLayout.Cell.NORTH_MIRROR ? Direction.NORTH : Direction.SOUTH);
 			case AIR -> Blocks.AIR.defaultBlockState();
 			case WATER -> Blocks.WATER.defaultBlockState();
 			case GLASS -> Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE).defaultBlockState();

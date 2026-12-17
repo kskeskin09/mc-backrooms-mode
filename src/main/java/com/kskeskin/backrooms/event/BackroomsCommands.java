@@ -142,6 +142,22 @@ public final class BackroomsCommands {
 							ctx.getSource().sendSuccess(() -> Component.literal(Pools.report(ctx.getSource().getServer(), 8)), false);
 							return 1;
 						})))
+						.then(Commands.literal("debug").then(Commands.literal("scares").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Scares.report(ctx.getSource().getServer())), false);
+							return 1;
+						})))
+						.then(Commands.literal("debug").then(Commands.literal("scare")
+								.then(Commands.literal("big").executes(ctx -> {
+									String r = Scares.forceBig(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+									ctx.getSource().sendSuccess(() -> Component.literal(r), false);
+									return 1;
+								}))
+								.then(Commands.argument("kind", IntegerArgumentType.integer(-1, 99)).executes(ctx -> {
+									boolean ok = Scares.start(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(),
+											IntegerArgumentType.getInteger(ctx, "kind"));
+									ctx.getSource().sendSuccess(() -> Component.literal(ok ? "SCARE_OK" : "SCARE_NO_ROOM"), false);
+									return 1;
+								}))))
 						.then(Commands.literal("release").executes(ctx -> {
 							ServerPlayer player = ctx.getSource().getPlayerOrException();
 							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN);

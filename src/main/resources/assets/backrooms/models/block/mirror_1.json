@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "backrooms:block/mirror_1",
+    "south": "backrooms:block/pool_tile",
+    "east": "backrooms:block/pool_tile",
+    "west": "backrooms:block/pool_tile",
+    "up": "backrooms:block/pool_tile",
+    "down": "backrooms:block/pool_tile",
+    "particle": "backrooms:block/pool_tile"
+  }
+}

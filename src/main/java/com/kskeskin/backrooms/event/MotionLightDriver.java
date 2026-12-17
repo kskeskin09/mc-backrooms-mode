@@ -38,9 +38,9 @@ final class MotionLightDriver {
 	/** 5 seconds. */
 	static final int OFF_DELAY = 100;
 	/** Light level of the hidden helper lights beside each lamp (the tube itself is 15). */
-	static final int HELPER_LIGHT = 12;
-	/** Volume 1.5 = heard up to 24 blocks away. */
-	static final float VOLUME = 1.5F;
+	static final int HELPER_LIGHT = 14;   // Kerem 2026-12-17: a bit brighter, the wall sides were too dark
+	/** Volume 2 = heard up to 32 blocks away (Kerem: the click on/off must be heard). */
+	static final float VOLUME = 2.0F;
 
 	/** Lit light -> server tick when it last saw a player. */
 	private static final Map<BlockPos, Integer> LAST_SEEN = new HashMap<>();
@@ -61,8 +61,11 @@ final class MotionLightDriver {
 		RandomSource random = level.getRandom();
 		Set<BlockPos> clicked = new HashSet<>();
 
-		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			if (!Backrooms.isInLevel1(p) || p.isSpectator()) continue;
+		// players, and the Watchman (its lantern makes the sensors see it too: a light coming on by itself is the warning)
+		java.util.List<net.minecraft.world.entity.Entity> seers = new java.util.ArrayList<>();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) if (Backrooms.isInLevel1(p) && !p.isSpectator()) seers.add(p);
+		seers.addAll(Scares.watchmenIn(level));
+		for (net.minecraft.world.entity.Entity p : seers) {
 			Vec3 eye = p.getEyePosition();
 			int px = p.getBlockX(), pz = p.getBlockZ();
 			for (int x = px - RANGE; x <= px + RANGE; x++) {
@@ -111,7 +114,7 @@ final class MotionLightDriver {
 	}
 
 	/** The sensor in the light "sees" the player: nothing solid in between. */
-	private static boolean sees(ServerLevel level, ServerPlayer player, Vec3 eye, BlockPos pos) {
+	private static boolean sees(ServerLevel level, net.minecraft.world.entity.Entity player, Vec3 eye, BlockPos pos) {
 		Vec3 target = new Vec3(pos.getX() + 0.5, pos.getY() - 0.01, pos.getZ() + 0.5);
 		BlockHitResult hit = level.clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(pos);

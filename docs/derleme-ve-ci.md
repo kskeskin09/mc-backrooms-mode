@@ -8,7 +8,7 @@
 | Fabric Loom | 1.19-SNAPSHOT |
 | Fabric API | 0.169.0+26.3 |
 | Java | 25 |
-| Mod sürümü | `gradle.properties` → `version` (0.13.1) |
+| Mod sürümü | `gradle.properties` → `version` (0.14.0) |
 
 `fabric.mod.json` `"minecraft": "~26.3"` der. 26.2/26.4 gibi diğer sürümler ayrı build ister.
 

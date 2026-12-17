@@ -15,15 +15,19 @@ import net.minecraft.resources.Identifier;
 
 import com.kskeskin.backrooms.client.HeadMotion;
 
-/** Asks for the Backrooms motion blur post effect while the view turns fast (see HeadMotion.blur). */
+/** Asks for the Backrooms motion blur post effect while the view turns fast (see HeadMotion.blur), and the Old TV screen. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererBlurMixin {
 	@Shadow @Final private List<Identifier> requestedPostEffects;
 
 	@Inject(method = "update(Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
 	private void backrooms$motionBlur(DeltaTracker deltaTracker, CallbackInfo ci) {
-		requestedPostEffects.removeIf(id -> id.getNamespace().equals("backrooms") && id.getPath().startsWith("motion_blur_"));
+		requestedPostEffects.removeIf(id -> id.getNamespace().equals("backrooms")
+				&& (id.getPath().startsWith("motion_blur_") || id.getPath().startsWith("old_tv_")));
 		Identifier blur = HeadMotion.blur();
 		if (blur != null) requestedPostEffects.add(blur);
+		// the Old TV Camera screen (Kerem): last, over everything
+		Identifier tv = com.kskeskin.backrooms.client.OldTv.effect();
+		if (tv != null) requestedPostEffects.add(tv);
 	}
 }

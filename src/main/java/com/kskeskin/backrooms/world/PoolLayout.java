@@ -13,7 +13,7 @@ public final class PoolLayout {
 
 	public enum Cell {
 		AIR, TILE, MOSAIC, LINE, DRAIN, GRATE, WATER, WHITE, LIGHT, GLASS,
-		NORTH_DOOR, SOUTH_DOOR, NORTH_SINK, SOUTH_SINK, STAIN, DARK
+		NORTH_DOOR, SOUTH_DOOR, NORTH_SINK, SOUTH_SINK, STAIN, DARK, NORTH_MIRROR, SOUTH_MIRROR
 	}
 
 	private PoolLayout() {}
@@ -85,6 +85,8 @@ public final class PoolLayout {
 		if (v == 0 && u == 18 && h <= 2) return far ? Cell.NORTH_DOOR : Cell.SOUTH_DOOR;
 		// Kerem: a small 3-wide opening in the middle wall where the two rooms' pool doors meet
 		if (u == 20 && v >= 1 && v <= 3 && h <= 3) return Cell.AIR;
+		// a mirror over each sink, in the back wall
+		if (v == 10 && h == 2 && u >= 15 && u <= 18) return far ? Cell.NORTH_MIRROR : Cell.SOUTH_MIRROR;
 		if (u == 0 || u == 20 || v == 0 || v == 10) return Cell.TILE;
 		if (u == 13) return v >= 4 && v <= 6 ? Cell.AIR : Cell.TILE;
 		if (u > 13) {
