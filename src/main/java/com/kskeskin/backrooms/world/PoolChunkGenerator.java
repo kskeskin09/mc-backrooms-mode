@@ -78,7 +78,7 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 	public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState, StructureManager structureManager, BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes) {
 		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
 		for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-			for (int y = 0; y <= PoolLayout.FLOOR + 5; y++) {
+			for (int y = 0; y <= PoolLayout.FLOOR + PoolLayout.TOP; y++) {
 				BlockState block = state(bx+x, y, bz+z);
 				if (!block.isAir()) chunk.getSection(chunk.getSectionIndex(y)).setBlockState(x, y & 15, z, block, false);
 			}
@@ -107,7 +107,7 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 
 	@Override
 	public int getBaseHeight(int x, int z, Heightmap.Types heightmapType, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
-		for (int y = PoolLayout.FLOOR + 5; y >= 0; y--) if (!state(x, y, z).isAir()) return y + 1;
+		for (int y = PoolLayout.FLOOR + PoolLayout.TOP; y >= 0; y--) if (!state(x, y, z).isAir()) return y + 1;
 		return 0;
 	}
 

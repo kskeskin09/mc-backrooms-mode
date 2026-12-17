@@ -8,11 +8,11 @@ aynalı odanın lavabolara en yakın kabinine gider. On iki kişiden sonra kabin
 
 ## Yerleşim
 Havuzun her kısa kenarında iki simetrik oda bulunur. Her odada üçer kabin karşılıklı dizilir.
-Kabinlerin içi 3×2 bloktur. Aradaki 3 blok genişliğindeki koridorun ucunda iki blok yüksekliğinde
-pencere vardır. Ara duvarın öbür yanında dört lavabo ve karşılarında köşeden bir blok içeride havuz kapısı bulunur.
+Kabinlerin içi 3×2 bloktur, kabin duvarları 3 blok yüksektir ve üstleri açıktır. Aradaki 3 blok genişliğindeki
+koridorun ucunda tek sütun, 2 blok yüksekliğinde pencere vardır (Kerem, 2026-12-17). Ara duvarın öbür yanında dört lavabo ve karşılarında köşeden bir blok içeride havuz kapısı bulunur.
 
 Havuz 40×80 blok, derinlik 48 blok. Taban çizgileri arasında üç blok vardır. Giderler tabanda ve yan duvarlardadır.
-Suyun etrafında bir blok taşma ızgarası ve beş blok fayans bulunur. Salon dört, soyunma odaları üç blok yüksekliğinde.
+Suyun etrafında bir blok taşma ızgarası ve beş blok fayans bulunur. Salon beş, soyunma odaları dört, kabinler üç blok yüksekliğinde (Kerem, 2026-12-17; `PoolLayout.HALL_H/ROOM_H/CABIN_H`).
 Beyaz tavanlarda floresanlar arasında iki blok boşluk bırakılır.
 
 ## Ortak çıkış

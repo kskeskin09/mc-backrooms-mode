@@ -26,7 +26,7 @@ import java.util.Random;
  * ledge (granite, iron railing, a step at each end) with the door in the wall behind it (offsets -6 / -5, wall -7).
  * Heights: stone y0-1, gravel y2, rails/sleepers y3 (where you walk), ledge block y3. Air above the gravel:
  * 8 high in the middle, stepping down to 7 and 6 towards the walls (granite stairs make the steps an arch).
- * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls on the 4th block above the floor (y6), every
+ * Wall lamps (caged bulkhead lamps, dim reddish light) on both walls on the 4th block above where you walk (y7), every
  * {@link #LAMP_STEP} blocks per wall, staggered, so there is one every 5 blocks along the tunnel.
  *
  * <h2>Exits</h2>
@@ -47,8 +47,8 @@ public final class Level5Layout {
 	public static final int TRACK_Y = 3;
 	/** Standing on the ledge: feet at y4. */
 	public static final int LEDGE_WALK_Y = 4;
-	/** Kerem: the lamps sit on the 4th block above the floor (floor = gravel at y2). */
-	public static final int LAMP_Y = 6;
+	/** Kerem (2026-12-17): the lamps sit on the 4th block above where you walk (sleepers/rails at y3 -> y4 is the 1st). */
+	public static final int LAMP_Y = 7;
 	public static final int TOP = 15;
 	public static final int LAMP_STEP = 10;
 	/** Air above the gravel by |offset| 0..5. */
@@ -552,7 +552,7 @@ public final class Level5Layout {
 					col[TRACK_Y] = cell(STEP, along < 0 ? alongDir : (alongDir + 2) % 4);
 				}
 				// over the arrival door: one wall lamp (above the heads of the players standing there)
-				if (e.arrival() && d == -1 && along == 0) col[LEDGE_WALK_Y + 2] = cell(LAMP, (into + 2) % 4);
+				if (e.arrival() && d == -1 && along == 0) col[LEDGE_WALK_Y + 3] = cell(LAMP, (into + 2) % 4);
 				continue;
 			}
 			// the gravel strip next to the widening: no roof step there, the roof runs on flat over the ledge

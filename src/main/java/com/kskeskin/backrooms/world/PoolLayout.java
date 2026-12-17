@@ -6,6 +6,10 @@ import java.util.Random;
 public final class PoolLayout {
 	public static final int WIDTH = 40, LENGTH = 80, DEPTH = 48, LANE = 3, DECK = 6;
 	public static final int FLOOR = DEPTH + 1, FEET = FLOOR + 1, HEIGHT = ((FEET + 20) / 16) * 16;
+	/** Kerem: air height of the pool hall, the changing rooms and the cabins (cabins are open at the top). */
+	public static final int HALL_H = 5, ROOM_H = 4, CABIN_H = 3;
+	/** Highest block above FLOOR that is ever filled (the hall ceiling). */
+	public static final int TOP = HALL_H + 1;
 
 	public enum Cell {
 		AIR, TILE, MOSAIC, LINE, DRAIN, GRATE, WATER, WHITE, LIGHT, GLASS,
@@ -46,7 +50,7 @@ public final class PoolLayout {
 
 	private static Cell plan(int x, int y, int z) {
 		int h = y - FLOOR;
-		if (x < -DECK-1 || x > WIDTH+DECK || h > 5 || y < 0) return Cell.AIR;
+		if (x < -DECK-1 || x > WIDTH+DECK || h > TOP || y < 0) return Cell.AIR;
 		int dx = Math.max(-x, x-WIDTH+1), dz = Math.max(-z, z-LENGTH+1);
 		int edge = Math.max(dx, dz);
 		if (h < 0) {
@@ -62,7 +66,7 @@ public final class PoolLayout {
 		if (dz <= DECK) {
 			if (h == 0) return edge <= 0 ? Cell.WATER : edge == 1 ? Cell.GRATE : Cell.TILE;
 			if (dx > DECK) return Cell.TILE;
-			if (h == 5) {
+			if (h == HALL_H + 1) {
 				int fromX = Math.min(x+DECK, WIDTH+DECK-1-x);
 				int fromZ = Math.min(z+DECK, LENGTH+DECK-1-z);
 				return fromX%3 == 1 && fromZ%3 == 1 ? Cell.LIGHT : Cell.WHITE;
@@ -74,9 +78,10 @@ public final class PoolLayout {
 		if (v > 10) return Cell.AIR;
 		if (u < 0) return v == 0 ? Cell.TILE : Cell.AIR;
 		if (h == 0) return Cell.TILE;
-		if (h == 5) return v == 0 ? Cell.TILE : Cell.AIR;
-		if (h == 4) return u%3 == 2 && v%3 == 2 ? Cell.LIGHT : Cell.WHITE;
-		if (u == 0 && v >= 4 && v <= 6 && h >= 2) return Cell.GLASS;
+		if (h > ROOM_H + 1) return v == 0 ? Cell.TILE : Cell.AIR;
+		if (h == ROOM_H + 1) return v == 0 ? Cell.TILE : u%3 == 2 && v%3 == 2 ? Cell.LIGHT : Cell.WHITE;
+		// Kerem: one column of window, 2 high, at the end of the corridor
+		if (u == 0 && v == 5 && (h == 2 || h == 3)) return Cell.GLASS;
 		if (v == 0 && u == 18 && h <= 2) return far ? Cell.NORTH_DOOR : Cell.SOUTH_DOOR;
 		if (u == 0 || u == 20 || v == 0 || v == 10) return Cell.TILE;
 		if (u == 13) return v >= 4 && v <= 6 ? Cell.AIR : Cell.TILE;
@@ -85,6 +90,8 @@ public final class PoolLayout {
 			return Cell.AIR;
 		}
 		if (v >= 4 && v <= 6) return Cell.AIR;
+		// the cabins stay 3 high, open above
+		if (h > CABIN_H) return Cell.AIR;
 		if (v == 3 || v == 7) {
 			if (u%4 == 2 && h <= 2) return (v == 3) == far ? Cell.NORTH_DOOR : Cell.SOUTH_DOOR;
 			return Cell.TILE;

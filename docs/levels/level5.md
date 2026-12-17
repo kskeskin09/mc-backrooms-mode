@@ -11,7 +11,7 @@
   Yükseklik ortadan kenara 8/8/8/7/6.
 - Kapı yerlerinde çıkıntı tarafı ~4 blok öncesinden 2 genişler (WIDEN); çıkıntı granit, demir parmaklık korkuluk, iki ucunda basamak.
 - **Lambalar:** kafesli bulkhead lamba (`MetroLampBlock`, Kerem'in fotoğrafı: oval siyah taban, nervürlü cam, siyah kafes),
-  iki duvarda her 10 blokta zikzak, zeminden 4. blokta (y6; Kerem 2026-12-14). Loş kırmızımsı: boyut ışık tonu `minecraft:visual/block_light_tint`
+  iki duvarda her 10 blokta zikzak, yürünen raylardan (y3) sayınca 4. blokta (y7; Kerem 2026-12-17, önce y6'daydı ve 3. blok gibi görünüyordu). Giriş kapısının üstündeki lamba da y7. Loş kırmızımsı: boyut ışık tonu `minecraft:visual/block_light_tint`
   (#ff4a30; el feneri ışığını da tonlar). Işık raylara kadar ulaşır (13 + ray üstünde hafif dolgu).
 - Kirli beyaz sis (#8a857b, 1..30).
 

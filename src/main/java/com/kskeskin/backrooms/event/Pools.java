@@ -152,7 +152,7 @@ public final class Pools {
 		boolean ok = level.getBlockState(new BlockPos(20, y, 40)).is(Blocks.WATER)
 				&& level.getBlockState(new BlockPos(-1, y, 40)).is(ModBlocks.POOL_GRATE)
 				&& level.getBlockState(new BlockPos(4, y-PoolLayout.DEPTH, 5)).is(ModBlocks.POOL_DRAIN)
-				&& level.getBlockState(new BlockPos(1, y+5, 1)).is(number == 7 ? ModBlocks.POOL_LAMP : ModBlocks.POOL_RED_LAMP);
+				&& level.getBlockState(new BlockPos(1, y+PoolLayout.TOP, 1)).is(number == 7 ? ModBlocks.POOL_LAMP : ModBlocks.POOL_RED_LAMP);
 		for (int i = 0; i < 12; i++) for (boolean far : new boolean[]{false,true}) {
 			Cabin cabin = PoolLayout.cabin(far, i);
 			ok &= level.getBlockState(door(cabin)).is(Blocks.BIRCH_DOOR)
