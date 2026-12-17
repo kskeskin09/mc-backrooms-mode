@@ -25,3 +25,6 @@ Dikey: y0–1 halı, y2–5 hava/duvar (kapı aralıkları y2–4), y6 tavan/lam
 - **Çıkış:** koyu meşe görünümlü çıkış kapısı (`ExitDoorBlock`), ~her 3 bölgede 1, varış bölgesinin 3x3 çevresinde yok.
   Beyaz odaya açılır (oda mühürlü bir labirent hücresinde gizli, dışarıdan duvar gibi görünür — `WhiteRoomShellBlock`).
   Kerem'in hedefi: 10–15 dk keşifte bir kapı. Geçiş: [../cikislar-ve-gecisler.md](../cikislar-ve-gecisler.md).
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

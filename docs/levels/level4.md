@@ -42,3 +42,6 @@ PA gongu + anlaşılmaz boğuk anons; ilki 40–90 sn sonra, sonra her 1.5–3.5
   Doğru kod: tuş takımı kalıcı yeşil yanar, kapı açılabilir. Yanlış: 1 sn kırmızı yanıp söner, yazılan silinir.
 - Arkada 1 blok sahanlık, aydınlık 3x3 sütun etrafında 30 basamak aşağı dönen merdiven (sütunda alttan 4 yukarıda tek ışık);
   alt sahanlığın hemen yanında kırmızı yangın kapısı. Oda yok. Aynı x/n + kilit kuralları → Level 5.
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

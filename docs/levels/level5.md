@@ -37,3 +37,6 @@ Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../va
 - Tek aydınlatma, 8. sırada karşılıklı iki kırmızı metro lambası. Zeminin üstündeki ilk blok 1 sayılır, lambalar 3. blokta (y6).
 - Herkes içeri girdiğinde giriş kapanıp kilitlenir. Beş iç kapı da açılabilir. Her biri [Level 7](level7.md) girişindeki bir kabine götürür.
 - Test için Level 5'te `/backrooms exit` kullan. Yeni düzen yeni üretilen chunk'larda geçerlidir.
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

@@ -38,3 +38,32 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
   üzereyken) ışık ve ses 4 tick içinde **bir anda yok olur**. Toplam ~8 sn. Zarar vermez.
 - Ayrıca ara sıra uzaklarda tren/ray uğultusu (`DistantTrains`), her seferinde başka yönden.
 - Test: `/backrooms debug train`.
+
+## Korkular ve kovalamacalar (0.14.0, Kerem'in planı)
+Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/Ms1vbuXqzEU9KjcB17vf4H
+- **Yönetici:** `event/Scares` her oyuncu için iki saat tutar: küçük korkular (~95 sn tam akılda, ~40 sn sıfır akılda) ve
+  büyük olay (~330/190 sn). Yalnız gezen oyuncuya %25 daha sık. Levele girince ilk 60 sn küçük, 120 sn büyük yok.
+  Aynı levelde iki kovalamaca arası en az 170 sn. Gerçekleşen her korku akıl sağlığı düşürür (`scare/Scare.sanityCost`).
+- **İstemci tarafı:** çoğu korku sadece o oyuncunun ekranında olur (`client/ClientScares`), bloklar sadece onun
+  istemcisinde değişir ve geri konur; bitince sunucuya `ScareDonePayload` gider, akıl sağlığı orada düşer.
+- **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Akıl %50 altında: görüş kenarında bakınca
+  kaybolan figür, arkada ayak sesleri, sahte "<oyuncu> bir çıkış buldu".
+- **L0:** sönen koridor (uğultu kesilir, lambalar uzaktan sana doğru söner, sadece üstündekiler kalınca karanlıkta bir şey
+  koşar, sonra hepsi yanar; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
+- **L1: Bekçi** (`WatchmanEntity`): siyah giyimli, fötr şapkalı, elinde eski fener; yürür, görünce koşar, yakalarsa
+  öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, sütun arkasına saklan. Hareket sensörlü ışıklar onu da görür.
+  Feneri gerçek ışık verir. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
+- **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
+- **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
+- **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 4 vagonlu tren
+  25 blok/sn geçer, raydakini öldürür (eski anonslar da duruyor). Küçük: karşı perondaki bankta oturan, ikinci bakışta
+  ya da yaklaşınca kaybolan figür.
+- **L5: Koşan** (`RunnerEntity`): sisin içinden rayın ortasından koşar, arkasındaki lambalar söner. Merkez çizgisinden
+  2.2 bloktan yakındaysan ölürsün: kenar ray/çakıl, çıkıntı ya da STAFF kapı girintisi güvenli (yorum, Kerem'e söylendi).
+  Küçük: uzak lamba kırmızıdan beyaza parlayıp söner; raylar deprem gibi sarsılır; hayalet trenin camında bazen yüz.
+- **L7:** kabin kapısı 1 sn içinde birkaç kez açılıp kapanır; salonda lambalar sırayla söner ve hemen yanar; lavabo
+  aynasında arkanda beyaz önlüklü biri. Jumpscare.
+- **L8: El** (`HandEntity`): kanın 3 blok yakınındaysan kandan bir el çıkar; ~1.5 sn içinde 5 blok uzaklaşırsan kurtulursun,
+  yoksa dibe çekilirsin. Kanın altında vanilla boğulma süresinde (~15 sn) can biter, yukarı yüzmek sudan yavaştır.
+  Küçük: kan lekeleri yayılır, kabarcıklar, aynada kanlı figür.
+- Sesler: `tools/make_scare_sounds.py` (anons sesi ffmpeg flite ile), dokular: `tools/make_scare_textures.py`.

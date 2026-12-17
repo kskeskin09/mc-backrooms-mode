@@ -25,3 +25,7 @@
   sağda 2 geniş 5 basamak **yukarı**, üstte 3x4 alan (zemin y6, tavan y12), solda kapı. Kodda üst kısımlar hâlâ
   `ST_BOTTOM`/`bottomDoor` diye geçiyor.
 - Son oyuncu geçince garaj kapısı sessizce kapanıp kilitlenir, sonra üst kapı açılır → Level 2 (`Level2.arrive`).
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).
+- Işıklar (0.14.0): yardımcı ışık 14, açma/kapama sesleri daha yüksek (duvar kenarları karanlıktı). Araba yok; Bekçi'den sütun arkasına saklanılır.

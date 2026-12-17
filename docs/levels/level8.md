@@ -6,3 +6,6 @@ yer yer kan lekeleri vardır. Havuzdaki sıvı yüzülebilen sudur. Koyu kırmı
 kan görünümü verir. Su şırıltısı burada durur.
 
 Sonraki çıkış henüz belirlenmedi. Doğrudan test için /backrooms level8 kullanılır.
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

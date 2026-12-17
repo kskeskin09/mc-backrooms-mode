@@ -25,3 +25,6 @@ grup [Level 8](level8.md) içindeki aynı kabine geçer.
 Tek oyuncuda /backrooms level7 ve /backrooms exit ile kapının önüne git. İçeri gir ve geçişi kontrol et.
 Çok oyuncuda aynı kapıyı tekrar kullanarak kabin atamasını dene. Bir oyuncu dışarıda beklerken
 sesin artıp azaldığını, son kişi girince kapının kapandığını ve grubun birlikte geçtiğini doğrula.
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

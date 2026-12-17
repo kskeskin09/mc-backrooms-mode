@@ -30,3 +30,6 @@ yaklaştıkça yüksek ve doğru yönden. Altyazı "Siren sesi". Merdiven odası
 - Varışın ±40 (80x80, toroidal) karesinde çıkış yok (`Level2City.NO_EXIT_RADIUS`).
 - Girişin arka duvarında yangın kapısı → duvarlı/çatılı 2x2 spiral (9 basamak) → girişin altında 3x3 bodrum → alt yangın kapısı → Level 3.
 - Çıkışı seçmek ve "bir çıkış buldu" mesajı ilk kapı açılınca olur.
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

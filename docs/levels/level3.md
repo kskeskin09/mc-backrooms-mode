@@ -36,3 +36,6 @@ Ayrıntı ve **yakalama kuralı (v0.12.1)**: [../varliklar.md](../varliklar.md).
 - Arkasında düz 3 geniş koridor (derinlik 12), sığınak duvarları, tavanın tamamı beyaz ışık. İçeride dış sesler/siren/uğultu/sis kesik;
   siren burada **kesik kalır**. Ağlayan giremez.
 - x/n, kapı kilitlenir, ikinci kapı gri **STAFF** kapısı ("STAFF" plakalı, krem kulplu; `tools/make_staff_door.py`) → Level 4.
+
+## Korkular (0.14.0)
+Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

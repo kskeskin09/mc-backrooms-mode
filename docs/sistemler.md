@@ -60,3 +60,11 @@ Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...
 
 ## Havuz geçişi
 [Level 7](levels/level7.md) çıkışında su şırıltısı tüm oyunculara aynı şiddette ulaşır. Ses içerideki oyuncu oranıyla artar. [Level 8](levels/level8.md) başladığında kesilir.
+
+## Ayarlar, sesli sohbet, Eski TV (0.14.0)
+- Duraklatma menüsünün sol üstünde **Backrooms Ayarları** düğmesi (`client/config`); ayarlar `config/backrooms.json`'da.
+- **Sesli sohbet** (`client/voice/VoiceChat`, sunucu `event/Voice`): V'ye basılı tut ya da V ile aç/kapa (tuş
+  değiştirilebilir). 16 kHz mono, μ-law, sunucu 48 blok içindekilere iletir; ses uzaklıkla azalır, sağ/sol yönlü.
+  Konuşanın akıl sağlığı düşükse ses cızırtılı/bozuk gelir. Ölüler konuşamaz (mikrofon kapanır). Mikrofon ve ses düzeyi ayarlı.
+- **Eski TV Kamerası** ekranı (`client/OldTv`, `shaders/post/old_tv.fsh`, `post_effect/old_tv_0..3`): ekranı dolduran
+  kavisli CRT görüntüsü, düşük çözünürlük, tarama çizgileri, renk kayması; akıl azaldıkça cızırtı/yırtılma artar.
