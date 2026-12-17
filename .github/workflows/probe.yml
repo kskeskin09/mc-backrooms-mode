@@ -1,0 +1,40 @@
+name: probe
+on:
+  push:
+    branches: ['claude/project-thread-d4vsay']
+    paths: ['.github/probe.txt', '.github/workflows/probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew
+      - name: sources
+        run: ./gradlew genSources --stacktrace || (sleep 30 && ./gradlew genSources --stacktrace)
+      - name: print
+        run: |
+          mkdir -p /tmp/src /tmp/jar /tmp/fapi
+          find ~/.gradle .gradle -name "*sources*.jar" 2>/dev/null | grep -i minecraft | head -5
+          for j in $(find ~/.gradle .gradle -name "*sources*.jar" 2>/dev/null | grep -i minecraft); do unzip -qo "$j" -d /tmp/src; done
+          for j in $(find ~/.gradle .gradle -name "minecraft-*.jar" 2>/dev/null | grep -iv sources | grep -i client); do unzip -qo "$j" 'assets/*' -d /tmp/jar 2>/dev/null; done
+          for j in $(find ~/.gradle -name "fabric-*.jar" 2>/dev/null | grep -v sources); do unzip -qo "$j" -d /tmp/fapi 2>/dev/null; done
+          for j in $(find ~/.gradle -name "fabric-*sources*.jar" 2>/dev/null); do unzip -qo "$j" -d /tmp/fapisrc 2>/dev/null; done
+          ls /tmp/src | head
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            echo "=================== $line"
+            case "$line" in
+              find:*) (cd /tmp/src; find . -path "*${line#find:}*" | head -40);;
+              asset:*) find /tmp/jar -path "*${line#asset:}*" | head -20 | while read f; do echo "--- $f"; head -c 6000 "$f"; echo; done;;
+              assetls:*) find /tmp/jar -path "*${line#assetls:}*" | head -80;;
+              fapi:*) find /tmp/fapisrc /tmp/fapi -path "*${line#fapi:}*" | head -20;;
+              fapisrc:*) f=$(find /tmp/fapisrc -path "*${line#fapisrc:}*" | head -1); cat "$f";;
+              grep:*) (cd /tmp/src; grep -rn "${line#grep:}" . | head -40);;
+              *) f=$(find /tmp/src -path "*/$line.java" | head -1); cat "$f";;
+            esac
+          done < .github/probe.txt

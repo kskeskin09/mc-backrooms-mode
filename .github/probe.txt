@@ -1,0 +1,26 @@
+find:client/KeyMapping
+net/minecraft/client/KeyMapping
+fapi:KeyBinding
+fapi:KeyMapping
+fapi:ScreenEvents
+fapisrc:screen/v1/Screens.java
+net/minecraft/client/gui/screens/options/OptionsSubScreen
+net/minecraft/client/gui/components/CycleButton
+net/minecraft/client/gui/components/AbstractSliderButton
+net/minecraft/client/gui/components/Button
+assetls:shaders/post
+asset:shaders/post/blur.fsh
+asset:shaders/post/box_blur.fsh
+asset:shaders/core/screenquad.vsh
+asset:post_effect/creeper.json
+asset:shaders/post/color_convolve.fsh
+asset:post_effect/spider.json
+net/minecraft/client/renderer/PostChain
+net/minecraft/client/renderer/entity/LivingEntityRenderer
+net/minecraft/client/renderer/entity/state/LivingEntityRenderState
+net/minecraft/world/entity/Display
+grep:class BlockDisplay
+net/minecraft/client/renderer/entity/MinecartRenderer
+net/minecraft/client/renderer/entity/state/EntityRenderState
+net/minecraft/client/gui/GuiGraphicsExtractor
+net/minecraft/client/Options
