@@ -1,28 +1,24 @@
-javap:net/fabricmc/fabric/api/client/keymapping/v1/KeyMappingHelper
-javap:net/fabricmc/fabric/api/client/screen/v1/Screens
-javap:net/fabricmc/fabric/api/client/screen/v1/ScreenEvents
-javap:net/fabricmc/fabric/api/client/screen/v1/ScreenEvents$AfterInit
-grep:public KeyMapping(
-grep:record Category
-grep:class Category
-net/minecraft/client/gui/screens/PauseScreen
-net/minecraft/client/gui/components/CycleButton
-net/minecraft/client/gui/components/AbstractSliderButton
-grep:public static Button.Builder builder
-grep:addEntity(
-grep:requestedPostEffects
-grep:getGameTime\|GameTime
-assetls:shaders/post/
-assetls:shaders/include/
-assetls:post_effect/
-asset:shaders/include/globals.glsl
-asset:shaders/post/box_blur.fsh
-asset:shaders/core/screenquad.vsh
-asset:post_effect/creeper.json
-asset:shaders/post/color_convolve.fsh
-net/minecraft/client/renderer/entity/MobRenderer
-net/minecraft/client/renderer/entity/state/LivingEntityRenderState
-net/minecraft/client/renderer/entity/state/EntityRenderState
-grep:class EntityModel
-net/minecraft/client/model/EntityModel
-grep:interface ModelLayerLocation\|record ModelLayerLocation\|class ModelLayerLocation
+net/minecraft/client/renderer/entity/state/HumanoidRenderState
+grep:public HumanoidMobRenderer(
+grep:public boolean shouldRender(
+grep:public void removeEntity(
+grep:public void setId(
+grep:public void blit(
+grep:public void text(\|public void drawString(\|public int drawString(\|public void centeredText(\|public void drawCenteredString(
+grep:GUI_TEXTURED =
+grep:public void setOpen(
+grep:public boolean isUnderWater\|public boolean isEyeInFluid
+grep:public int getAirSupply\|public void setAirSupply
+grep:getSoundSourceVolume\|getFinalSoundSourceVolume
+grep:public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX
+grep:protected void extractBackground\|public void extractBackground
+grep:public boolean moveTo(final double
+grep:public PlayerTeam\|public boolean isPassenger;
+grep:public static SimpleSoundInstance forUI(
+grep:public SimpleSoundInstance(
+grep:public boolean setBlock(final BlockPos pos, final BlockState state, final int flags
+grep:class ClientLevel
+grep:public void playLocalSound(
+grep:public void addParticle(
+net/minecraft/client/renderer/entity/HumanoidMobRenderer
+net/minecraft/client/renderer/entity/LivingEntityRenderer
