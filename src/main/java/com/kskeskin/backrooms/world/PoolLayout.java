@@ -83,6 +83,8 @@ public final class PoolLayout {
 		// Kerem: one column of window, 2 high, at the end of the corridor
 		if (u == 0 && v == 5 && (h == 2 || h == 3)) return Cell.GLASS;
 		if (v == 0 && u == 18 && h <= 2) return far ? Cell.NORTH_DOOR : Cell.SOUTH_DOOR;
+		// Kerem: a small 3-wide opening in the middle wall where the two rooms' pool doors meet
+		if (u == 20 && v >= 1 && v <= 3 && h <= 3) return Cell.AIR;
 		if (u == 0 || u == 20 || v == 0 || v == 10) return Cell.TILE;
 		if (u == 13) return v >= 4 && v <= 6 ? Cell.AIR : Cell.TILE;
 		if (u > 13) {
