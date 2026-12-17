@@ -36,6 +36,7 @@ jobs:
               fapi:*) find /tmp/fapisrc /tmp/fapi -path "*${line#fapi:}*" | head -20;;
               fapisrc:*) f=$(find /tmp/fapisrc -path "*${line#fapisrc:}*" | head -1); cat "$f";;
               javap:*) for j in $(find ~/.gradle -name "fabric-*.jar" | grep -v sources); do unzip -l "$j" | grep -q "${line#javap:}.class" && javap -cp "$j" "$(echo ${line#javap:} | tr / .)"; done;;
+              range:*) spec=${line#range:}; f=$(find /tmp/src -path "*/${spec%%@*}.java" | head -1); sed -n "${spec##*@}p" "$f";;
               grep:*) (cd /tmp/src; grep -rn "${line#grep:}" . | head -40);;
               *) f=$(find /tmp/src -path "*/$line.java" | head -1); cat "$f";;
             esac

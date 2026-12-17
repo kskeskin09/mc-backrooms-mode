@@ -1,24 +1,8 @@
-net/minecraft/client/renderer/entity/state/HumanoidRenderState
-grep:public HumanoidMobRenderer(
-grep:public boolean shouldRender(
-grep:public void removeEntity(
-grep:public void setId(
-grep:public void blit(
-grep:public void text(\|public void drawString(\|public int drawString(\|public void centeredText(\|public void drawCenteredString(
-grep:GUI_TEXTURED =
-grep:public void setOpen(
-grep:public boolean isUnderWater\|public boolean isEyeInFluid
-grep:public int getAirSupply\|public void setAirSupply
-grep:getSoundSourceVolume\|getFinalSoundSourceVolume
-grep:public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX
-grep:protected void extractBackground\|public void extractBackground
-grep:public boolean moveTo(final double
-grep:public PlayerTeam\|public boolean isPassenger;
-grep:public static SimpleSoundInstance forUI(
-grep:public SimpleSoundInstance(
-grep:public boolean setBlock(final BlockPos pos, final BlockState state, final int flags
-grep:class ClientLevel
-grep:public void playLocalSound(
-grep:public void addParticle(
-net/minecraft/client/renderer/entity/HumanoidMobRenderer
-net/minecraft/client/renderer/entity/LivingEntityRenderer
+grep:public static KeyMapping.Category register\|Category register(
+grep:public EntityBoundSoundInstance(
+grep:public void update(final float
+grep:BUBBLE_POP\b.*=\|public static final SimpleParticleType BUBBLE\b\|SPLASH =\|FALLING_DRIPSTONE_WATER =\|ASH =\|SMOKE =
+grep:public void onClose()
+grep:public static void setScreen\|public void setScreen(
+range:net/minecraft/client/gui/GuiGraphicsExtractor@300,420
+range:net/minecraft/client/gui/screens/Screen@1,140
