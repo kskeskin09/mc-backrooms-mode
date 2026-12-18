@@ -29,7 +29,7 @@ public class WatchmanEntity extends BackroomsCreature {
 	/** How far it sees a standing / a crouching player, and the half angle of its view (degrees). */
 	public static final double SIGHT = 30.0, SIGHT_CROUCHING = 12.0, VIEW_HALF_ANGLE = 70.0;
 	/** Right next to it, it notices you whatever you do. */
-	public static final double FEEL = 3.0;
+	public static final double FEEL = 4.5;
 	public static final double CATCH_RANGE = 1.3;
 	/** Ticks out of sight before it gives up the chase. */
 	public static final int LOSE_TICKS = 120;
@@ -42,6 +42,11 @@ public class WatchmanEntity extends BackroomsCreature {
 	private int lostTicks;
 	private int creakTimer;
 	private int repath;
+	private int growlTimer;
+	/** Players' positions at the last listen, to tell walking from running. */
+	private final java.util.Map<java.util.UUID, Vec3> lastPos = new java.util.HashMap<>();
+	/** Kerem (2026-12-18): it hears. Running ~18 blocks, walking ~7, talking ~24; crouching is silent. */
+	public static final double HEAR_RUN = 18.0, HEAR_WALK = 7.0, HEAR_VOICE = 24.0;
 	/** Ticks it has been around (the level code sends it away after a while). */
 	public int age;
 
@@ -86,6 +91,33 @@ public class WatchmanEntity extends BackroomsCreature {
 				seen = p;
 			}
 		}
+		// it hears: close by it turns on you; farther it comes to look where the noise was
+		if (seen == null && target == null && level.getGameTime() % 5 == 0) {
+			ServerPlayer heard = null;
+			double hd = Double.MAX_VALUE;
+			for (ServerPlayer p : level.players()) {
+				Vec3 was = lastPos.put(p.getUUID(), p.position());
+				if (!huntable(p, level) || Stairwell.isInside(p)) continue;
+				double d = p.distanceTo(this);
+				double speed = was == null ? 0.0 : p.position().subtract(was).horizontalDistance() / 5.0;
+				boolean loud = com.kskeskin.backrooms.event.Voice.talking(p, 10) && d < HEAR_VOICE
+						|| !p.isCrouching() && speed > 0.2 && d < HEAR_RUN
+						|| !p.isCrouching() && speed > 0.05 && d < HEAR_WALK;
+				if (loud && d < hd) {
+					hd = d;
+					heard = p;
+				}
+			}
+			if (heard != null) {
+				if (hd < 5.0) {
+					seen = heard;
+				} else {
+					getNavigation().moveTo(heard.getX(), heard.getY(), heard.getZ(), WALK * 1.5);
+					getLookControl().setLookAt(heard, 30.0F, 30.0F);
+					repath = 0;
+				}
+			}
+		}
 		if (seen != null) {
 			if (target == null) {
 				// it has seen you: the sting, for everybody around
@@ -102,6 +134,10 @@ public class WatchmanEntity extends BackroomsCreature {
 			}
 		}
 		entityData.set(RUNNING, target != null);
+		if (target != null && ++growlTimer >= 60) {
+			growlTimer = 0;
+			level.playSound(null, getX(), getY() + 1.5, getZ(), ModSounds.WATCHMAN_SPOT, SoundSource.HOSTILE, 1.2F, 0.8F + random.nextFloat() * 0.2F);
+		}
 
 		if (target != null) {
 			if (--repath <= 0) {
@@ -144,7 +180,7 @@ public class WatchmanEntity extends BackroomsCreature {
 	public boolean sees(ServerLevel level, ServerPlayer p, double distance) {
 		if (distance > (p.isCrouching() ? SIGHT_CROUCHING : SIGHT)) return false;
 		if (distance > FEEL) {
-			Vec3 look = Vec3.directionFromRotation(0.0F, getYHeadRot());
+			Vec3 look = Vec3.directionFromRotation(0.0F, getYRot());
 			Vec3 to = p.position().subtract(position()).multiply(1, 0, 1).normalize();
 			double cos = look.x * to.x + look.z * to.z;
 			if (cos < Math.cos(Math.toRadians(VIEW_HALF_ANGLE))) return false;

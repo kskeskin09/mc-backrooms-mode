@@ -7,7 +7,7 @@
   running_steps     - Level 0: something running on the wet carpet in the dark
   running_loop      - Level 0: the same as a seamless loop (dark corridor: speed and loudness follow the dark)
   car_alarm         - Level 1: a car alarm far off in the garage (3-4 s)
-  watchman_spot     - Level 1: the Watchman sees you (a stab and the lantern rattling)
+  watchman_spot     - Level 1: the Watchman's growl (when it sees you, and during the chase)
   lantern_creak     - Level 1: the lantern's handle creaking
   runner_rush       - Level 5: the runner: fast bare feet on the sleepers, rasping breath
   rail_rumble       - Level 5: the ground shakes, the rails ring
@@ -217,17 +217,21 @@ def car_alarm():
 
 
 def watchman_spot():
-    rng = np.random.default_rng(60)
-    dur = 1.8
+    """Kerem (2026-12-18): not a music sting, a low, wet, rattling growl from a throat."""
+    rng = np.random.default_rng(61)
+    dur = 2.0
     t = t_axis(dur)
-    stab = sum(((2 * np.pi * f * t) / np.pi % 2 - 1) for f in (233, 247, 349, 370)) / 4
-    stab = band(stab, 150, 5000) * np.exp(-t * 2.5) * env(len(t), 0.004, 0.2)
-    rattle = np.zeros(len(t))
-    for _ in range(14):
-        at = 0.05 + 0.6 * rng.random()
-        ln = int(0.03 * SR)
-        rattle[int(at * SR):int(at * SR) + ln] += np.sin(2 * np.pi * (2800 + 1500 * rng.random()) * np.arange(ln) / SR) * np.exp(-np.arange(ln) / SR * 120)
-    return stab + rattle * 0.5
+    f0 = 62 + 10 * np.sin(2 * np.pi * 0.7 * t) + 6 * rng.normal(0, 1, len(t)).cumsum() / SR * 3
+    phase = 2 * np.pi * np.cumsum(f0) / SR
+    pulses = np.maximum(0, np.sin(phase)) ** 6           # glottal pulses: a creaky, fry-like voice
+    rattle = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 23 * t + 3 * np.sin(2 * np.pi * 3 * t)))
+    breath = band(rng.normal(0, 1, len(t)), 200, 1800) * 0.35
+    src = pulses * rattle + breath
+    # throat formants (dark vowel)
+    v = band(src, 70, 420) * 1.0 + band(src, 500, 900) * 0.45 + band(src, 1900, 2600) * 0.12
+    v = np.tanh(2.5 * v / (np.max(np.abs(v)) + 1e-9))
+    shape = np.minimum(1, t / 0.25) * np.minimum(1, (dur - t) / 0.5) * (0.8 + 0.2 * np.sin(2 * np.pi * 1.3 * t))
+    return reverb(v * shape, rng, rt=1.2, wet=0.3, length=1.5, tone=2500, pre=0.01)
 
 
 def lantern_creak():

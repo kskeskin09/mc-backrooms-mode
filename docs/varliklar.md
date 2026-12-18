@@ -53,7 +53,9 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   0.3 sn yüz (siyah maskeli, parlayan gözlü, tilki-tavşan kulaklı, kırık altın dişli; ekranın yanları açık); ışıklar yanınca koşu
   biter; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
 - **L1: Bekçi** (`WatchmanEntity`): siyah giyimli, fötr şapkalı, elinde eski fener; yürür, görünce koşar, yakalarsa
-  öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, sütun arkasına saklan. Hareket sensörlü ışıklar onu da görür.
+  öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, 4.5 bloğa kadar her yönden fark eder, sütun arkasına saklan.
+  Duyar (Kerem 2026-12-18): koşarken 18, yürürken 7, sesli sohbette konuşurken 24 blok; eğilmek sessiz. 5 bloktan yakında
+  duyarsa kovalar, uzaktaysa sesin geldiği yere bakmaya gider. Sesi müzik değil, hırıltı (kovalarken arada bir). Hareket sensörlü ışıklar onu da görür.
   Feneri gerçek ışık verir. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
 - **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
