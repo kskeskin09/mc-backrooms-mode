@@ -118,6 +118,11 @@ public final class Flashlight {
 	}
 
 	/** A short note where the x/n counter shows (it fades away by itself). On/off replace each other at once. */
+	/** "Battery is changing, 3" ... in the same place as the other flashlight notes. */
+	private static void tellCount(ServerPlayer player, int seconds) {
+		Notices.send(player, net.minecraft.network.chat.Component.translatable("item.backrooms.flashlight.changing_count", seconds), "flashlight");
+	}
+
 	private static void tell(ServerPlayer player, String key) {
 		Notices.send(player, net.minecraft.network.chat.Component.translatable(key), "flashlight");
 	}
@@ -157,7 +162,10 @@ public final class Flashlight {
 			// changing the battery (Kerem: 3 s, dark meanwhile, then it comes back on with the new one)
 			if (beam.swapLeft > 0) {
 				tellClients(server, p, beam, 0);
-				if (--beam.swapLeft == 0 && ON.contains(p.getUUID()) && holding(p) && battery(p) != null) {
+				--beam.swapLeft;
+				// count down above the hotbar: 3, 2, 1 (Kerem)
+				if (beam.swapLeft > 0 && beam.swapLeft % 20 == 0) tellCount(p, beam.swapLeft / 20);
+				if (beam.swapLeft == 0 && ON.contains(p.getUUID()) && holding(p) && battery(p) != null) {
 					click(p, true);
 					tell(p, "item.backrooms.flashlight.on");
 				}
@@ -179,7 +187,7 @@ public final class Flashlight {
 					// another battery: the light goes out while the old one comes out and the new one goes in
 					beam.swapLeft = SWAP_TICKS;
 					click(p, false);
-					tell(p, "item.backrooms.flashlight.changing");
+					tellCount(p, SWAP_TICKS / 20);
 					tellClients(server, p, beam, 0);
 					continue;
 				}

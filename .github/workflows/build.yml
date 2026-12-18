@@ -48,52 +48,52 @@ jobs:
             echo "execute in backrooms:level0 if block 3 1 3 backrooms:damp_carpet run say SMOKE_STILL_OK"
             echo "execute in backrooms:level1 run forceload add 0 0 191 191"
             sleep 20
-            echo "backrooms debug levels"
+            echo "backrooms debug check 0"
             sleep 5
             echo "execute in backrooms:level2 run forceload add 208 128 271 175"
             sleep 15
-            echo "backrooms debug level2"
+            echo "backrooms debug check 2"
             sleep 5
             echo "execute in backrooms:level3 run forceload add -64 -64 63 63"
             sleep 15
-            echo "backrooms debug level3"
+            echo "backrooms debug check 3"
             sleep 3
-            echo "backrooms debug level3where"
+            echo "backrooms debug exitpos 3"
             sleep 3
             xz=$(grep -o "L3_EXIT_AT -\?[0-9]* -\?[0-9]*" run/logs/latest.log | tail -1 | cut -d' ' -f2-)
             set -- $xz
             echo "execute in backrooms:level3 run forceload add $(( $1 - 24 )) $(( $2 - 24 )) $(( $1 + 24 )) $(( $2 + 24 ))"
             sleep 12
-            echo "backrooms debug level3exit"
+            echo "backrooms debug exitroom 3"
             sleep 3
             echo "execute in backrooms:level4 run forceload add -32 -32 47 47"
             sleep 15
-            echo "backrooms debug level4"
+            echo "backrooms debug check 4"
             sleep 3
-            echo "backrooms debug level4where"
+            echo "backrooms debug exitpos 4"
             sleep 3
             xz=$(grep -o "L4_EXIT_AT -\?[0-9]* -\?[0-9]*" run/logs/latest.log | tail -1 | cut -d' ' -f2-)
             set -- $xz
             echo "execute in backrooms:level4 run forceload add $(( $1 - 24 )) $(( $2 - 24 )) $(( $1 + 24 )) $(( $2 + 24 ))"
             sleep 12
-            echo "backrooms debug level4exit"
+            echo "backrooms debug exitroom 4"
             sleep 3
             echo "execute in backrooms:level5 run forceload add -64 -64 191 63"
             sleep 15
-            echo "backrooms debug level5"
+            echo "backrooms debug check 5"
             sleep 3
-            echo "backrooms debug level5where"
+            echo "backrooms debug exitpos 5"
             sleep 3
             xz=$(grep -o "L5_EXIT_AT -\?[0-9]* -\?[0-9]*" run/logs/latest.log | tail -1 | cut -d' ' -f2-)
             set -- $xz
             echo "execute in backrooms:level5 run forceload add $(( $1 - 24 )) $(( $2 - 24 )) $(( $1 + 24 )) $(( $2 + 24 ))"
             sleep 12
-            echo "backrooms debug level5exit"
+            echo "backrooms debug exitroom 5"
             sleep 3
             for n in 6 7; do
               echo "execute in backrooms:level$n run forceload add -8 -18 47 97"
               sleep 8
-              echo "backrooms debug level$n"
+              echo "backrooms debug check $n"
               sleep 3
             done
             echo "backrooms debug scares"

@@ -11,7 +11,7 @@ Göz kapakları (elips açıklık) yavaşça açılır, birkaç ağır kırpma, 
 
 ## Backrooms'a bağlılık (`Backrooms.bind`)
 Backrooms'ta ölüm gerçek ölüm ekranıyla olur (Kerem); respawn o levelin doğma noktasında (grup ileri geçtiyse yeni levelde), envanter kalır (ölümde kenara alınıp geri verilir). Girişte dışarıdan
-eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
+eşyalar silinir, XP sıfırlanır. `/backrooms leave` bağı çözer.
 Çöküşün ilk anından Level 1'e geçene kadar doğma noktası oyuncunun Level 0'daki uyanma noktasıdır (Kerem, 2026-12-18).
 Vanilla respawn yine de Backrooms dışına düşürürse `AFTER_RESPAWN` oyuncuyu hemen kendi levelinin doğma noktasına
 taşır (eşyalar taşımadan sonra geri verilir). Bir levele varıştan sonraki 5 sn düşme hasarı yok (çöküşteki boşluk
@@ -39,7 +39,7 @@ nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-orne
 
 ## El feneri (`flashlight/`, `client/FlashlightLight`)
 - Sağ tık aç/kapa (kol sallanmaz), her iki elde çalışır. Tık sesi 12 bloktan duyulur.
-- En az şarjlı pilden çalışır; her pil 150 sn. %20'nin altında dakikada ~3 kez titrer (titreme anında Ağlayan hareket edebilir).
+- En az şarjlı pilden çalışır; her pil 150 sn. Pil bitince yenisi 3 sn'de takılır (bu sürede karanlık); hotbar üstünde "Battery is changing, 3 / 2 / 1" (Türkçe: "Pil değiştiriliyor, 3 / 2 / 1") geri sayımı (Kerem, 2026-12-18). %20'nin altında dakikada ~3 kez titrer (titreme anında Ağlayan hareket edebilir).
   Pil açıklamasında "Şarj: %N".
 - Işık **istemci tarafında dinamik** (LambDynamicLights tarzı), Sodium ile çalışır; köşelerden döner, duvardan geçmez.
   Sunucu sadece açık/titreme durumunu yayar ve Ağlayan için ışın yönünü tutar. Iris'te hook ışık bulamazsa

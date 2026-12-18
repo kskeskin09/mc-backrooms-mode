@@ -12,7 +12,7 @@ import com.kskeskin.backrooms.world.LayoutHolder;
 import com.kskeskin.backrooms.world.Level0Layout;
 import com.kskeskin.backrooms.world.Level1Layout;
 
-/** Checks of the generated levels for the CI smoke test (/backrooms debug levels). */
+/** Checks of the generated levels for the CI smoke test (/backrooms debug check 0). */
 final class LevelDebug {
 	private LevelDebug() {
 	}
