@@ -1,7 +1,7 @@
 {
-  "type": "backrooms:level7",
+  "type": "backrooms:level8",
   "generator": {
     "type": "backrooms:pool",
-    "red": false
+    "red": true
   }
 }

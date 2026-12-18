@@ -1,6 +1,5 @@
-asset:shaders/include/globals.glsl
-net/minecraft/client/renderer/GlobalSettingsUniform
-grep:globalSettingsUniform.update
-net/minecraft/client/gui/screens/options/OptionsScreen
-grep:guiRenderer.render
-grep:void render(DeltaTracker
+grep:GuiRenderer guiRenderer
+range:net/minecraft/client/renderer/GameRenderer@440,520
+grep:class Relative
+grep:public TeleportTransition(
+grep:public float xScale
