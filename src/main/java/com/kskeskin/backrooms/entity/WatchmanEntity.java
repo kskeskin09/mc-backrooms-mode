@@ -48,8 +48,15 @@ public class WatchmanEntity extends BackroomsCreature {
 	private int victimTicks;
 	/** Players' positions at the last listen, to tell walking from running. */
 	private final java.util.Map<java.util.UUID, Vec3> lastPos = new java.util.HashMap<>();
-	/** Kerem (2026-12-18): it hears. Running ~18 blocks, walking ~7, talking ~24; crouching is silent. */
-	public static final double HEAR_RUN = 18.0, HEAR_WALK = 7.0, HEAR_VOICE = 24.0;
+	/**
+	 * Kerem (2026-12-18): it hears. Running 18 blocks, walking 10, sneaking 4; talking 5 (whisper) .. 20 (loud), by
+	 * the voice's loudness ({@link com.kskeskin.backrooms.event.Voice#hearRange}). Heard within {@link #HEAR_CHASE} it
+	 * runs at you; farther it walks to where the noise came from.
+	 */
+	public static final double HEAR_RUN = 18.0, HEAR_WALK = 10.0, HEAR_SNEAK = 4.0, HEAR_CHASE = 12.0;
+	/** Where it last heard something (it walks there), and how long it keeps at it. */
+	private Vec3 noise;
+	private int noiseTicks;
 	/** Ticks it has been around (the level code sends it away after a while). */
 	public int age;
 
@@ -115,21 +122,24 @@ public class WatchmanEntity extends BackroomsCreature {
 				if (!huntable(p, level) || Stairwell.isInside(p)) continue;
 				double d = p.distanceTo(this);
 				double speed = was == null ? 0.0 : p.position().subtract(was).horizontalDistance() / 5.0;
-				boolean loud = com.kskeskin.backrooms.event.Voice.talking(p, 10) && d < HEAR_VOICE
+				boolean loud = d < com.kskeskin.backrooms.event.Voice.hearRange(p, 10)
 						|| !p.isCrouching() && speed > 0.2 && d < HEAR_RUN
-						|| !p.isCrouching() && speed > 0.05 && d < HEAR_WALK;
+						|| !p.isCrouching() && speed > 0.05 && d < HEAR_WALK
+						|| p.isCrouching() && speed > 0.02 && d < HEAR_SNEAK;
 				if (loud && d < hd) {
 					hd = d;
 					heard = p;
 				}
 			}
 			if (heard != null) {
-				if (hd < 5.0) {
+				if (hd < HEAR_CHASE) {
 					seen = heard;
 				} else {
-					getNavigation().moveTo(heard.getX(), heard.getY(), heard.getZ(), WALK * 1.5);
-					getLookControl().setLookAt(heard, 30.0F, 30.0F);
+					// walk to the spot the noise came from (not to the player: it only knows where it heard it)
+					noise = heard.position();
+					noiseTicks = 0;
 					repath = 0;
+					getLookControl().setLookAt(heard, 30.0F, 30.0F);
 				}
 			}
 		}
@@ -139,6 +149,7 @@ public class WatchmanEntity extends BackroomsCreature {
 				level.playSound(null, getX(), getY(), getZ(), ModSounds.WATCHMAN_SPOT, SoundSource.HOSTILE, 2.0F, 0.9F + random.nextFloat() * 0.2F);
 			}
 			target = seen;
+			noise = null;
 			lastSeen = seen.position();
 			lostTicks = 0;
 		} else if (target != null) {
@@ -168,6 +179,20 @@ public class WatchmanEntity extends BackroomsCreature {
 				// Kerem: a jumpscare of its own, then death
 				com.kskeskin.backrooms.event.Scares.sendTo(victim, com.kskeskin.backrooms.scare.Scare.WATCHMAN_JUMPSCARE);
 				getNavigation().stop();
+			}
+		} else if (noise != null) {
+			// going to the noise; it gives up after 30 s, or looks around a little once there
+			if (++noiseTicks > 600 || position().distanceTo(noise) < 2.0) {
+				noise = null;
+				repath = 0;
+				getNavigation().stop();
+			} else if (--repath <= 0) {
+				repath = 20;
+				if (!getNavigation().moveTo(noise.x, noise.y, noise.z, WALK * 1.5)) {
+					// no path right to it: get as near as it can
+					Vec3 step = position().add(noise.subtract(position()).normalize().scale(8.0));
+					if (!getNavigation().moveTo(step.x, noise.y, step.z, WALK * 1.5)) noise = null;
+				}
 			}
 		} else if (getNavigation().isDone() || --repath <= -200) {
 			repath = 0;
