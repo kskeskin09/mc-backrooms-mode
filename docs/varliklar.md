@@ -37,7 +37,7 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
 - Sisin içinden bir far çıkar, duvarları aydınlatır, sis parlar; tren sesi giderek yükselir; en yüksek noktada (çarpmak
   üzereyken) ışık ve ses 4 tick içinde **bir anda yok olur**. Toplam ~8 sn. Zarar vermez.
 - Ayrıca ara sıra uzaklarda tren/ray uğultusu (`DistantTrains`), her seferinde başka yönden.
-- Test: `/backrooms scare ghost_train`.
+- Test: `/backrooms level5 scare ghost_train`.
 
 ## Korkular ve kovalamacalar (0.14.0, Kerem'in planı)
 Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/Ms1vbuXqzEU9KjcB17vf4H

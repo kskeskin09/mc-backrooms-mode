@@ -27,7 +27,7 @@ Level 5'te geçirilen her 3 dakikanın sonunda 1 puan (yarım beyin) eksilir. S�
 - Sürekli, kısık, yönsüz ray/takırtı arka planı (`RailAmbience`, `rail_ambience.ogg`, 40 sn kesintisiz döngü).
 
 ## Hayalet tren
-Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../varliklar.md](../varliklar.md). Test: `/backrooms scare ghost_train`.
+Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../varliklar.md](../varliklar.md). Test: `/backrooms level5 scare ghost_train`.
 
 ## Çıkış
 - Tüm tünellerin 10'da 1'inde (Kerem; kavisli tünellerde kapı olmadığı için düz tünellerin 1/7'si) yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı; varışın 500x500 karesinde
@@ -36,7 +36,7 @@ Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../va
 - Toplam 6 STAFF kapısı var. Girişin tam karşısında ortalanmış bir kapı ve iki yan duvarın 4. ve 12. sıralarında karşılıklı ikişer kapı bulunur. Her yan duvarın dizilimi 3 boş, 1 kapı, 7 boş, 1 kapı, 3 boş.
 - Tek aydınlatma, 8. sırada karşılıklı iki kırmızı metro lambası. Zeminin üstündeki ilk blok 1 sayılır, lambalar 3. blokta (y6).
 - Herkes içeri girdiğinde giriş kapanıp kilitlenir. Beş iç kapı da açılabilir. Her biri [Level 6](level6.md) girişindeki bir kabine götürür.
-- Test için Level 5'te `/backrooms exit` kullan. Yeni düzen yeni üretilen chunk'larda geçerlidir.
+- Test için Level 5'te `/backrooms level5 exit` kullan. Yeni düzen yeni üretilen chunk'larda geçerlidir.
 
 ## Korkular (0.14.0)
 Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).

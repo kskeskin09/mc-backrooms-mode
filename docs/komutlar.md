@@ -1,25 +1,27 @@
 # Oyun içi komutlar
 
 Hepsi `/backrooms` altında, **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS`) ve Tab ile tamamlanır.
-Kaynak: `event/BackroomsCommands.java`. Kerem 2026-12-18'de sadeleştirildi (eski `enter`, `level1..7`, `release`,
-`debug levelN...`, `debug train` kaldırıldı).
+Kaynak: `event/BackroomsCommands.java`. Kerem 2026-12-18: levele göre düzenlendi (`/backrooms level<N> ...`).
 
-## Oynanış / test
+## Genel
 | Komut | Ne yapar |
 |---|---|
 | `/backrooms collapse` | Gerçeklik çöküşünü hemen başlatır. |
-| `/backrooms goto <0-7>` | O levele, girişi az önce kullanılmış gibi hemen geçer. 0: Level 0'da uyanır; 1: beyaz odadan geçer (`LevelTransition.forceStart`); 2–5: önceki levelin çıkışından çıkmış gibi; 6: girişteki boş bir kabin; 7: kırmızı havuzun ortak kabini. |
-| `/backrooms exit` | Level 0–6'da yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar (Level 6'da doğru kabinin önü). Kapıyı açmaz, grup seçimini ve şifreyi değiştirmez. |
-| `/backrooms leave` | Normal dünyaya döner, Backrooms'a bağlılığı ve Level 0 doğma noktasını siler. |
+| `/backrooms release` | Normal dünyaya döner, Backrooms'a bağlılığı ve Level 0 doğma noktasını siler. |
 | `/backrooms sanity <0-100> [oyuncular]` | Akıl sağlığını yüzde olarak ayarlar; sonra normal şekilde değişmeye devam eder. |
 
-## Korkular
+## Level komutları (`<N>` = 0–7)
 | Komut | Ne yapar |
 |---|---|
-| `/backrooms scare big` | Bulunduğun levelin büyük olayı, herkes görür (Bekçi, tren, koşan, el, jumpscare / sönen koridor). |
-| `/backrooms scare cabin_door` | Level 6'da çarpan kabin kapısı. |
-| `/backrooms scare ghost_train` | Level 5'te hemen bir hayalet tren. |
-| `/backrooms hallucination <isim>` | Sadece komutu yazanın gördüğü/duyduğu olay: jumpscare, figure, steps_behind, fake_exit_note, dark_corridor, corridor_figure, wall_knock, car_alarm, roof_figure, window_face, writing, bench_figure, lamp_glare, rumble, light_row, mirror, stains, bubbles. O levelde yoksa ya da yer bulunamazsa olmaz. |
+| `/backrooms level<N> enter` | O levele, girişi az önce kullanılmış gibi hemen geçer. 0: Level 0'da uyanır; 1: beyaz odadan geçer; 2–5: önceki levelin çıkışından çıkmış gibi; 6: girişteki boş bir kabin; 7: kırmızı havuzun ortak kabini. |
+| `/backrooms level<N> exit` | O leveldeysen yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar (Level 6'da doğru kabinin önü). Kapıyı açmaz. Başka leveldeysen hata verir. |
+| `/backrooms level<N> scare <isim>` | Herkesin göreceği olay. Her levelde `big` (levelin büyük olayı: L0 jumpscare/sönen koridor, L1 Bekçi, L2/L3/L6 jumpscare, L4 tren, L5 koşan, L7 el). Ayrıca: level1 `watchman`, level4 `train`, level5 `runner` ve `ghost_train`, level6 `cabin_door`, level7 `hand`. |
+| `/backrooms level<N> hallucination <isim>` | Tek oyuncunun gördüğü/duyduğu olay. Her levelde: `jumpscare`, `figure`, `steps_behind`, `fake_exit_note`. Ayrıca: level0 `dark_corridor`, `corridor_figure`, `wall_knock`; level1 `car_alarm`; level2 `roof_figure`, `window_face`; level3 `writing`; level4 `bench_figure`; level5 `lamp_glare`, `rumble`; level6 `light_row`, `mirror`; level7 `stains`, `bubbles`, `mirror`. |
+
+**Komut durumu:** `scare` ve `hallucination` sadece level aktifken (içinde yaşayan, izleyici olmayan bir oyuncu varken)
+çalışır. Olay o leveldeysen sana, değilsen oradaki rastgele bir oyuncuya olur ve `<olay> -> <oyuncu>` yazar. Kimse
+yoksa level sırf komut için oluşturulmaz: `Level N is not active`. Olay o an mümkün değilse (yer yok; el için kanın 3
+blok yakınında olmak gerekir; tren/koşan için uygun ray/tünel) `<olay>: not possible right now`.
 
 ## Debug (CI duman testi için)
 | Komut | Çıktı |

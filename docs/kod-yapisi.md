@@ -26,7 +26,7 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 | `RealityCollapse` | Yeni dünyada 2–5 dk sonra çöküş: sarsıntı, bloklar kaybolur, noclip, boşluğa düşüş. |
 | `Backrooms` | Boyut anahtarları `LEVEL_0..5`, `sendToLevelN`, `claimExit`/`isExitAllowed`, bind/unbind, eşya temizleme, doğma noktası, `release`. |
 | `BackroomsCommands` | `/backrooms ...` komutları (bkz. [komutlar.md](komutlar.md)). |
-| `ExitTeleport` | `/backrooms exit` için mevcut levelin düzeninden en yakın ilk kapıyı bulur ve önündeki alanı kontrol eder. |
+| `ExitTeleport` | `/backrooms level<N> exit` için mevcut levelin düzeninden en yakın ilk kapıyı bulur ve önündeki alanı kontrol eder. |
 | `LevelTransition` | Level 0 → 1: beyaz oda, x/n sayacı, beyazlaşma geçişi. |
 | `Stairwell` | Level 1 → 2: merdiven odası. |
 | `Level2`..`Level5` | Her levelin sunucu mantığı (varış, varil, siren, elektrik kesintisi, çıkış odası, hayalet tren ...). Her birinin `report()`/`exitReport()` metodları CI için. |
@@ -88,5 +88,5 @@ Sesler: `HumSoundInstance`, `SirenSoundInstance` (L2), `Level3SirenSound`, `Weep
 3. `Backrooms.LEVEL_N`, `isInLevelN`, `sendToLevelN`; `ModAttachments.LEVELN_SPAWN(_YAW)`.
 4. `event/LevelN.java`: varış, varil, çıkış odası (x/n, kilit, ikinci kapı), `report()`/`exitReport()`.
 5. Önceki levelin ikinci çıkış kapısını ("Level N yakında") `LevelN.arrive`'a bağla.
-6. `BackroomsCommands`: `goto` (`goTo` switch) + `debug check/exitroom/exitpos` dallarına yeni leveli ekle; workflow duman testi.
+6. `BackroomsCommands`: `goTo`, `dimension`, `scares`, `LEVEL_HALLUCINATIONS` ve init'teki level döngüsüne + `debug check/exitroom/exitpos` dallarına yeni leveli ekle; workflow duman testi.
 7. Doku/ses için `tools/make_levelN_*.py`; `lang` dosyaları; bu dokümanlar.

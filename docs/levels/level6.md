@@ -22,7 +22,7 @@ Boşalınca kesilir. Herkes girince kapı kapanır, ses iki saniye en yüksek se
 grup [Level 7](level7.md) içindeki aynı kabine geçer.
 
 ## Test
-Tek oyuncuda /backrooms goto 6 ve /backrooms exit ile kapının önüne git. İçeri gir ve geçişi kontrol et.
+Tek oyuncuda /backrooms level6 enter ve /backrooms level6 exit ile kapının önüne git. İçeri gir ve geçişi kontrol et.
 Çok oyuncuda aynı kapıyı tekrar kullanarak kabin atamasını dene. Bir oyuncu dışarıda beklerken
 sesin artıp azaldığını, son kişi girince kapının kapandığını ve grubun birlikte geçtiğini doğrula.
 
