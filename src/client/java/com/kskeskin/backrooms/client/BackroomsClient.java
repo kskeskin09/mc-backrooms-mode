@@ -98,6 +98,7 @@ public class BackroomsClient implements ClientModInitializer {
 		});
 		HudElementRegistry.addFirst(BackroomsMod.id("sanity_edges"), SanityEffects::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("stamina"), Stamina::extractRenderState);
+		HudElementRegistry.addLast(BackroomsMod.id("noise_meter"), NoiseMeter::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("caught"), CaughtOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("wake_up"), WakeUpOverlay::extractRenderState);
@@ -125,6 +126,7 @@ public class BackroomsClient implements ClientModInitializer {
 		ClientScares.tick(client);
 		SanityEffects.tick(client);
 		Stamina.tick(client);
+		NoiseMeter.tick(client);
 		FlashlightLight.tick(client);
 		PoolFlow.tick(client);
 		if (client.player == null || client.level == null) {

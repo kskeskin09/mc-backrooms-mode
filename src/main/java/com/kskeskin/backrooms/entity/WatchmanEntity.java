@@ -46,14 +46,12 @@ public class WatchmanEntity extends BackroomsCreature {
 	/** Caught: the victim sees its face for half a second, then dies. */
 	private ServerPlayer victim;
 	private int victimTicks;
-	/** Players' positions at the last listen, to tell walking from running. */
-	private final java.util.Map<java.util.UUID, Vec3> lastPos = new java.util.HashMap<>();
 	/**
-	 * Kerem (2026-12-18): it hears. Running 18 blocks, walking 10, sneaking 4; talking 5 (whisper) .. 20 (loud), by
-	 * the voice's loudness ({@link com.kskeskin.backrooms.event.Voice#hearRange}). Heard within {@link #HEAR_CHASE} it
-	 * runs at you; farther it walks to where the noise came from.
+	 * Kerem (2026-12-18): it hears, by the noise scale of {@link com.kskeskin.backrooms.event.Noise} (sneaking 4 blocks,
+	 * walking 10, running 18, jumps more; talking 4 (whisper) .. 20 (loud)). Heard within {@link #HEAR_CHASE} it runs
+	 * at you; farther it walks to where the noise came from.
 	 */
-	public static final double HEAR_RUN = 18.0, HEAR_WALK = 10.0, HEAR_SNEAK = 4.0, HEAR_CHASE = 12.0;
+	public static final double HEAR_CHASE = 12.0;
 	/** Where it last heard something (it walks there), and how long it keeps at it. */
 	private Vec3 noise;
 	private int noiseTicks;
@@ -118,14 +116,11 @@ public class WatchmanEntity extends BackroomsCreature {
 			ServerPlayer heard = null;
 			double hd = Double.MAX_VALUE;
 			for (ServerPlayer p : level.players()) {
-				Vec3 was = lastPos.put(p.getUUID(), p.position());
 				if (!huntable(p, level) || Stairwell.isInside(p)) continue;
 				double d = p.distanceTo(this);
-				double speed = was == null ? 0.0 : p.position().subtract(was).horizontalDistance() / 5.0;
-				boolean loud = d < com.kskeskin.backrooms.event.Voice.hearRange(p, 10)
-						|| !p.isCrouching() && speed > 0.2 && d < HEAR_RUN
-						|| !p.isCrouching() && speed > 0.05 && d < HEAR_WALK
-						|| p.isCrouching() && speed > 0.02 && d < HEAR_SNEAK;
+				// the same noise scale as the player's meter (event.Noise): moving/jumping, or the voice's loudness
+				boolean loud = d < Math.max(com.kskeskin.backrooms.event.Noise.blocks(com.kskeskin.backrooms.event.Noise.movementPeak(p)),
+						com.kskeskin.backrooms.event.Voice.hearRange(p, 10));
 				if (loud && d < hd) {
 					hd = d;
 					heard = p;

@@ -73,3 +73,9 @@ Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...
   Konuşanın akıl sağlığı düşükse ses cızırtılı/bozuk gelir. Ölüler konuşamaz (mikrofon kapanır). Mikrofon ve ses düzeyi ayarlı.
 - **Eski TV Kamerası** ekranı (sadece Backrooms'ta çalışır) (`client/OldTv`, `shaders/post/old_tv.fsh`, `post_effect/old_tv_0..3`): ekranı dolduran
   Kerem'in referans görseli gibi: yuvarlak köşeli, kenarları hafif bombeli tüp, çevresi siyah, kırmızı/mavi renk kayması, gren, güçlü vinyet, kahverengimsi soluk renk, aşağı kayan dalgalı bant. HUD'dan sonra uygulanır (envanter, can, akıl da içinde; `GameRendererBlurMixin` render TAIL); akıl azaldıkça cızırtı/yırtılma artar.
+
+## Ses barı (Kerem 2026-12-18)
+- Backrooms'ta ekranın sağ üst köşesinde 15 kademeli bar (sarıdan kırmızıya): çıkardığın ses. Eğilerek yürüme 1–2,
+  yürüme 3–4, koşma 7–8, zıplama 6–7, koşarak zıplama 10–11; konuşma ses şiddetine göre (fısıltı ~2, bağırma ~9).
+- Aynı sayı yaratıkların seni ne kadar uzaktan duyduğunu belirler (`event/Noise.blocks`): 1.5 bar = 4 blok, 3.5 = 10,
+  7.5 = 18, 15 = 30. Kod: `event/Noise.java` (sunucu), `client/NoiseMeter.java` (HUD).

@@ -244,6 +244,7 @@ public final class VoiceChat {
 					enc[i] = ulawEncode((short) v);
 				}
 				OUTGOING.add(enc);
+				com.kskeskin.backrooms.client.NoiseMeter.voice(com.kskeskin.backrooms.event.Voice.loudness(enc));
 				while (OUTGOING.size() > 25) OUTGOING.poll();
 			} catch (Exception e) {
 				if (!micFailed) BackroomsMod.LOGGER.warn("Backrooms voice: no microphone ({})", e.toString());

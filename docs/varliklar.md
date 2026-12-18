@@ -55,8 +55,8 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   biter; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
 - **L1: Bekçi** (`WatchmanEntity`): siyah giyimli, fötr şapkalı, elinde eski fener; yürür, görünce koşar, yakalarsa
   öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, 4.5 bloğa kadar her yönden fark eder, sütun arkasına saklan.
-  Duyar (Kerem 2026-12-18): koşarken 18, yürürken 10, eğilerek yürürken 4 blok. Sesli sohbette ses şiddetine göre:
-  fısıltı 5, yüksek ses 20 blok (arası doğrusal, dBFS ölçümü `Voice.hearRange`). 12 bloktan yakında duyarsa kovalar;
+  Duyar (Kerem 2026-12-18), ses barıyla aynı ölçek (`event/Noise`): eğilerek yürürken 4, yürürken 10, koşarken 18 blok,
+  zıplama ~16, koşarak zıplama ~23. Sesli sohbette ses şiddetine göre: fısıltı 4, yüksek ses 20 blok (dBFS ölçümü). 12 bloktan yakında duyarsa kovalar;
   uzaktaysa sesin geldiği noktaya yürür (30 sn'de ulaşamazsa vazgeçer). Sesi müzik değil, hırıltı (kovalarken arada bir). Hareket sensörlü ışıklar onu da görür.
   Feneri gerçek ışık verir. Yakalayınca 0.5 sn yüzü ekranı kaplar (jumpscare), sonra ölürsün. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.

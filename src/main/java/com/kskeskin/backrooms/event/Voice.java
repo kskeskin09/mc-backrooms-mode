@@ -23,8 +23,8 @@ public final class Voice {
 
 	/** How far the loudest bit of each player's speech carries for creatures (blocks), see {@link #hearRange}. */
 	private static final java.util.Map<java.util.UUID, Float> LOUDNESS = new java.util.concurrent.ConcurrentHashMap<>();
-	/** Kerem (2026-12-18): a whisper is heard 5 blocks away, loud talk/shouting 20. */
-	public static final float HEAR_QUIET = 5.0F, HEAR_LOUD = 20.0F;
+	/** Kerem (2026-12-18): a whisper is heard 4 blocks away, loud talk/shouting 20. */
+	public static final float HEAR_QUIET = 4.0F, HEAR_LOUD = 20.0F;
 	/** Loudness (dBFS of a 20 ms frame) mapped onto that range; quieter than SILENT is just the mic hiss. */
 	private static final double DB_SILENT = -52.0, DB_QUIET = -42.0, DB_LOUD = -12.0;
 
@@ -66,7 +66,7 @@ public final class Voice {
 	}
 
 	/** The mu-law frame's loudness turned into a hearing range for creatures (0 = silence). */
-	static float loudness(byte[] ulaw) {
+	public static float loudness(byte[] ulaw) {
 		double sum = 0.0;
 		for (byte b : ulaw) {
 			double v = ulawDecode(b) / 32768.0;

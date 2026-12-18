@@ -72,6 +72,7 @@ public class BackroomsMod implements ModInitializer {
 		LevelTransition.init();
 		com.kskeskin.backrooms.event.Scares.init();
 		com.kskeskin.backrooms.event.Voice.init();
+		com.kskeskin.backrooms.event.Noise.init();
 
 		LOGGER.info("Backrooms: reality is getting thin...");
 	}
