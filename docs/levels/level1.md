@@ -36,5 +36,5 @@
 
 ## Korkular (0.14.0)
 Ayrıntı: [varliklar.md](../varliklar.md#korkular-ve-kovalamacalar-0140).
-- Işıklar (0.14.9, Kerem 2026-12-18): aydınlatılan alan ~%70'e küçüldü: lamba 13, yardımcı ışık 10 (önceden 15 ve 14).
+- Işıklar (0.14.10, Kerem 2026-12-18): aydınlatılan alan ~%70'e küçüldü: lamba 13, yardımcı ışık 10 (önceden 15 ve 14).
 - Işıklar (0.14.0): yardımcı ışık 14, açma/kapama sesleri daha yüksek (duvar kenarları karanlıktı). Araba yok; Bekçi'den sütun arkasına saklanılır.
