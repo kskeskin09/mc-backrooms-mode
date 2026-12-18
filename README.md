@@ -82,4 +82,4 @@ Java 25 gerekir. `./gradlew build` → `build/libs/backrooms-<version>.jar`.
 Her push GitHub Actions'ta derlenir, model kontrolü ve adanmış sunucuda duman testi yapılır; jar çalışmanın
 **backrooms-mod-jar** artifact'ı olarak eklenir. Ayrıntı: [docs/derleme-ve-ci.md](docs/derleme-ve-ci.md).
 
-Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.14.11.
+Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.14.12.
