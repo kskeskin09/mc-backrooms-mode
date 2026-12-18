@@ -58,7 +58,7 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   Duyar (Kerem 2026-12-18), ses barıyla aynı ölçek (`event/Noise`): eğilerek yürürken 4, yürürken 10, koşarken 18 blok,
   zıplama ~16, koşarak zıplama ~23, kapı/düşüş/hasar da. Sesler üst üste biner (toplanmaz). Sesli sohbette ses şiddetine göre: fısıltı 4, yüksek ses 20 blok (dBFS ölçümü). 12 bloktan yakında duyarsa kovalar;
   uzaktaysa sesin geldiği noktaya yürür (30 sn'de ulaşamazsa vazgeçer). Sesi müzik değil, hırıltı (kovalarken arada bir). Hareket sensörlü ışıklar onu da görür.
-  Feneri gerçek ışık verir. Yakalayınca 0.5 sn yüzü ekranı kaplar (jumpscare), sonra ölürsün. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
+  Feneri gerçek ışık verir. Yakalayınca 0.5 sn yüzü ekranı kaplar (jumpscare), sonra ölürsün. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 7–8 sn araba alarmı (Kerem 2026-12-18).
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
 - **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
 - **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 18 vagonlu (270 blok; 3 vagonluk 6 varlık, saate göre birlikte ilerler) tren

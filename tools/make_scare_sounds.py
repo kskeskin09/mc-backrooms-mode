@@ -8,7 +8,7 @@
   wall_knock        - three knocks on the wall beside you
   running_steps     - Level 0: something running on the wet carpet in the dark
   running_loop      - Level 0: the same as a seamless loop (dark corridor: speed and loudness follow the dark)
-  car_alarm         - Level 1: a car alarm far off in the garage (3-4 s)
+  car_alarm         - Level 1: a car alarm far off in the garage (7-8 s, Kerem 2026-12-18)
   watchman_spot     - Level 1: the Watchman's growl (when it sees you, and during the chase)
   lantern_creak     - Level 1: the lantern's handle creaking
   runner_rush       - Level 5: the runner: fast bare feet on the sleepers, rasping breath
@@ -245,18 +245,20 @@ def running_loop():
 
 
 def car_alarm():
+    """Kerem (2026-12-18): 7-8 s (was ~4). The classic cycle: warble, chirps, warble again."""
     rng = np.random.default_rng(55)
-    dur = 3.6
+    dur = 7.0
     t = t_axis(dur)
-    # the classic pattern: a fast warble, then quick chirps
-    warble = np.where(t < 1.8, 900 + 350 * np.sign(np.sin(2 * np.pi * 4.0 * t)), 1300 + 400 * np.sin(2 * np.pi * 9 * t))
+    cyc = (t // 2.4) % 2          # 0 warble, 1 chirps, 2.4 s each
+    warble = np.where(cyc == 0, 900 + 350 * np.sign(np.sin(2 * np.pi * 4.0 * t)), 1300 + 400 * np.sin(2 * np.pi * 9 * t))
     phase = 2 * np.pi * np.cumsum(warble) / SR
     s = np.sign(np.sin(phase)) * 0.6 + np.sin(phase * 2) * 0.2
     s = band(s, 500, 3000) * env(len(t), 0.02, 0.15)
     # far off in concrete: dull, lots of echo
     s = reverb(s, rng, rt=2.2, wet=0.75, length=2.5, tone=1800, pre=0.05)
     s = band(s, 300, 2200)
-    return s[: int(4.2 * SR)] * env(int(4.2 * SR), 0.0, 0.5)
+    keep = int(7.8 * SR)
+    return s[:keep] * env(keep, 0.0, 0.5)
 
 
 def watchman_spot():
