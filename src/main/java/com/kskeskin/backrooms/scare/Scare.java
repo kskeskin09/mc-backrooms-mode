@@ -10,6 +10,8 @@ public final class Scare {
 	public static final int JUMPSCARE = 0;
 	/** A figure at the edge of the view; gone when you turn to it. */
 	public static final int SILHOUETTE = 1;
+	/** Caught by the Watchman: his face over the whole screen, right before you die. */
+	public static final int WATCHMAN_JUMPSCARE = 3;
 	/** Slow steps right behind you. */
 	public static final int STEPS_BEHIND = 2;
 	// ---- Level 0

@@ -100,10 +100,11 @@ public final class ClientScares {
 		int kind = payload.kind();
 		boolean ok = switch (kind) {
 			case Scare.JUMPSCARE -> jumpscare(client);
-			case Scare.SILHOUETTE -> figure(client, ApparitionEntity.SHADOW, 7, 14, 38, 48, 18.0F, kind);
+			case Scare.WATCHMAN_JUMPSCARE -> watchmanJumpscare(client);
+			case Scare.SILHOUETTE -> edgeFigure(client, 7, 14, kind);
 			case Scare.STEPS_BEHIND -> stepsBehind(client);
 			case Scare.DARK_CORRIDOR -> darkCorridor(client);
-			case Scare.CORRIDOR_FIGURE -> figure(client, ApparitionEntity.SHADOW, 14, 26, 14, 28, 9.0F, kind);
+			case Scare.CORRIDOR_FIGURE -> edgeFigure(client, 14, 26, kind);
 			case Scare.WALL_KNOCK -> wallKnock(client);
 			case Scare.CAR_ALARM -> carAlarm(client);
 			case Scare.ROOF_FIGURE -> roofFigure(client);
@@ -295,7 +296,21 @@ public final class ClientScares {
 
 	// ---------------------------------------------------------------- jumpscare
 
+	private static Identifier jumpTexture = JUMPSCARE_FACE;
+	private static final Identifier WATCHMAN_FACE = BackroomsMod.id("textures/gui/watchman_face.png");
+
+	/** Caught by the Watchman (Kerem): his face, right before you die. */
+	private static boolean watchmanJumpscare(Minecraft client) {
+		jumpTexture = WATCHMAN_FACE;
+		jumpscare = 11;
+		shake = 5.0F;
+		shakeDecay = 0.3F;
+		near(ModSounds.JUMPSCARE, 1.6F, 0.8F, 0, 0, 0);
+		return true;
+	}
+
 	private static boolean jumpscare(Minecraft client) {
+		jumpTexture = JUMPSCARE_FACE;
 		jumpscare = 7 + RANDOM.nextInt(4);   // 0.35..0.5 s
 		shake = 4.0F;
 		shakeDecay = 0.25F;
@@ -313,7 +328,7 @@ public final class ClientScares {
 		int size = (int) (Math.max(w, h) * 1.1);
 		int jx = RANDOM.nextInt(9) - 4, jy = RANDOM.nextInt(9) - 4;
 		int x = (w - size) / 2 + jx, y = (h - size) / 2 + jy;
-		g.blit(RenderPipelines.GUI_TEXTURED, JUMPSCARE_FACE, x, y, 0.0F, 0.0F, size, size, 256, 256, 256, 256);
+		g.blit(RenderPipelines.GUI_TEXTURED, jumpTexture, x, y, 0.0F, 0.0F, size, size, 256, 256, 256, 256);
 	}
 
 	// ---------------------------------------------------------------- figures
@@ -327,6 +342,10 @@ public final class ClientScares {
 		final int life;
 		int seen;
 		int lookedAt;
+		/** Kerem (2026-12-18): black figures come at the edge of the picture; gone after 4 s, when out of the picture or when you turn to them. */
+		boolean edge;
+		double spawnYaw;
+		int hidden;
 
 		Figure(ApparitionEntity entity, int kind, float vanishAngle, double vanishNear, int life) {
 			this.entity = entity;
@@ -366,6 +385,44 @@ public final class ClientScares {
 		return f;
 	}
 
+	/** Half the horizontal field of view (degrees). */
+	private static double halfFovX(Minecraft client) {
+		double v = Math.toRadians(client.options.fov().get() / 2.0);
+		double aspect = client.getWindow().getWidth() / (double) Math.max(1, client.getWindow().getHeight());
+		return Math.toDegrees(Math.atan(Math.tan(v) * aspect));
+	}
+
+	/** Sideways angle (degrees, 0..180) between where the player looks and {@code at}. */
+	private static double yawOff(LocalPlayer p, Vec3 at) {
+		Vec3 to = flat(at.subtract(p.getEyePosition()));
+		Vec3 look = flat(p.getViewVector(1.0F));
+		return Math.toDegrees(Math.acos(Mth.clamp(to.dot(look), -1.0, 1.0)));
+	}
+
+	/** A black figure standing right at the left or right edge of the picture, {@code minD..maxD} blocks away. */
+	private static boolean edgeFigure(Minecraft client, int minD, int maxD, int kind) {
+		ClientLevel level = client.level;
+		LocalPlayer p = client.player;
+		Vec3 look = flat(p.getViewVector(1.0F));
+		double half = halfFovX(client);
+		for (int tries = 0; tries < 60; tries++) {
+			double a = (half - 3.0 - RANDOM.nextDouble() * 5.0) * (RANDOM.nextBoolean() ? 1 : -1);
+			double d = minD + RANDOM.nextDouble() * (maxD - minD);
+			Vec3 dir = rotate(look, a);
+			BlockPos feet = stand(level, Mth.floor(p.getX() + dir.x * d), Mth.floor(p.getY()), Mth.floor(p.getZ() + dir.z * d));
+			if (feet == null) continue;
+			Vec3 at = Vec3.atBottomCenterOf(feet);
+			if (!clear(level, p, p.getEyePosition(), at.add(0, 1.4, 0))) continue;
+			double off = yawOff(p, at.add(0, 1.3, 0));
+			if (off < half - 10 || off > half - 1) continue;
+			Figure f = show(level, p, ApparitionEntity.SHADOW, at, kind, 0.0F, 3.0, 80);
+			f.edge = true;
+			f.spawnYaw = off;
+			return true;
+		}
+		return false;
+	}
+
 	/** A figure standing {@code minD..maxD} blocks away, {@code minA..maxA} degrees off where the player looks. */
 	private static boolean figure(Minecraft client, int variant, int minD, int maxD, int minA, int maxA, float vanishAngle, int kind) {
 		ClientLevel level = client.level;
@@ -392,6 +449,23 @@ public final class ClientScares {
 			double angle = angleTo(p, c);
 			boolean visible = angle < 50 && clear(level, p, p.getEyePosition(), c);
 			if (visible) f.seen++;
+			if (f.edge) {
+				double off = yawOff(p, c);
+				double half = halfFovX(Minecraft.getInstance());
+				if (!clear(level, p, p.getEyePosition(), c)) f.hidden++;
+				else f.hidden = 0;
+				boolean outOfPicture = off > half + 2.0 || f.hidden > 3;
+				boolean turnedTo = off < f.spawnYaw - 7.0;
+				boolean close = p.position().distanceTo(f.entity.position()) < f.vanishNear;
+				if (outOfPicture || turnedTo || close || clock - f.born > 80) {
+					f.remove(level);
+					it.remove();
+					// it was there for a moment: it counts once seen at all
+					done(f.kind);
+					if (turnedTo) near(ModSounds.SCARE_STING, 0.35F, 0.8F + RANDOM.nextFloat() * 0.3F, 0, 0, 0);
+				}
+				continue;
+			}
 			if (f instanceof BenchFigure b) {
 				// first look: it sits there; look away and back: gone (or when you come close)
 				if (b.phase == 0 && angle < b.vanishAngle && visible && ++b.lookedAt >= 8) b.phase = 1;
@@ -605,15 +679,25 @@ public final class ClientScares {
 		ClientLevel level = client.level;
 		LocalPlayer p = client.player;
 		Vec3 look = flat(p.getViewVector(1.0F));
-		for (int tries = 0; tries < 60; tries++) {
-			Vec3 dir = rotate(look, (8 + RANDOM.nextDouble() * 22) * (RANDOM.nextBoolean() ? 1 : -1));
+		double half = halfFovX(client), halfV = client.options.fov().get() / 2.0;
+		for (int tries = 0; tries < 80; tries++) {
+			Vec3 dir = rotate(look, (half - 3.0 - RANDOM.nextDouble() * 6.0) * (RANDOM.nextBoolean() ? 1 : -1));
 			double d = 18 + RANDOM.nextDouble() * 24;
 			int x = Mth.floor(p.getX() + dir.x * d), z = Mth.floor(p.getZ() + dir.z * d);
 			int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
 			if (top < p.getY() + 6) continue;
 			Vec3 at = new Vec3(x + 0.5, top, z + 0.5);
-			if (!passable(level, BlockPos.containing(at)) || !clear(level, p, p.getEyePosition(), at.add(0, 1.4, 0))) continue;
-			show(level, p, ApparitionEntity.SHADOW, at, Scare.ROOF_FIGURE, 6.0F, 0.0, 400);
+			Vec3 c = at.add(0, 1.3, 0);
+			if (!passable(level, BlockPos.containing(at)) || !clear(level, p, p.getEyePosition(), c)) continue;
+			// up there, but still inside the picture
+			Vec3 to = c.subtract(p.getEyePosition());
+			double elev = Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
+			if (Math.abs(elev + p.getXRot()) > halfV - 4) continue;
+			double off = yawOff(p, c);
+			if (off < half - 12 || off > half - 1) continue;
+			Figure f = show(level, p, ApparitionEntity.SHADOW, at, Scare.ROOF_FIGURE, 0.0F, 0.0, 80);
+			f.edge = true;
+			f.spawnYaw = off;
 			return true;
 		}
 		return false;

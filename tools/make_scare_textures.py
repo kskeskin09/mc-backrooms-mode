@@ -6,6 +6,7 @@
   entity/train.png (+_glow)         - Level 4's train car (128x64, one pixel = half a block)
   entity/hand.png                   - Level 8's hand (64x64)
   gui/jumpscare.png                 - the jumpscare face (256x256)
+  gui/watchman_face.png             - caught by the Watchman (jumpscare)
   gui/dark_face.png                 - Level 0 dark corridor face (Kerem's creature, transparent sides)
   block/metro_lamp_glass_glare/_dead, metro_lamp_glare/_dead models + blockstates (Level 5)
   block/pool_lamp_off               - a pool lamp gone out (Level 7)
@@ -285,6 +286,43 @@ def dark_face():
     save(img, "textures", "gui", "dark_face.png")
 
 
+def watchman_face():
+    """Caught by the Watchman: a face in the dark under the fedora's brim, lit from below by the lantern."""
+    s = 256
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # hat
+    d.rectangle((70, 0, 186, 60), fill=(18, 16, 16, 255))
+    d.ellipse((10, 46, 246, 92), fill=(22, 20, 20, 255))
+    d.rectangle((70, 44, 186, 54), fill=(60, 20, 18, 255))
+    # face: long, grey, lit from below
+    face = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(face)
+    fd.ellipse((62, 66, 194, 256), fill=(120, 108, 96, 255))
+    grad = np.zeros((s, s, 4), dtype=np.float32)
+    yy = np.arange(s)[:, None]
+    light = np.clip((yy - 80) / 170.0, 0, 1)
+    a = np.asarray(face).astype(np.float32)
+    a[..., 0] *= 0.35 + 0.95 * light
+    a[..., 1] *= 0.3 + 0.75 * light
+    a[..., 2] *= 0.25 + 0.45 * light
+    face = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    img = Image.alpha_composite(face, img)
+    d = ImageDraw.Draw(img)
+    # deep dark eye holes with tiny lantern glints, a wide stretched mouth
+    for cx in (100, 156):
+        d.ellipse((cx - 20, 102, cx + 20, 140), fill=(4, 3, 3, 255))
+        d.ellipse((cx - 3, 118, cx + 3, 124), fill=(255, 200, 110, 255))
+    d.ellipse((92, 186, 164, 246), fill=(10, 3, 3, 255))
+    for x in range(98, 160, 8):
+        d.polygon([(x, 190), (x + 6, 190), (x + 3, 202)], fill=(170, 160, 130, 255))
+    img = img.filter(ImageFilter.GaussianBlur(0.8))
+    a = np.asarray(img).astype(np.int16)
+    mask = a[..., 3] > 0
+    a[..., :3] += rng.integers(-14, 15, (s, s, 1)) * mask[..., None]
+    save(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), "textures", "gui", "watchman_face.png")
+
+
 def write_json(obj, *p):
     with open(path(*p), "w") as f:
         json.dump(obj, f, indent=2)
@@ -380,6 +418,7 @@ if __name__ == "__main__":
     hand()
     jumpscare()
     dark_face()
+    watchman_face()
     metro_lamp_variants()
     pool_lamp_off()
     mirrors()

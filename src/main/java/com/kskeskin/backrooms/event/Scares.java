@@ -115,6 +115,7 @@ public final class Scares {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) director(server, p, now);
 			STATES.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
 			watchmen(server);
+			chaseDrain(server);
 		}
 		train(server, now);
 		grabs(server);
@@ -232,6 +233,11 @@ public final class Scares {
 		return true;
 	}
 
+	/** Sends scare {@code kind} to {@code p}'s client (creatures use it for their jumpscares). */
+	public static void sendTo(ServerPlayer p, int kind) {
+		send(p, kind, 0, 0);
+	}
+
 	private static void send(ServerPlayer p, int kind, int a, int b) {
 		if (ServerPlayNetworking.canSend(p, ScarePayload.TYPE)) ServerPlayNetworking.send(p, new ScarePayload(kind, RANDOM.nextLong(), a, b));
 	}
@@ -327,6 +333,27 @@ public final class Scares {
 				w.discard();
 				it.remove();
 			}
+		}
+	}
+
+	/** Kerem (2026-12-18): sanity drops faster while something chases you (0.1 a second = 5 % every 10 s). */
+	private static final float CHASE_DRAIN = 0.1F;
+
+	private static void chaseDrain(MinecraftServer server) {
+		java.util.Set<ServerPlayer> chased = new java.util.HashSet<>();
+		for (WatchmanEntity w : WATCHMEN) if (!w.isRemoved() && w.target() != null) chased.add(w.target());
+		for (Grab g : GRABS) chased.add(g.player());
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			if (!Backrooms.isInBackrooms(p) || p.isSpectator() || p.isCreative() || !p.isAlive()) continue;
+			ResourceKey<Level> dim = p.level().dimension();
+			net.minecraft.world.phys.AABB around = p.getBoundingBox().inflate(40);
+			if (dim == Backrooms.LEVEL_4 && !p.level().getEntitiesOfClass(TrainEntity.class, around.inflate(40)).isEmpty()) chased.add(p);
+			if (dim == Backrooms.LEVEL_5 && !p.level().getEntitiesOfClass(RunnerEntity.class, around).isEmpty()) chased.add(p);
+			if (dim == Backrooms.LEVEL_3 && !p.level().getEntitiesOfClass(com.kskeskin.backrooms.entity.WeeperEntity.class, p.getBoundingBox().inflate(24),
+					w -> !w.isFrozen()).isEmpty()) chased.add(p);
+		}
+		for (ServerPlayer p : chased) {
+			if (Backrooms.isInBackrooms(p) && p.isAlive() && !p.isCreative() && !p.isSpectator()) addSanity(p, -CHASE_DRAIN);
 		}
 	}
 

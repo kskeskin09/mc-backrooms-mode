@@ -43,6 +43,9 @@ public class WatchmanEntity extends BackroomsCreature {
 	private int creakTimer;
 	private int repath;
 	private int growlTimer;
+	/** Caught: the victim sees its face for half a second, then dies. */
+	private ServerPlayer victim;
+	private int victimTicks;
 	/** Players' positions at the last listen, to tell walking from running. */
 	private final java.util.Map<java.util.UUID, Vec3> lastPos = new java.util.HashMap<>();
 	/** Kerem (2026-12-18): it hears. Running ~18 blocks, walking ~7, talking ~24; crouching is silent. */
@@ -64,6 +67,10 @@ public class WatchmanEntity extends BackroomsCreature {
 		return entityData.get(RUNNING);
 	}
 
+	public ServerPlayer target() {
+		return target;
+	}
+
 	public boolean isChasing() {
 		return target != null;
 	}
@@ -81,6 +88,14 @@ public class WatchmanEntity extends BackroomsCreature {
 	}
 
 	private void serverTick(ServerLevel level) {
+		if (victim != null) {
+			getNavigation().stop();
+			if (++victimTicks >= 10) {
+				if (huntable(victim, level)) kill(level, victim, WATCHMAN, this);
+				victim = null;
+			}
+			return;
+		}
 		ServerPlayer seen = null;
 		double best = Double.MAX_VALUE;
 		for (ServerPlayer p : level.players()) {
@@ -146,10 +161,12 @@ public class WatchmanEntity extends BackroomsCreature {
 				getNavigation().moveTo(to.x, to.y, to.z, RUN);
 			}
 			if (lostTicks == 0 && distanceTo(target) <= CATCH_RANGE && Math.abs(target.getY() - getY()) < 1.5) {
-				ServerPlayer victim = target;
+				victim = target;
+				victimTicks = 0;
 				target = null;
 				level.playSound(null, getX(), getY(), getZ(), ModSounds.WATCHMAN_SPOT, SoundSource.HOSTILE, 3.0F, 0.6F);
-				kill(level, victim, WATCHMAN, this);
+				// Kerem: a jumpscare of its own, then death
+				com.kskeskin.backrooms.event.Scares.sendTo(victim, com.kskeskin.backrooms.scare.Scare.WATCHMAN_JUMPSCARE);
 				getNavigation().stop();
 			}
 		} else if (getNavigation().isDone() || --repath <= -200) {

@@ -46,8 +46,9 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   Aynı levelde iki kovalamaca arası en az 170 sn. Gerçekleşen her korku akıl sağlığını biraz düşürür (`scare/Scare.sanityCost`: küçükler %0.5–1, jumpscare %2.5; saatte ~%10–20). Kerem (2026-12-18): abartmasın, korkular tek başına aklı %25'in altına indirmez (`Scare.FLOOR`); badem suyu ileride eklenecek.
 - **İstemci tarafı:** çoğu korku sadece o oyuncunun ekranında olur (`client/ClientScares`), bloklar sadece onun
   istemcisinde değişir ve geri konur; bitince sunucuya `ScareDonePayload` gider, akıl sağlığı orada düşer.
-- **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Akıl %50 altında: görüş kenarında bakınca
-  kaybolan figür, arkada ayak sesleri, sahte "<oyuncu> bir çıkış buldu".
+- **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Kovalanırken akıl ayrıca saniyede 0.1 (10 sn'de %5)
+  düşer (Bekçi, tren, koşan, el, hareket eden Ağlayan). Siyah figürler (Kerem 2026-12-18): hep ekranın sağ/sol kenarında
+  belirir, en çok 4 sn kalır; kadrajdan çıkınca ya da kamerayı ona çevirince hemen kaybolur. Akıl %50 altında: kenardaki figür, arkada ayak sesleri, sahte "<oyuncu> bir çıkış buldu".
 - **L0:** sönen koridor (Kerem 2026-12-18: lambalar uzaktan sana doğru hızla söner, uğultu sönen lamba oranında azalır; ilk lambalarla
   kısık ve yavaş bir koşu başlar, karardıkça hızlanır/yükselir/yaklaşır; sadece üstündekiler kalınca ~7 sn karanlık; %25 ihtimalle
   0.3 sn yüz (siyah maskeli, parlayan gözlü, tilki-tavşan kulaklı, kırık altın dişli; ekranın yanları açık); ışıklar yanınca koşu
@@ -56,7 +57,7 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, 4.5 bloğa kadar her yönden fark eder, sütun arkasına saklan.
   Duyar (Kerem 2026-12-18): koşarken 18, yürürken 7, sesli sohbette konuşurken 24 blok; eğilmek sessiz. 5 bloktan yakında
   duyarsa kovalar, uzaktaysa sesin geldiği yere bakmaya gider. Sesi müzik değil, hırıltı (kovalarken arada bir). Hareket sensörlü ışıklar onu da görür.
-  Feneri gerçek ışık verir. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
+  Feneri gerçek ışık verir. Yakalayınca 0.5 sn yüzü ekranı kaplar (jumpscare), sonra ölürsün. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
 - **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
 - **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 4 vagonlu tren
