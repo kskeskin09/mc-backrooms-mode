@@ -1,0 +1,33 @@
+name: probe
+on:
+  push:
+    branches: ['wip-probe-mirror']
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew && (./gradlew compileJava -x test || (sleep 60 && ./gradlew compileJava))
+      - name: javap
+        run: |
+          JARS=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i "minecraft" | grep -v sources)
+          echo "$JARS"
+          for c in net.minecraft.client.renderer.entity.EntityRenderer net.minecraft.client.renderer.entity.EntityRenderDispatcher \
+            net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.state.AvatarRenderState \
+            net.minecraft.client.renderer.entity.state.HumanoidRenderState net.minecraft.client.renderer.entity.state.ArmedEntityRenderState \
+            net.minecraft.client.renderer.entity.state.LivingEntityRenderState net.minecraft.client.renderer.entity.state.EntityRenderState \
+            net.minecraft.client.renderer.SubmitNodeCollector 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer' \
+            net.minecraft.client.renderer.texture.DynamicTexture net.minecraft.client.renderer.texture.TextureManager \
+            net.minecraft.client.renderer.rendertype.RenderTypes com.mojang.blaze3d.vertex.VertexConsumer com.mojang.blaze3d.platform.NativeImage \
+            net.minecraft.client.player.AbstractClientPlayer net.minecraft.world.entity.Avatar net.minecraft.client.renderer.LevelRenderer \
+            net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.renderer.state.LevelRenderState net.minecraft.world.entity.HumanoidArm \
+            net.minecraft.client.renderer.entity.state.HumanoidRenderState net.minecraft.world.level.block.Block net.minecraft.world.level.block.state.BlockBehaviour\$Properties; do
+            for j in $JARS; do
+              if unzip -l "$j" 2>/dev/null | grep -q "$(echo $c | tr . /).class"; then echo "=== $c ($j)"; javap -cp "$j" -p "$c"; break; fi
+            done
+          done
