@@ -49,6 +49,7 @@
   "item.backrooms.flashlight.off": "Kapatıldı",
   "item.backrooms.flashlight.empty": "Pil bitti",
   "item.backrooms.flashlight.changing": "Pil değiştiriliyor...",
+  "item.backrooms.flashlight.changing_count": "Pil değiştiriliyor, %s",
   "subtitles.backrooms.flashlight_click": "El feneri tıklar",
   "subtitles.backrooms.breath": "Nefes nefese",
   "block.backrooms.bunker_floor": "Sığınak Zemini",
