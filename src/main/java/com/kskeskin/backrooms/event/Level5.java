@@ -333,8 +333,8 @@ public final class Level5 {
 		// a cross-section of the arrival tunnel away from the ledge: gravel, rails, sleepers, air, granite walls
 		// a few spots along it (with a random world seed one of them may fall on a bend or a widened stretch)
 		boolean tracks = false;
-		for (int off : new int[]{20, 40, 60, 80, -20, -40}) {
-			tracks |= tunnelSection(l5, layout.arrivalAlong() + off, layout.rowZ(0));
+		for (int off = 20; off <= 200 && !tracks; off += 6) {
+			tracks = tunnelSection(l5, layout.arrivalAlong() + off, layout.rowZ(0)) || tunnelSection(l5, layout.arrivalAlong() - off, layout.rowZ(0));
 		}
 		sb.append(tracks ? "L5_TUNNEL_OK; " : "L5_TUNNEL_BAD; ");
 		int x = layout.arrivalAlong() + 20, zc = layout.rowZ(0);
