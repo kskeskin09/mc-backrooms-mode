@@ -16,7 +16,6 @@ import com.kskeskin.backrooms.event.Backrooms;
 import com.kskeskin.backrooms.net.GlitchPayload;
 import com.kskeskin.backrooms.net.WakeUpPayload;
 import com.kskeskin.backrooms.net.BlackoutPayload;
-import com.kskeskin.backrooms.net.TransitionPayload;
 import com.kskeskin.backrooms.net.StairwellPayload;
 
 public class BackroomsClient implements ClientModInitializer {
@@ -82,10 +81,6 @@ public class BackroomsClient implements ClientModInitializer {
 							b -> client.gui.setScreen(new com.kskeskin.backrooms.client.config.BackroomsSettingsScreen(screen)))
 					.bounds(x, y, w, 20).build());
 		});
-		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
-			if (payload.phase() == 0) TransitionOverlay.startRise();
-			else TransitionOverlay.arrive();
-		});
 		ClientPlayNetworking.registerGlobalReceiver(BlackoutPayload.TYPE, (payload, context) -> {
 			WakeUpOverlay.holdClosed();
 			// screen black: every sound goes with it
@@ -118,7 +113,6 @@ public class BackroomsClient implements ClientModInitializer {
 		HudElementRegistry.addLast(BackroomsMod.id("caught"), CaughtOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("glitch"), GlitchEffect::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("wake_up"), WakeUpOverlay::extractRenderState);
-		HudElementRegistry.addLast(BackroomsMod.id("white_room"), TransitionOverlay::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("voice"), com.kskeskin.backrooms.client.voice.VoiceChat::extractRenderState);
 		HudElementRegistry.addLast(BackroomsMod.id("jumpscare"), ClientScares::extractRenderState);
 

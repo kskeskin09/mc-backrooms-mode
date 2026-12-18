@@ -45,6 +45,14 @@ public final class ModBlocks {
 	public static final Block BROKEN_FLUORESCENT_LIGHT = register("broken_fluorescent_light", Block::new,
 			props(MapColor.COLOR_LIGHT_GRAY, SoundType.GLASS));
 	public static final Block EXIT_DOOR = register("exit_door", ExitDoorBlock::new, props(MapColor.COLOR_BROWN, SoundType.WOOD).noOcclusion());
+	/**
+	 * The Level 0 exit (Kerem 2026-12-18): a door-sized patch of wallpaper you can walk into (no collision, no
+	 * suffocation); stepping into it takes you to Level 1 (LevelTransition).
+	 */
+	public static final Block EXIT_WALL = register("exit_wall", Block::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL)
+			.noCollision().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+	/** Red spray painted arrows and ring around the exit wall. */
+	public static final Block EXIT_MARK = register("exit_mark", com.kskeskin.backrooms.block.ExitMarkBlock::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
 	/** Spray painted arrows and "STAY TOGETHER" on the wallpaper. */
 	public static final Block WALL_DECAL = register("wall_decal", WallDecalBlock::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
 

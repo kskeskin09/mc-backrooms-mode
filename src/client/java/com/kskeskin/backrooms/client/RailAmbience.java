@@ -38,7 +38,7 @@ public final class RailAmbience extends AbstractTickableSoundInstance {
 	public void tick() {
 		age++;
 		float fadeIn = Math.min(1.0F, age / 80.0F);
-		float target = VOLUME * fadeIn * (1.0F - TransitionOverlay.whiteness());
+		float target = VOLUME * fadeIn;
 		volume += (Math.max(0.001F, target) - volume) * 0.2F;
 	}
 }

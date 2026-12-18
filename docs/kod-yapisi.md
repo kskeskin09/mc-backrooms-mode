@@ -27,7 +27,7 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 | `Backrooms` | Boyut anahtarları `LEVEL_0..5`, `sendToLevelN`, `claimExit`/`isExitAllowed`, bind/unbind, eşya temizleme, doğma noktası, `release`. |
 | `BackroomsCommands` | `/backrooms ...` komutları (bkz. [komutlar.md](komutlar.md)). |
 | `ExitTeleport` | `/backrooms level<N> exit` için mevcut levelin düzeninden en yakın ilk kapıyı bulur ve önündeki alanı kontrol eder. |
-| `LevelTransition` | Level 0 → 1: beyaz oda, x/n sayacı, beyazlaşma geçişi. |
+| `LevelTransition` | Level 0 → 1: içinden geçilen çıkış duvarına girince doğrudan Level 1 (`Level1Arrival`). |
 | `Stairwell` | Level 1 → 2: merdiven odası. |
 | `Level2`..`Level5` | Her levelin sunucu mantığı (varış, varil, siren, elektrik kesintisi, çıkış odası, hayalet tren ...). Her birinin `report()`/`exitReport()` metodları CI için. |
 | `FlickerDriver` | Level 0 lamba titremeleri. |
@@ -46,12 +46,12 @@ Her level için iki sınıf: **`LevelNLayout`** (Minecraft'tan bağımsız, tohu
 **`LevelNChunkGenerator`** (düzeni bloklara çevirir). Level 2'de düzen yerine `CitySchematic` + `Level2City` var.
 - `LayoutHolder` — çalışan sunucunun düzenlerini tutar (tohuma bağlı).
 - `MeetingPoint` — Level 0 varış noktaları + STAY TOGETHER varili.
-- `WhiteRoom` — Level 0 çıkış kapısının arkasındaki beyaz oda.
+- `WhiteRoom` — Level 0 çıkış duvarının arkasındaki eski beyaz oda (0.15.5'ten beri işlevsiz, Kerem yine de kalsın dedi).
 - Boyut JSON'ları: `src/main/resources/data/backrooms/{dimension,dimension_type,worldgen/biome}/levelN.json`
   (sis, ışık tonu `minecraft:visual/block_light_tint`, min_y, yükseklik burada).
 
 ## Bloklar (`block/`)
-`ExitDoorBlock` (L0 çıkışı), `FireDoorBlock` (L1–L4 çıkışları, kilit mantığı), `FlickeringLightBlock`, `MotionLightBlock`,
+`ExitDoorBlock` (eski L0 kapısı, artık konmuyor), `ExitMarkBlock` (L0 çıkışının kırmızı okları/çemberi; `EXIT_WALL` içinden geçilen duvar), `FireDoorBlock` (L1–L4 çıkışları, kilit mantığı), `FlickeringLightBlock`, `MotionLightBlock`,
 `BunkerLightBlock`, `BunkerWritingBlock`, `MetroLampBlock`, `StationClockBlock`, `StationSignBlock`, `WallDecalBlock`
 (STAY TOGETHER okları), `WallDecalLikeBlock`, `WhiteRoomShellBlock` (içi beyaz, dışı normal duvar), `MirrorBlock` (havuz aynası:
 sadece cam yüz), `WallFaceBlock` (`pool_tile_skin`: sadece oda tarafında duvar yüzü), `PoolSinkBlock` (`backed`: aynalı lavabo).
@@ -72,7 +72,7 @@ Sunucu (`backrooms.mixins.json`): `BlockDropsMixin` (hiçbir şey düşmez), `Fa
 **Yeni mixin eklerken json'a kaydetmeyi unutma** (0.11.1'de unutulmuştu).
 
 ## İstemci (`client/`)
-Overlay'ler: `GlitchEffect`, `WakeUpOverlay`, `TransitionOverlay`, `CaughtOverlay`, `SanityHud`, `SanityEffects`, `Stamina`, `NoticeQueue`.
+Overlay'ler: `GlitchEffect`, `WakeUpOverlay`, `CaughtOverlay`, `SanityHud`, `SanityEffects`, `Stamina`, `NoticeQueue`.
 Sesler: `HumSoundInstance`, `SirenSoundInstance` (L2), `Level3SirenSound`, `WeeperVoice`, `DripAmbience` (L1),
 `StationAnnouncements` (L4), `DistantTrains`, `GhostTrainClient` (L5). Diğer: `FlashlightLight`, `HeadMotion`, `Level3Client`.
 

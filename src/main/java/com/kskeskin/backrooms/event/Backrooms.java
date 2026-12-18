@@ -24,7 +24,6 @@ import com.kskeskin.backrooms.world.LayoutHolder;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
 import com.kskeskin.backrooms.world.MeetingPoint;
 import com.kskeskin.backrooms.net.WakeUpPayload;
-import com.kskeskin.backrooms.net.TransitionPayload;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -84,7 +83,7 @@ public final class Backrooms {
 
 	/**
 	 * After slipping through reality (dying) a player wakes up again in the level they belong to:
-	 * Level 0 at their first landing spot, Level 1 where they arrived from the white room.
+	 * Level 0 at their first landing spot, Level 1 where they arrived through the exit wall.
 	 */
 	public static void returnToCurrentLevel(MinecraftServer server, ServerPlayer player, MeetingPoint.@Nullable Spot spot) {
 		if (currentLevel(player) == 6 || currentLevel(player) == 7) {
@@ -115,7 +114,6 @@ public final class Backrooms {
 			sendToLevel2(server, player, Vec3.atBottomCenterOf(l2), yaw == null ? 0 : yaw, false);
 			return;
 		}
-		Level1Arrival.fixSpawn(server, player);
 		BlockPos l1 = player.getAttached(ModAttachments.LEVEL1_SPAWN);
 		if (currentLevel(player) == 1 && l1 != null) {
 			Float yaw = player.getAttached(ModAttachments.LEVEL1_SPAWN_YAW);
@@ -126,8 +124,8 @@ public final class Backrooms {
 	}
 
 	/**
-	 * Puts the player into Level 1 at {@code pos}. With {@code arriving} (coming through the white room) this becomes
-	 * their Level 1 spawn point and the screen fades in from white; otherwise they wake up there.
+	 * Puts the player into Level 1 at {@code pos}. With {@code arriving} (coming through Level 0's exit wall) this
+	 * becomes their Level 1 spawn point; otherwise they wake up there.
 	 */
 	public static void sendToLevel1(MinecraftServer server, ServerPlayer player, Vec3 pos, float yaw, boolean arriving) {
 		ServerLevel level1 = server.getLevel(LEVEL_1);
@@ -148,7 +146,7 @@ public final class Backrooms {
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());
 		if (arriving) {
-			ServerPlayNetworking.send(player, new TransitionPayload(1));
+			// straight in through the exit wall: only the game's own loading screen (Kerem 2026-12-18, no white-out)
 			setRespawn(server, player, LEVEL_1, pos);
 		} else {
 			ServerPlayNetworking.send(player, new WakeUpPayload());
@@ -422,7 +420,6 @@ public final class Backrooms {
 			return;
 		}
 		if (isInLevel1(player)) {
-			Level1Arrival.fixSpawn(server, player);
 			BlockPos l1 = player.getAttached(ModAttachments.LEVEL1_SPAWN);
 			if (l1 != null) setRespawn(server, player, LEVEL_1, Vec3.atBottomCenterOf(l1));
 			return;

@@ -18,13 +18,12 @@
 - **Damla:** gerçekçi su birikintisine damla, ~1/sn, uzaklarda, her seferinde farklı yönden.
 - Akıl sağlığı düşmez.
 
-## Varış odası (Kerem, 2026-12-18; 0.14.3)
-- Level 0'dan gelenler, ayrıldıkları beyaz odanın aynısı olan 3x3 beyaz bir odada uyanır (`Level1Arrival`,
-  `Level1Layout.arrivalDoor`). Oda, bölge (0, 0)'ın katı beton çekirdeğinde gizlidir; koyu meşe kapı (`ExitDoorBlock`) bir park
-  sırasının arka duvarındadır.
-- Kapı serbestçe açılır ve açık kalır. Level 1'deki herkes odadan çıkınca kapı kendiliğinden sessizce kapanır ve sonsuza dek kilitlenir.
-- Kilitlendikten sonra Level 1 doğma noktası kapının önüdür; geç gelenler de orada uyanır. 0.14.3'ten önce yaratılmış
-  dünyalarda oda yoktur, eski varış (park duvarı boyunca) kullanılır.
+## Varış (Kerem, 2026-12-18; 0.15.5)
+- Beyaz oda yok. Level 0'dan gelenler doğrudan otoparkta, bir park sırasının arka duvarındaki kapı boyutunda (1x2)
+  Level 0 sarı duvar kâğıdı parçasının önünde uyanır (`Level1Arrival`, `Level1Layout.arrivalDoor`, bölge (0, 0)).
+  Parça katıdır, içinden geri geçilmez. Doğma noktası da burası.
+- 0.14.3–0.15.4 dünyalarında orada eski koyu meşe kapı durur (artık hep kilitli); 0.14.3 öncesi dünyalarda eski varış
+  (park duvarı boyunca) kullanılır.
 
 ## Çıkış
 - 2 bölgede bir kapı (bölge = 172x168), varışın etrafındaki 336x336 karede (±168) yok. Tahmini medyan ~17 dk (10–31).

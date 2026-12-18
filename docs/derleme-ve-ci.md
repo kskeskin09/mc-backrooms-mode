@@ -32,7 +32,7 @@ Her push'ta (tüm dallar), PR'da, `v*` tag'lerinde ve yayınlanan release'lerde:
 3. `build/libs/` → **`backrooms-mod-jar`** artifact'ı (Kerem buradan indirir).
 4. **Sunucu duman testi:** `runServer` başlatılır, konsola komutlar yazılır (forceload + `/backrooms debug ...`).
    Loglarda şu satırların hepsi aranır; biri eksikse iş başarısız:
-   `SMOKE_*`, `items=12` (debug meeting 3), `L0_ROOM_OK`, `L1_SPAWN/FLOOR/LAMPS/STAIRWELL_OK`,
+   `SMOKE_*`, `items=12` (debug meeting 3), `L0_EXIT_OK`, `L1_SPAWN/FLOOR/LAMPS/STAIRWELL_OK`,
    `L2_SPAWN/WRAP/BE/EXIT/STAIRS/LOCKS/STEPS/BARREL/FLASHLIGHT_OK`,
    `L3_SPAWN/TUNNEL/LAMPS/POWER/BARREL/WRITING/WEEPER/EXIT_FAR/EXITROOM_OK`,
    `L4_SPAWN/TRACKS/HALL/EXITROOM_OK`, `L5_SPAWN/TUNNEL/LAMPS/EXIT_FAR/EXITROOM_OK`, `L6_POOL_OK`, `L7_POOL_OK`.

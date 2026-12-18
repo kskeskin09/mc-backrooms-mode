@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "backrooms:block/exit_mark_circle_top_left",
+    "side": "backrooms:block/yellow_wallpaper",
+    "top": "backrooms:block/yellow_wallpaper",
+    "particle": "backrooms:block/yellow_wallpaper"
+  }
+}

@@ -53,7 +53,7 @@ public final class Level1Layout {
 	public static final double DOOR_CHANCE = 0.5;
 
 	/** ROOM: part of the stairwell behind the fire door (see stairPart). */
-	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM, ARRIVAL_DOOR, ARRIVAL_ROOM, ARRIVAL_SHELL }
+	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM, ARRIVAL_DOOR }
 
 	/** One region: the core and its door. */
 	public static final class Region {
@@ -160,7 +160,7 @@ public final class Level1Layout {
 		Region r = new Region();
 		Random rnd = new Random(hash(sb, rg, 1));
 		if (sb == 0 && rg == 0) {
-			// the arrival region: its core hides the white room everyone wakes up in (no exit here)
+			// the arrival region: the Level 0 wallpaper patch is in a back wall of its core (no exit here)
 			int[] a = arrivalDoor();
 			r.coreSeg = a[4];
 			r.coreRow = a[5];
@@ -316,8 +316,6 @@ public final class Level1Layout {
 	public Column column(int x, int z) {
 		int ap = arrivalPart(x, z);
 		if (ap == WhiteRoom.DOOR) return Column.ARRIVAL_DOOR;
-		if (ap == WhiteRoom.INTERIOR) return Column.ARRIVAL_ROOM;
-		if (WhiteRoom.isShell(ap)) return Column.ARRIVAL_SHELL;
 		int sp = stairPart(x, z);
 		if (sp == ST_DOOR) return Column.EXIT;
 		if (sp != ST_NONE) return Column.ROOM;
@@ -417,9 +415,9 @@ public final class Level1Layout {
 	private volatile int[] arrivalDoor;
 
 	/**
-	 * The dark oak door of the white room players wake up in when they come from Level 0: in the parking back wall
-	 * of a row next to region (0, 0)'s core, as close to the middle of the region as possible; the 3x3 white room
-	 * ({@link WhiteRoom}) lies inside the core. {doorX, doorZ, intoX, intoZ, coreSegment, coreRow}.
+	 * The door-sized patch of Level 0 wallpaper players wake up in front of when they come from Level 0 (Kerem
+	 * 2026-12-18; until then a door into a white room): in the parking back wall of a row next to region (0, 0)'s
+	 * core, as close to the middle of the region as possible. {doorX, doorZ, intoX, intoZ, coreSegment, coreRow}.
 	 */
 	public int[] arrivalDoor() {
 		int[] a = arrivalDoor;
@@ -460,20 +458,7 @@ public final class Level1Layout {
 		return (float) Math.toDegrees(Math.atan2(-fx, fz));
 	}
 
-	/** Spots inside the white room, facing the door: along the back wall first, then the rows in front of it. */
-	public List<Spot> arrivalRoomSpots(int count) {
-		int[] a = arrivalDoor();
-		int ix = a[2], iz = a[3], rx = -iz, rz = ix;
-		List<Spot> all = new ArrayList<>();
-		for (int into = 3; into >= 1; into--) {
-			for (int lat : new int[]{0, -1, 1}) all.add(new Spot(a[0] + into * ix + lat * rx, a[1] + into * iz + lat * rz, yaw(-ix, -iz)));
-		}
-		List<Spot> spots = new ArrayList<>();
-		for (int i = 0; i < count; i++) spots.add(all.get(i % all.size()));
-		return spots;
-	}
-
-	/** Spots in the garage right in front of the arrival room's door, looking away from it (once it is locked). */
+	/** Spots in the garage right in front of the arrival patch, looking away from it. */
 	public List<Spot> arrivalOutsideSpots(int count) {
 		int[] a = arrivalDoor();
 		int ix = a[2], iz = a[3], rx = -iz, rz = ix;

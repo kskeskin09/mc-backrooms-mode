@@ -37,6 +37,7 @@
   "block.backrooms.garage_stairs": "Otopark Merdiveni",
   "backrooms.level2.soon": "Bu kapının ardında henüz bir şey yok... (Level 2 yakında)",
   "backrooms.exit_found": "%s bir çıkış buldu.",
+  "backrooms.exit_elsewhere_wall": "Diğerleri başka bir çıkış buldu... buradan geçilmiyor.",
   "backrooms.exit_elsewhere": "Diğerleri başka bir çıkış buldu... bu kapı açılmıyor.",
   "backrooms.level3.soon": "Bu kapının ardında henüz bir şey yok... (Level 3 yakında)",
   "subtitles.backrooms.siren": "Siren sesi",
@@ -131,5 +132,7 @@
   "subtitles.backrooms.footsteps_behind": "Ayak sesleri",
   "subtitles.backrooms.blood_bubbles": "Fokurtu",
   "subtitles.backrooms.hand_grab": "Şapırtı",
-  "backrooms.sanity.set": "%s oyuncunun akıl sağlığı %%%s yapıldı"
+  "backrooms.sanity.set": "%s oyuncunun akıl sağlığı %%%s yapıldı",
+  "block.backrooms.exit_wall": "Çıkış Duvarı",
+  "block.backrooms.exit_mark": "Kırmızı Sprey Boyalı Duvar Kağıdı"
 }

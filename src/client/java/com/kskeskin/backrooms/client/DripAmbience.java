@@ -27,7 +27,7 @@ public final class DripAmbience {
 
 	static void tick(Minecraft client, boolean inLevel1) {
 		if (!inLevel1) muted = false;
-		if (!inLevel1 || muted || TransitionOverlay.whiteness() > 0.5F) return;
+		if (!inLevel1 || muted) return;
 		if (--wait > 0) return;
 		// ~1 per second on average: 0.55 .. 1.5 s, sometimes a quick double drop
 		wait = RANDOM.nextFloat() < 0.12F ? 8 + RANDOM.nextInt(10) : 22 + RANDOM.nextInt(40);   // Kerem: half as often as before

@@ -21,7 +21,6 @@ public final class DistantTrains {
 			wait = -1;
 			return;
 		}
-		if (TransitionOverlay.whiteness() > 0.5F) return;
 		// the first one 20..40 s after arriving, then every 40 s..2 min (Kerem)
 		if (wait < 0) wait = 400 + RANDOM.nextInt(401);
 		if (--wait > 0) return;

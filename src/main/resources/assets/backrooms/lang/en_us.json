@@ -37,6 +37,7 @@
   "block.backrooms.garage_stairs": "Garage Stairs",
   "backrooms.level2.soon": "There is nothing behind this door yet... (Level 2 is coming)",
   "backrooms.exit_found": "%s found an exit.",
+  "backrooms.exit_elsewhere_wall": "The others found another exit... this one won't let you through.",
   "backrooms.exit_elsewhere": "The others found another exit... this one stays shut.",
   "backrooms.level3.soon": "There is nothing behind this door yet... (Level 3 is coming)",
   "subtitles.backrooms.siren": "Siren",
@@ -131,5 +132,7 @@
   "subtitles.backrooms.footsteps_behind": "Footsteps",
   "subtitles.backrooms.blood_bubbles": "Bubbling",
   "subtitles.backrooms.hand_grab": "Splash",
-  "backrooms.sanity.set": "Set sanity of %s player(s) to %s%%"
+  "backrooms.sanity.set": "Set sanity of %s player(s) to %s%%",
+  "block.backrooms.exit_wall": "Exit Wall",
+  "block.backrooms.exit_mark": "Red Spray Painted Wallpaper"
 }

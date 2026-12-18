@@ -20,6 +20,16 @@ final class ExitTeleport {
 
 	static boolean teleport(ServerPlayer player) {
 		var level = player.level();
+		if (Backrooms.isInLevel0(player)) {
+			// Level 0's exit is a walk-through wall, not a door: stand right in front of it, facing it
+			int[] d = LevelTransition.nearestExit(player.getBlockX(), player.getBlockZ());
+			if (d == null) return false;
+			Vec3 front = new Vec3(d[0] + 0.5 - 1.5 * d[2], 2, d[1] + 0.5 - 1.5 * d[3]);
+			float yaw = (float) Math.toDegrees(Math.atan2(-d[2], d[3]));
+			if (player.teleport(new TeleportTransition(level, front, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING)) == null) return false;
+			player.resetFallDistance();
+			return true;
+		}
 		BlockPos door = nearest(player);
 		if (door == null) return false;
 		var state = level.getBlockState(door);

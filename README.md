@@ -9,7 +9,7 @@ Oradan her levelin tek bir ortak çıkışını bulup birlikte bir sonrakine ge�
 ## Leveller
 | # | Level | Öne çıkanlar | Çıkış |
 |---|---|---|---|
-| 0 | **Sarı odalar** | Sarı duvar kâğıdı, nemli halı, uğuldayan floresanlar, sonsuz labirent/oda/salon bölgeleri, titreyen lambalar. STAY TOGETHER okları → hazmat takımı varili. | Gizli koyu meşe kapı → beyaz oda → beyazlaşarak geçiş |
+| 0 | **Sarı odalar** | Sarı duvar kâğıdı, nemli halı, uğuldayan floresanlar, sonsuz labirent/oda/salon bölgeleri, titreyen lambalar. STAY TOGETHER okları → hazmat takımı varili. | Kırmızı çember + oklarla işaretli, içinden geçilen duvar → doğrudan Level 1 |
 | 1 | **Terk edilmiş otopark** | Hareket sensörlü lambalar (derin "klonk"), uzak damlalar, sonsuz park sıraları. | Yangın kapısı → sessiz aydınlık merdiven odası |
 | 2 | **Sonsuz karlı şehir** | Her yöne tekrar eden Sovyet şehri, kış sisi, tüm haritada duyulan siren, el feneri + pil. | Bir apartman girişinin arkasında spiral merdiven |
 | 3 | **Sığınak** | Elektrik kesintileri + hava saldırısı sireni, duvarlarda kanlı yazılar, **Ağlayan**: ışıkta donar, karanlıkta avlar. | Yeşil EXIT ışıklı yangın kapısı → STAFF kapısı |
@@ -58,7 +58,7 @@ src/main/java/com/kskeskin/backrooms/
     Backrooms.java           level boyutları, sendToLevelN, ortak çıkış seçimi, bind/release, doğma
     BackroomsCommands.java   /backrooms komutları (collapse, release, sanity, levelN enter/exit/scare/hallucination, debug)
     Scares.java, Noise.java  korku yönetmeni, ses ölçeği (yaratıkların duyması)
-    LevelTransition.java     Level 0 -> 1 beyaz oda
+    LevelTransition.java     Level 0 -> 1 (içinden geçilen çıkış duvarı)
     Stairwell.java           Level 1 -> 2 merdiven odası
     Level2..Level5.java      her levelin sunucu mantığı (siren, kesinti, çıkış odası, tren ...)
     FlickerDriver.java       Level 0 lamba titremeleri
@@ -75,7 +75,7 @@ src/client/java/.../client/
   FlashlightLight.java       istemci tarafı dinamik el feneri ışığı (Sodium uyumlu)
   Stamina, SanityHud, SanityEffects, HeadMotion, NoticeQueue, NoiseMeter, OldTv, ClientScares
   voice/                     yakın sesli sohbet
-  WakeUpOverlay, GlitchEffect, TransitionOverlay, CaughtOverlay
+  WakeUpOverlay, GlitchEffect, CaughtOverlay
   Level3Client, GhostTrainClient, StationAnnouncements, DripAmbience, *Sound*
   render/                    yaratık modelleri ve çiziciler
 tools/*.py                   doku ve ses üreticileri (hum, siren, dokular, Ağlayan ...)

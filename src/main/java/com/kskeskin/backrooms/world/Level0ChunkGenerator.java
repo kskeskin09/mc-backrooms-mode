@@ -22,9 +22,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -35,6 +33,7 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.block.ExitMarkBlock;
 import com.kskeskin.backrooms.block.WhiteRoomShellBlock;
 
 /**
@@ -96,18 +95,7 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 					}
 					case DOORWAY -> section.setBlockState(lx, 5, lz, wall, false);
 					case EXIT -> {
-						// a plain dark oak door in the wall of the sealed cell; the white room lies behind it.
-						// The door leaf sits on the corridor side of its block, so nobody can step into the
-						// door's block without opening it.
-						int[] d = layout.exitDoor(x, z);
-						Direction facing = d == null ? Direction.NORTH : d[2] > 0 ? Direction.EAST : d[2] < 0 ? Direction.WEST
-								: d[3] > 0 ? Direction.SOUTH : Direction.NORTH;
-						BlockState door = ModBlocks.EXIT_DOOR.defaultBlockState().setValue(DoorBlock.FACING, facing);
-						section.setBlockState(lx, 2, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), false);
-						section.setBlockState(lx, 3, lz, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
-						BlockState above = ModBlocks.shell(WhiteRoomShellBlock.Style.WALLPAPER, facing);
-						section.setBlockState(lx, 4, lz, above, false);
-						section.setBlockState(lx, 5, lz, above, false);
+						// set below with the marks around it
 					}
 					case ROOM -> section.setBlockState(lx, FLOOR_Y, lz, roomFloor, false);
 					case ROOM_SHELL -> {
@@ -115,6 +103,22 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 						for (int y = 2; y <= 5; y++) section.setBlockState(lx, y, lz, shell, false);
 					}
 					case FLOOR -> {
+					}
+				}
+
+				int lat = layout.exitLat(x, z);
+				if (lat != Level0Layout.NO_MARK) {
+					// the exit (Kerem 2026-12-18): a door-sized patch of wallpaper you walk into, ringed in red with red
+					// arrows all around pointing at it. The old white room still sits behind it, unused.
+					int[] d = layout.exitDoor(x, z);
+					Direction front = d[2] > 0 ? Direction.WEST : d[2] < 0 ? Direction.EAST : d[3] > 0 ? Direction.NORTH : Direction.SOUTH;
+					for (int y = 2; y <= 5; y++) {
+						int mark = exitMark(lat, y);
+						BlockState st = mark < 0 ? ModBlocks.EXIT_WALL.defaultBlockState()
+								: ModBlocks.EXIT_MARK.defaultBlockState()
+										.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, front)
+										.setValue(ExitMarkBlock.PART, mark);
+						section.setBlockState(lx, y, lz, st, false);
 					}
 				}
 
@@ -131,6 +135,25 @@ public class Level0ChunkGenerator extends ChunkGenerator {
 			}
 		}
 		return CompletableFuture.completedFuture(chunk);
+	}
+
+	/**
+	 * The painted wall block at sideways offset {@code lat} from the exit (negative = left of someone facing it) and
+	 * height {@code y}, or -1 for the walk-through exit itself (lat 0, y 2..3). The ring takes the 3x3 blocks around
+	 * the exit's top (open at the bottom), arrows fill the rest of the wall up to 3 blocks to either side.
+	 */
+	public static int exitMark(int lat, int y) {
+		if (lat == 0) return y <= 3 ? -1 : y == 4 ? ExitMarkBlock.CIRCLE_TOP : ExitMarkBlock.ARROW_DOWN;
+		boolean left = lat < 0;
+		if (y == 5) return left ? ExitMarkBlock.ARROW_DOWN_RIGHT : ExitMarkBlock.ARROW_DOWN_LEFT;
+		if (Math.abs(lat) == 1) {
+			return switch (y) {
+				case 4 -> left ? ExitMarkBlock.CIRCLE_TOP_LEFT : ExitMarkBlock.CIRCLE_TOP_RIGHT;
+				case 3 -> left ? ExitMarkBlock.CIRCLE_LEFT : ExitMarkBlock.CIRCLE_RIGHT;
+				default -> left ? ExitMarkBlock.CIRCLE_BOTTOM_LEFT : ExitMarkBlock.CIRCLE_BOTTOM_RIGHT;
+			};
+		}
+		return left ? ExitMarkBlock.ARROW_RIGHT : ExitMarkBlock.ARROW_LEFT;
 	}
 
 	@Override

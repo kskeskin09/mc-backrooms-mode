@@ -17,7 +17,6 @@ import com.kskeskin.backrooms.net.WakeUpPayload;
 import com.kskeskin.backrooms.net.BlackoutPayload;
 import com.kskeskin.backrooms.world.Level0ChunkGenerator;
 import com.kskeskin.backrooms.world.Level1ChunkGenerator;
-import com.kskeskin.backrooms.net.TransitionPayload;
 import com.kskeskin.backrooms.net.StairwellPayload;
 import com.kskeskin.backrooms.event.LevelTransition;
 
@@ -48,7 +47,6 @@ public class BackroomsMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(GlitchPayload.TYPE, GlitchPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WakeUpPayload.TYPE, WakeUpPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BlackoutPayload.TYPE, BlackoutPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(TransitionPayload.TYPE, TransitionPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.NoticePayload.TYPE, com.kskeskin.backrooms.net.NoticePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(com.kskeskin.backrooms.net.SirenPayload.TYPE, com.kskeskin.backrooms.net.SirenPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StairwellPayload.TYPE, StairwellPayload.CODEC);

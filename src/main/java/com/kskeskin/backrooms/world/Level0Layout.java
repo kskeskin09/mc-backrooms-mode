@@ -331,6 +331,52 @@ public final class Level0Layout {
 		return r.exitVertical ? new int[]{ex, ez + CENTER, r.intoX, 0} : new int[]{ex + CENTER, ez, 0, r.intoZ};
 	}
 
+	/**
+	 * The lamps on the open side of an exit (door from {@link #exitDoor}) that keep flickering, nearest first
+	 * (Kerem 2026-12-18: 5 of them). Lamps in the cell right in front of the exit come first among equally near ones.
+	 * Each as {x, z}.
+	 */
+	public List<int[]> exitLamps(int[] door) {
+		int dx = door[0], dz = door[1], ix = door[2], iz = door[3];
+		int fcx = Math.floorDiv(dx - ix, CELL), fcz = Math.floorDiv(dz - iz, CELL);
+		List<long[]> found = new ArrayList<>();
+		for (int x = dx - 16; x <= dx + 16; x++) {
+			for (int z = dz - 16; z <= dz + 16; z++) {
+				if ((x - dx) * -ix + (z - dz) * -iz < 1) continue;
+				if (ceiling(x, z) != Ceiling.LIGHT) continue;
+				long d2 = (long) (x - dx) * (x - dx) + (long) (z - dz) * (z - dz);
+				boolean front = Math.floorDiv(x, CELL) == fcx && Math.floorDiv(z, CELL) == fcz;
+				found.add(new long[]{d2, front ? 0 : 1, hash(x, z, 211) & 0xFFFF, x, z});
+			}
+		}
+		found.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : a[1] != b[1] ? Long.compare(a[1], b[1]) : Long.compare(a[2], b[2]));
+		List<int[]> lamps = new ArrayList<>();
+		for (int i = 0; i < Math.min(5, found.size()); i++) lamps.add(new int[]{(int) found.get(i)[3], (int) found.get(i)[4]});
+		return lamps;
+	}
+
+	/** No exit mark at this column (see {@link #exitLat}). */
+	public static final int NO_MARK = Integer.MIN_VALUE;
+
+	/**
+	 * Sideways offset of (x, z) from the exit of its region along the exit's wall line, as seen by someone standing in
+	 * front of it (negative = to their left), if it is within 3 blocks; otherwise {@link #NO_MARK}. 0 is the exit itself.
+	 * Those wall blocks carry the red arrows and ring (Kerem 2026-12-18).
+	 */
+	public int exitLat(int x, int z) {
+		int[] d = exitDoor(x, z);
+		if (d == null) return NO_MARK;
+		int lat;
+		if (d[2] != 0) {
+			if (x != d[0]) return NO_MARK;
+			lat = (z - d[1]) * d[2];
+		} else {
+			if (z != d[1]) return NO_MARK;
+			lat = -(x - d[0]) * d[3];
+		}
+		return Math.abs(lat) <= 3 ? lat : NO_MARK;
+	}
+
 	/** Is the node (wall line crossing) at world (nx, nz) free of walls and marked for a thick pillar? */
 	private boolean freePillarAt(int nx, int nz) {
 		if (verticalEdgeAt(nx, nz + 1) != Edge.OPEN || verticalEdgeAt(nx, nz - 1) != Edge.OPEN
@@ -384,20 +430,10 @@ public final class Level0Layout {
 		int rx = Math.floorDiv(x, REGION), rz = Math.floorDiv(z, REGION);
 		Region r = region(rx, rz);
 		int cx = (x - rx * REGION) / CELL, cz = (z - rz * REGION) / CELL;
-		// one light of the cell may be broken
-		if (isNearExit(r, rx, rz, x, z)) return Ceiling.NERVOUS_LIGHT;
+		// one light of the cell may be broken (the lamps in front of an exit are driven by FlickerDriver)
 		if (r.light[cx][cz] == Ceiling.BROKEN_LIGHT && ox == 2 && oz == 6) return Ceiling.BROKEN_LIGHT;
 		// ordinary lamps flicker on demand (FlickerDriver swaps one in for a moment)
 		return Ceiling.LIGHT;
-	}
-
-	/** The ceiling light right in front of the region's exit door (on its visible, framed side) flickers a lot. */
-	private static boolean isNearExit(Region r, int rx, int rz, int x, int z) {
-		if (r.exitCx < 0) return false;
-		int ex = rx * REGION + r.exitCx * CELL, ez = rz * REGION + r.exitCz * CELL;
-		// lights sit at offsets 2 and 6 of a cell; take the one in the front cell next to the door
-		if (r.exitVertical) return x == ex - 2 * r.intoX && z == ez + 2;
-		return z == ez - 2 * r.intoZ && x == ex + 2;
 	}
 
 	// ---------------------------------------------------------------- cell level queries (global cell coords)
