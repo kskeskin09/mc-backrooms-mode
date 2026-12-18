@@ -1,4 +1,4 @@
-range:net/minecraft/client/renderer/GameRenderer@120,150
-range:net/minecraft/client/renderer/GameRenderer@240,262
-range:net/minecraft/client/renderer/GameRenderer@436,560
-grep:gameRenderer.render(
+find:GuiRenderer.java
+find:CrossFrameResourcePool.java
+find:LevelTargetBundle.java
+grep:import .*GuiRenderer;
