@@ -53,7 +53,7 @@ nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-orne
 Hotbar üstünde sırayla kısa notlar; biri beklerken ekrandaki iki kat hızlı biter. Aynı kanaldaki notlar (x/n sayacı) yerinde güncellenir.
 
 ## Kafa hareketi ve bulanıklık (`HeadMotion`, 0.11.1+)
-Etrafa bakarken kafa dönüşe hafifçe yatar; yürürken/koşarken adımlarla sallanır (birkaç derece). Hızlı dönüşlerde
+Etrafa bakarken kafa dönüşe hafifçe yatar; yürürken/koşarken adımlarla sallanır (birkaç derece; 0.14.4'te Kerem isteğiyle ~%40 artırıldı: yürüme 1.0°, koşu 2.1°, dönüşte en çok 3.6°). Hızlı dönüşlerde
 vanilla `box_blur` tabanlı hareket bulanıklığı (`backrooms:motion_blur_*`).
 
 ## Lambalar ve uğultu
