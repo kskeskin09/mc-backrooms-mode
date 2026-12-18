@@ -15,7 +15,8 @@ public final class OldTv {
 	public static Identifier effect() {
 		if (BackroomsConfig.get().screen != BackroomsConfig.ScreenMode.OLD_TV) return null;
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null || client.player == null) return null;
+		// only in the Backrooms (Kerem): the normal world before the collapse stays normal
+		if (client.level == null || client.player == null || !com.kskeskin.backrooms.event.Backrooms.isBackrooms(client.level.dimension())) return null;
 		Float s = client.player.getAttached(ModAttachments.SANITY);
 		float sanity = s == null ? 20.0F : s;
 		int level = sanity >= 15.0F ? 0 : sanity >= 10.0F ? 1 : sanity >= 5.0F ? 2 : 3;

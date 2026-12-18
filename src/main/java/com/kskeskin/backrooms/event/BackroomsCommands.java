@@ -30,6 +30,8 @@ public final class BackroomsCommands {
 							ctx.getSource().sendFailure(Component.translatable("backrooms.exit.unavailable"));
 							return 0;
 						}))
+						// Kerem: start a scare by name (tab completes the names); "big" = the level's big event
+						.then(scareCommand())
 						// Kerem: set sanity to a percentage (it keeps changing as usual afterwards)
 						.then(Commands.literal("sanity").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
 								.executes(ctx -> setSanity(ctx.getSource(), java.util.List.of(ctx.getSource().getPlayerOrException()),
@@ -179,5 +181,31 @@ public final class BackroomsCommands {
 		for (ServerPlayer p : players) p.setAttached(com.kskeskin.backrooms.ModAttachments.SANITY, 20.0F * percent / 100.0F);
 		source.sendSuccess(() -> Component.translatable("backrooms.sanity.set", players.size(), percent), true);
 		return players.size();
+	}
+
+	/** Scare names for /backrooms scare (see scare.Scare). */
+	private static final String[][] SCARES = {
+			{"jumpscare", "0"}, {"figure", "1"}, {"steps_behind", "2"}, {"fake_exit_note", "-1"},
+			{"dark_corridor", "10"}, {"corridor_figure", "11"}, {"wall_knock", "12"},
+			{"car_alarm", "20"}, {"roof_figure", "30"}, {"window_face", "31"}, {"writing", "40"},
+			{"bench_figure", "50"}, {"train_announce", "51"}, {"lamp_glare", "61"}, {"rumble", "62"},
+			{"cabin_door", "70"}, {"light_row", "71"}, {"mirror", "72"}, {"stains", "80"}, {"bubbles", "81"}};
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> scareCommand() {
+		var root = Commands.literal("scare");
+		root.then(Commands.literal("big").executes(ctx -> {
+			String r = Scares.forceBig(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+			ctx.getSource().sendSuccess(() -> Component.literal(r), false);
+			return 1;
+		}));
+		for (String[] sc : SCARES) {
+			int kind = Integer.parseInt(sc[1]);
+			root.then(Commands.literal(sc[0]).executes(ctx -> {
+				boolean ok = Scares.start(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), kind);
+				ctx.getSource().sendSuccess(() -> Component.literal(ok ? "SCARE_OK " + sc[0] : "SCARE_NO_ROOM " + sc[0]), false);
+				return ok ? 1 : 0;
+			}));
+		}
+		return root;
 	}
 }

@@ -51,12 +51,20 @@ public class BackroomsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.APPARITION,
 				com.kskeskin.backrooms.client.render.ApparitionRenderer::new);
 		com.kskeskin.backrooms.client.voice.VoiceChat.init();
+		// Kerem: "Backrooms Settings" in the Options screen, right under Telemetry Data; only once you are in the Backrooms
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (!(screen instanceof net.minecraft.client.gui.screens.PauseScreen)) return;
-			net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
-							net.minecraft.network.chat.Component.translatable("backrooms.settings.button"),
-							b -> client.gui.setScreen(new com.kskeskin.backrooms.client.config.BackroomsSettingsScreen(screen)))
-					.bounds(4, 4, 110, 20).build());
+			if (!(screen instanceof net.minecraft.client.gui.screens.options.OptionsScreen)) return;
+			if (client.level == null || !Backrooms.isBackrooms(client.level.dimension())) return;
+			java.util.List<net.minecraft.client.gui.components.AbstractWidget> widgets = net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen);
+			net.minecraft.network.chat.Component telemetry = net.minecraft.network.chat.Component.translatable("options.telemetry");
+			for (net.minecraft.client.gui.components.AbstractWidget w : java.util.List.copyOf(widgets)) {
+				if (!w.getMessage().equals(telemetry)) continue;
+				widgets.add(net.minecraft.client.gui.components.Button.builder(
+								net.minecraft.network.chat.Component.translatable("backrooms.settings.button"),
+								b -> client.gui.setScreen(new com.kskeskin.backrooms.client.config.BackroomsSettingsScreen(screen)))
+						.bounds(w.getX(), w.getY() + w.getHeight() + 4, w.getWidth(), 20).build());
+				return;
+			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
 			if (payload.phase() == 0) TransitionOverlay.startRise();

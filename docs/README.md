@@ -12,4 +12,4 @@ Bu klasör hem Kerem hem de projede çalışan yapay zekâ asistanları içindir
 - Leveller: [0](levels/level0.md) · [1](levels/level1.md) · [2](levels/level2.md) · [3](levels/level3.md) · [4](levels/level4.md) · [5](levels/level5.md) · [7](levels/level7.md) · [8](levels/level8.md)
 - [fikirler.md](fikirler.md) — onaylanmamış fikirler
 
-Güncel sürüm: **0.14.1**. Bir şey değiştiğinde ilgili dosyayı da güncelle.
+Güncel sürüm: **0.14.2**. Bir şey değiştiğinde ilgili dosyayı da güncelle.
