@@ -10,7 +10,7 @@
 
 ## Peronlar ve raylar
 - Ana peron 7+7=14 geniş; ince doğu peronu 6 geniş (çatı/saat/tabela yok, banklar sadece raya bakar, yarısı kadar).
-- Sütunlar kenardan 4. blokta, bank/lamba 5. blokta. Banklar 3 uzun: 3 kapalı ladin tuzak kapısı oturak; iki ucunun altında platforma bir blok gömülü zırh standı ayak olur (Kerem 2026-12-18; marker: vurulamaz, etkileşilemez, nişan alınamaz; sessiz, ölümsüz, yerçekimsiz; `Level4ChunkGenerator.spawnOriginalMobs`). Eski dünyalarda önceden oluşmuş bölümler demir parmaklıklı kalır.
+- Sütunlar kenardan 4. blokta, bank/lamba 5. blokta. Banklar 3 uzun: 3 kapalı ladin tuzak kapısı oturak; iki ucunun altında platforma bir blok gömülü zırh standı ayak olur (Kerem 2026-12-18; marker: vurulamaz, etkileşilemez, nişan alınamaz; sessiz, yerçekimsiz; `Level4ChunkGenerator.spawnOriginalMobs`). Eski dünyalarda önceden oluşmuş bölümler demir parmaklıklı kalır.
 - Kenar hücreler düz taş basamak + 1 derin kanal; kanalda raylara bakan taş merdivenler, boş kısımlarında yağmur suyu (su dolu merdiven); sarı çizgi. Ray yatağı peronun 1 altı.
 - Raylar: enine "basamak, örs, basamak x3, örs, basamak"; örs her blokta, basamak her 2. blokta; örslerin altında koyu meşe kalas.
   Her yanda kenar, hat, 1 boşluk, hat, kenar (iki yanda çift hat). Hat aralarında her 24 blokta zincir telli katener direkleri.

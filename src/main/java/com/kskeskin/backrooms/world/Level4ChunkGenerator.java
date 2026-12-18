@@ -221,7 +221,7 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 
 	/**
 	 * Bench legs (Kerem, 2026-12-18): an armor stand under each end of a bench, sunk one block into the platform, the
-	 * trapdoor seat on top. Marker stands (no hit box: no hitting, using or aiming at them), silent, invulnerable, no
+	 * trapdoor seat on top. Marker stands (no hit box: no hitting, using or aiming at them, so nothing can hurt them), silent, no
 	 * gravity; turned so the shoulder bar runs along the bench.
 	 */
 	@Override
@@ -241,7 +241,6 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 				((com.kskeskin.backrooms.mixin.ArmorStandAccessor) leg).backrooms$setMarker(true);
 				leg.setNoBasePlate(true);
 				leg.setSilent(true);
-				leg.setInvulnerable(true);
 				leg.setNoGravity(true);
 				region.addFreshEntity(leg);
 			}
