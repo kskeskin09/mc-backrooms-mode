@@ -49,6 +49,7 @@
   "item.backrooms.flashlight.off": "Off",
   "item.backrooms.flashlight.empty": "Battery empty",
   "item.backrooms.flashlight.changing": "Changing the battery...",
+  "item.backrooms.flashlight.changing_count": "Battery is changing, %s",
   "subtitles.backrooms.flashlight_click": "Flashlight clicks",
   "subtitles.backrooms.breath": "Out of breath",
   "block.backrooms.bunker_floor": "Shelter Floor",
