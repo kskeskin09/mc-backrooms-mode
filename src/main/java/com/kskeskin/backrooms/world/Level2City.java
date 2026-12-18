@@ -82,11 +82,44 @@ public final class Level2City {
 			// never within the 80x80 square around the arrival (Kerem), in any copy of the city
 			List<CitySchematic.Exit> all = new ArrayList<>();
 			for (CitySchematic.Exit c : city().exits) if (!nearArrival(c)) all.add(c);
+			// nor in the nearest apartment building (Kerem 2026-12-18)
+			List<CitySchematic.Exit> far = new ArrayList<>(all);
+			far.removeAll(nearestBuilding(all));
+			if (!far.isEmpty()) all = far;
 			if (all.isEmpty()) all = city().exits;
 			e = all.isEmpty() ? null : all.get(new Random(seed ^ 0x4C3256C17EL).nextInt(all.size()));
 			exit = e;
 		}
 		return e;
+	}
+
+	private static double arrivalDistance(CitySchematic.Exit e) {
+		int dx = Math.abs(e.x() - SPAWN_X), dz = Math.abs(e.z() - SPAWN_Z);
+		dx = Math.min(dx, city().width - dx);
+		dz = Math.min(dz, city().length - dz);
+		return Math.sqrt((double) dx * dx + (double) dz * dz);
+	}
+
+	/**
+	 * The entrances of the apartment building nearest to the arrival: the nearest entrance and every entrance chained to
+	 * it along the same front (same x or z within a block, at most 40 blocks to the next one).
+	 */
+	private static List<CitySchematic.Exit> nearestBuilding(List<CitySchematic.Exit> from) {
+		List<CitySchematic.Exit> building = new ArrayList<>();
+		CitySchematic.Exit first = null;
+		for (CitySchematic.Exit c : from) if (first == null || arrivalDistance(c) < arrivalDistance(first)) first = c;
+		if (first == null) return building;
+		building.add(first);
+		for (int i = 0; i < building.size(); i++) {
+			CitySchematic.Exit b = building.get(i);
+			for (CitySchematic.Exit c : from) {
+				if (building.contains(c)) continue;
+				boolean sameZ = Math.abs(c.z() - b.z()) <= 1 && Math.abs(c.x() - b.x()) <= 40;
+				boolean sameX = Math.abs(c.x() - b.x()) <= 1 && Math.abs(c.z() - b.z()) <= 40;
+				if (sameZ || sameX) building.add(c);
+			}
+		}
+		return building;
 	}
 
 	/** Half the side of the square around the arrival where the exit may not be (Kerem: 80x80). */

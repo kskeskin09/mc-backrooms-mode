@@ -28,6 +28,7 @@ yaklaştıkça yüksek ve doğru yönden. Altyazı "Siren sesi". Merdiven odası
 - Dünya başına tohumdan bir koyu meşe giriş seçilir (her karoda aynı yer). Aday listesi `exits.txt` (44 kapı yaprağı,
   `tools/make_level2_exits.py`; .schem değişirse yeniden çalıştır).
 - Varışın ±40 (80x80, toroidal) karesinde çıkış yok (`Level2City.NO_EXIT_RADIUS`).
+- Varışa en yakın apartmanda da çıkış yok (Kerem, 2026-12-18): en yakın giriş ve aynı cephede ona ≤40 blokla zincirlenen girişler (`Level2City.nearestBuilding`).
 - Girişin arka duvarında yangın kapısı → duvarlı/çatılı 2x2 spiral (9 basamak) → girişin altında 3x3 bodrum → alt yangın kapısı → Level 3.
 - Çıkışı seçmek ve "bir çıkış buldu" mesajı ilk kapı açılınca olur.
 
