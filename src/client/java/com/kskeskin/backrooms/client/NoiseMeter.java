@@ -11,7 +11,7 @@ import com.kskeskin.backrooms.event.Noise;
 /**
  * Kerem (2026-12-18): a stepped noise meter in the top-right corner, 15 bars from yellow (quiet) to red (loud),
  * showing how much noise you make right now: sneaking 1-2 bars, walking 3-4, running 7-8, a jump 6-7, a running
- * jump 10-11, and your voice by its loudness. It is the same scale the Watchman hears by ({@link Noise}).
+ * jump 10-11, your voice by its loudness, and doors, falls, getting hurt, swimming; layered, not summed. It is the same scale the Watchman hears by ({@link Noise}).
  */
 public final class NoiseMeter {
 	private static final int BAR_W = 3, GAP = 1, MIN_H = 3, MARGIN = 6;
@@ -19,9 +19,7 @@ public final class NoiseMeter {
 
 	private static boolean active;
 	private static float shown, shownBefore;
-	private static boolean wasOnGround = true;
-	private static int jumpTicks;
-	private static boolean runJump;
+	private static Noise.Tracker tracker = new Noise.Tracker();
 	private static float wobble;
 	private static int wobbleTimer;
 	/** Voice: blocks it carries (Noise scale) and when it was measured (ms). */
@@ -44,27 +42,21 @@ public final class NoiseMeter {
 		shownBefore = shown;
 		if (!active) {
 			shown = shownBefore = 0.0F;
-			jumpTicks = 0;
+			tracker = new Noise.Tracker();
 			return;
 		}
-		double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, dy = p.getY() - p.yo;
-		double speed = Math.sqrt(dx * dx + dz * dz);
-		boolean onGround = p.onGround();
-		if (wasOnGround && !onGround && dy > 0.05 && !p.isInWater()) {
-			jumpTicks = Noise.JUMP_TICKS;
-			runJump = p.isSprinting();
-		} else if (jumpTicks > 0) {
-			jumpTicks--;
-		}
-		wasOnGround = onGround;
 		// each pair (1-2, 3-4 ...) flickers between its two values
 		if (--wobbleTimer <= 0) {
 			wobbleTimer = 3 + p.getRandom().nextInt(5);
 			wobble = p.getRandom().nextBoolean() ? 1.0F : 0.0F;
 		}
-		float target = Noise.movement(p.isCrouching(), p.isSprinting(), speed, jumpTicks, runJump, wobble);
-		if (System.currentTimeMillis() - voiceAt < 250) target = Math.max(target, Math.round(Noise.bars(voiceBlocks)));
-		target = Math.min(Noise.MAX, target);
+		float voice = System.currentTimeMillis() - voiceAt < 250 ? Noise.bars(voiceBlocks) : 0.0F;
+		if (Noise.clientPulseAt != 0) {
+			tracker.pulse(Noise.clientPulse, 10);
+			Noise.clientPulseAt = 0;
+		}
+		tracker.tick(p, wobble, voice);
+		float target = Math.min(Noise.MAX, tracker.now);
 		// up at once, down smoothly
 		shown = target >= shown ? target : Math.max(target, shown - 0.6F);
 	}

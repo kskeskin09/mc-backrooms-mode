@@ -118,9 +118,8 @@ public class WatchmanEntity extends BackroomsCreature {
 			for (ServerPlayer p : level.players()) {
 				if (!huntable(p, level) || Stairwell.isInside(p)) continue;
 				double d = p.distanceTo(this);
-				// the same noise scale as the player's meter (event.Noise): moving/jumping, or the voice's loudness
-				boolean loud = d < Math.max(com.kskeskin.backrooms.event.Noise.blocks(com.kskeskin.backrooms.event.Noise.movementPeak(p)),
-						com.kskeskin.backrooms.event.Voice.hearRange(p, 10));
+				// the same noise as the player's meter (event.Noise): moving, jumping, voice, doors ... layered
+				boolean loud = d < com.kskeskin.backrooms.event.Noise.blocks(com.kskeskin.backrooms.event.Noise.peak(p));
 				if (loud && d < hd) {
 					hd = d;
 					heard = p;
