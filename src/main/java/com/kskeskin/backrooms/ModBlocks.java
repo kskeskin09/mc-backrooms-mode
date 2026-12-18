@@ -135,8 +135,10 @@ public final class ModBlocks {
 	public static final Block POOL_RED_LAMP = register("pool_red_lamp", Block::new, props(MapColor.SNOW, SoundType.STONE).lightLevel(state -> 15));
 	public static final Block POOL_STAIN = register("pool_stain", Block::new, props(MapColor.SNOW, SoundType.STONE));
 	public static final Block POOL_STAIN_DARK = register("pool_stain_dark", Block::new, props(MapColor.SNOW, SoundType.STONE));
-	/** Mirror over a pool washroom sink; FIGURE shows (client-side, for a moment) somebody standing behind you. */
-	public static final Block MIRROR = register("mirror", com.kskeskin.backrooms.block.MirrorBlock::new, props(MapColor.SNOW, SoundType.GLASS));
+	/** Mirror over the pool washroom sinks: a sheet of glass, the mirrored room is built behind it (Kerem: it reflects). */
+	public static final Block MIRROR = register("mirror", com.kskeskin.backrooms.block.MirrorBlock::new, props(MapColor.SNOW, SoundType.GLASS).noOcclusion());
+	/** Just the tile face of the wall around a mirror (the mirrored room continues behind it). */
+	public static final Block POOL_TILE_SKIN = register("pool_tile_skin", com.kskeskin.backrooms.block.WallFaceBlock::new, props(MapColor.SNOW, SoundType.STONE).noOcclusion());
 	public static final Block POOL_SINK = register("pool_sink", com.kskeskin.backrooms.block.PoolSinkBlock::new, props(MapColor.SNOW, SoundType.STONE).noOcclusion());
 
 	private ModBlocks() {

@@ -733,6 +733,8 @@ public final class Level3 {
 		BlockPos wall = new BlockPos(layout.arrivalX() + 2, Level3Layout.TEXT_Y, layout.rowZ(0) - Level3Layout.HALF - 1);
 		BlockState ws = l3.getBlockState(wall);
 		sb.append(ws.is(ModBlocks.BUNKER_WRITING) && ws.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING) == Direction.SOUTH
+				&& Level3Layout.TOTAL_TILES == com.kskeskin.backrooms.world.Level3WritingFrames.PLACED_TILES
+				&& com.kskeskin.backrooms.world.Level3WritingFrames.FRAMES.length == Level3Layout.TEXTS.length
 				? "L3_WRITING_OK; " : "L3_WRITING_BAD " + ws + "; ");
 		// the Weeping: can be created, frozen in the light, takes no damage
 		WeeperEntity w = new WeeperEntity(ModEntities.WEEPER, l3);

@@ -15,6 +15,10 @@ public class ApparitionEntity extends BackroomsCreature {
 	public static final int SITTING = 1;
 	/** A pale face (in a window, in the ghost train). */
 	public static final int FACE = 2;
+	/** Level 6: the figure in the washroom mirror, in a white coat. */
+	public static final int COAT = 3;
+	/** Level 7: the same figure, its clothes soaked in blood. */
+	public static final int COAT_BLOODY = 4;
 
 	public int variant;
 

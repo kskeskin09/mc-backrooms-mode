@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "backrooms:block/bunker_writing_143",
+    "side": "backrooms:block/bunker_wall_upper",
+    "top": "backrooms:block/bunker_wall_upper",
+    "particle": "backrooms:block/bunker_wall_upper"
+  }
+}

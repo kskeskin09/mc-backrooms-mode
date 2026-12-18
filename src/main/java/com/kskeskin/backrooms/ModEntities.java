@@ -40,6 +40,11 @@ public final class ModEntities {
 			EntityType.Builder.<com.kskeskin.backrooms.entity.ApparitionEntity>of(com.kskeskin.backrooms.entity.ApparitionEntity::new, MobCategory.MISC)
 					.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(4));
 
+	/** Client-only: a player's reflection in a washroom mirror. */
+	public static final EntityType<com.kskeskin.backrooms.entity.ReflectionEntity> REFLECTION = register("reflection",
+			EntityType.Builder.<com.kskeskin.backrooms.entity.ReflectionEntity>of(com.kskeskin.backrooms.entity.ReflectionEntity::new, MobCategory.MISC)
+					.sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(4));
+
 	private static <T extends net.minecraft.world.entity.Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, BackroomsMod.id(name));
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.noLootTable().build(key));
@@ -55,5 +60,6 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(TRAIN, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
 		FabricDefaultAttributeRegistry.register(HAND, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
 		FabricDefaultAttributeRegistry.register(APPARITION, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
+		FabricDefaultAttributeRegistry.register(REFLECTION, com.kskeskin.backrooms.entity.BackroomsCreature.createAttributes());
 	}
 }

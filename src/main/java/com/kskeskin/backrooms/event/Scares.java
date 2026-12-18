@@ -565,7 +565,9 @@ public final class Scares {
 		BlockPos c = p.blockPosition();
 		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-10, -1, -10), c.offset(10, 1, 10))) {
 			BlockState s = level.getBlockState(pos);
-			if (s.is(Blocks.BIRCH_DOOR) && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && pos.distSqr(c) > 4) doors.add(pos.immutable());
+			// not one of the doors in the mirrored room behind the washroom mirror (those follow the real ones)
+			if (s.is(Blocks.BIRCH_DOOR) && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER && pos.distSqr(c) > 4
+					&& !com.kskeskin.backrooms.world.PoolLayout.isTwin(pos.getZ())) doors.add(pos.immutable());
 		}
 		if (doors.isEmpty()) return false;
 		BlockPos door = doors.get(RANDOM.nextInt(doors.size()));

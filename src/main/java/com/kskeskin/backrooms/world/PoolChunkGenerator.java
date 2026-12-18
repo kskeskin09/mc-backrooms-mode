@@ -25,7 +25,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -34,6 +36,8 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.block.MirrorBlock;
+import com.kskeskin.backrooms.block.PoolSinkBlock;
 
 public final class PoolChunkGenerator extends ChunkGenerator {
 	public static final MapCodec<PoolChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
@@ -56,11 +60,18 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 		return switch (cell) {
 			case NORTH_DOOR, SOUTH_DOOR -> Blocks.BIRCH_DOOR.defaultBlockState()
 					.setValue(DoorBlock.FACING, cell == PoolLayout.Cell.NORTH_DOOR ? Direction.NORTH : Direction.SOUTH)
-					.setValue(DoorBlock.HALF, y == PoolLayout.FEET ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
+					.setValue(DoorBlock.HALF, y == PoolLayout.FEET ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+					// a door in the mirrored room hangs on the other side
+					.setValue(DoorBlock.HINGE, PoolLayout.isTwin(z) ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT);
 			case NORTH_SINK, SOUTH_SINK -> ModBlocks.POOL_SINK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
 					cell == PoolLayout.Cell.NORTH_SINK ? Direction.NORTH : Direction.SOUTH);
-			case NORTH_MIRROR, SOUTH_MIRROR -> ModBlocks.MIRROR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
-					cell == PoolLayout.Cell.NORTH_MIRROR ? Direction.NORTH : Direction.SOUTH);
+			// the mirrored sink right behind the glass: it faces away from the room, the wall face on its back
+			case NORTH_SINK_BACK, SOUTH_SINK_BACK -> ModBlocks.POOL_SINK.defaultBlockState()
+					.setValue(BlockStateProperties.HORIZONTAL_FACING, cell == PoolLayout.Cell.NORTH_SINK_BACK ? Direction.SOUTH : Direction.NORTH)
+					.setValue(PoolSinkBlock.BACKED, true);
+			case NORTH_SKIN, SOUTH_SKIN -> ModBlocks.POOL_TILE_SKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,
+					cell == PoolLayout.Cell.NORTH_SKIN ? Direction.NORTH : Direction.SOUTH);
+			case NORTH_MIRROR, SOUTH_MIRROR -> mirror(x, y, z, cell == PoolLayout.Cell.NORTH_MIRROR ? Direction.NORTH : Direction.SOUTH);
 			case AIR -> Blocks.AIR.defaultBlockState();
 			case WATER -> Blocks.WATER.defaultBlockState();
 			case GLASS -> Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE).defaultBlockState();
@@ -74,6 +85,21 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 			case DARK -> ModBlocks.POOL_STAIN_DARK.defaultBlockState();
 			case LIGHT -> (red ? ModBlocks.POOL_RED_LAMP : ModBlocks.POOL_LAMP).defaultBlockState();
 		};
+	}
+
+	/** The glass, with its frame on the outer edges of the 4x2 sheet. */
+	private BlockState mirror(int x, int y, int z, Direction facing) {
+		Direction left = facing.getClockWise();
+		boolean leftEnd = !isMirror(x + left.getStepX(), y, z + left.getStepZ());
+		boolean rightEnd = !isMirror(x - left.getStepX(), y, z - left.getStepZ());
+		return ModBlocks.MIRROR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+				.setValue(MirrorBlock.HALF, isMirror(x, y + 1, z) ? SlabType.BOTTOM : SlabType.TOP)
+				.setValue(MirrorBlock.EDGE, leftEnd ? 1 : rightEnd ? 2 : 0);
+	}
+
+	private boolean isMirror(int x, int y, int z) {
+		var c = PoolLayout.cell(x, y, z, red);
+		return c == PoolLayout.Cell.NORTH_MIRROR || c == PoolLayout.Cell.SOUTH_MIRROR;
 	}
 
 	@Override
