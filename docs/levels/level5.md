@@ -27,7 +27,7 @@ Level 5'te geçirilen her 3 dakikanın sonunda 1 puan (yarım beyin) eksilir. S�
 - Sürekli, kısık, yönsüz ray/takırtı arka planı (`RailAmbience`, `rail_ambience.ogg`, 40 sn kesintisiz döngü).
 
 ## Hayalet tren
-Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../varliklar.md](../varliklar.md). Test: `/backrooms debug train`.
+Hayalet tren: ilki 1–2 dk sonra, sonra her 4–6 dk (değişmedi). Bkz. [../varliklar.md](../varliklar.md). Test: `/backrooms scare ghost_train`.
 
 ## Çıkış
 - Tüm tünellerin 10'da 1'inde (Kerem; kavisli tünellerde kapı olmadığı için düz tünellerin 1/7'si) yükseltilmiş çıkıntıda yeşil EXIT ışıklı STAFF kapısı; varışın 500x500 karesinde

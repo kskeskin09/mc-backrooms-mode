@@ -681,7 +681,7 @@ public final class Level3 {
 
 	// ---------------------------------------------------------------- testing
 
-	/** Checks for the CI smoke test (/backrooms debug level3). Needs the area around the arrival loaded. */
+	/** Checks for the CI smoke test (/backrooms debug check 3). Needs the area around the arrival loaded. */
 	static String report(MinecraftServer server) {
 		ServerLevel l3 = server.getLevel(Backrooms.LEVEL_3);
 		if (l3 == null) return "L3_MISSING";

@@ -280,7 +280,7 @@ public final class Level2 {
 		SIREN_SENT.keySet().retainAll(present);
 	}
 
-	/** Checks for the CI smoke test (/backrooms debug level2). */
+	/** Checks for the CI smoke test (/backrooms debug check 2). */
 	static String report(MinecraftServer server) {
 		ServerLevel l2 = server.getLevel(Backrooms.LEVEL_2);
 		if (l2 == null) return "L2_MISSING";

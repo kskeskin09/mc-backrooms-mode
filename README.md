@@ -18,22 +18,28 @@ Oradan her levelin tek bir ortak çıkışını bulup birlikte bir sonrakine ge�
 | 6 | **[Olimpik havuz](docs/levels/level6.md)** | Aynalı soyunma odaları ve 48 blok derinliğinde havuz. | Karşı taraftaki 12 kabinden birinde su sesi başlar. |
 | 7 | **[Kırmızı havuz](docs/levels/level7.md)** | Aynı kabin, kırmızı floresanlar, kan lekeleri ve koyu kırmızı su. | Henüz yok. |
 
-Tüm leveller: her şey kırılamaz, dışarıdan eşya getirilemez, ölünce eşya kaybolmaz ve o levelin başında uyanırsın;
-herkes aynı çıkışı kullanır ("<isim> bir çıkış buldu"), çıkış odasında **x/n** sayacı herkesi bekler.
-Akıl sağlığı barı (açlık yerine), stamina barı (XP yerine), kafa hareketi ve hareket bulanıklığı var.
+## Oynanış
+- Her şey kırılamaz, dışarıdan eşya getirilemez. Ölünce eşya kaybolmaz, o levelin başında uyanırsın.
+- Herkes aynı çıkışı kullanır ("<isim> bir çıkış buldu"); çıkış odasında **x/n** sayacı herkesi bekler.
+- **Akıl sağlığı** barı (açlık yerine), **stamina** barı (XP yerine), kafa hareketi ve hareket bulanıklığı.
+- **Korkular ve kovalamacalar:** Bekçi (L1), Ağlayan (L3), tren (L4), koşan (L5), kandaki el (L7); halüsinasyonlar
+  akıl sağlığı düştükçe sıklaşır.
+- **Ses barı** (sağ üst, 15 kademe): çıkardığın ses; yaratıklar seni bu sesle duyar. Sesler üst üste biner.
+- **Yakın sesli sohbet** (V), **Eski TV** ekranı ve diğer ayarlar: Seçenekler → *Backrooms Settings* (Backrooms'tayken).
 
 ## Komutlar (op)
+Hepsi `/backrooms` altında, Tab ile tamamlanır.
+
 | Komut | Ne yapar |
 |---|---|
-| `/backrooms collapse` | Çöküşü hemen başlatır |
-| `/backrooms enter` | Doğrudan Level 0 |
-| `/backrooms level1` … `level5` | O levele hemen geçer (test) |
-| `/backrooms level6` veya `/backrooms level7` | Havuzlara geçer. |
-| `/backrooms exit` | Level 0–5 ve 7'de çıkışa götürür. |
-| `/backrooms release` | Overworld'e döner, Backrooms bağını siler |
-| `/backrooms debug meeting <n>` | Buluşma odası/varil kurar |
-| `/backrooms debug levels`, `level2`..`level5`, `levelNexit`, `levelNwhere` | CI kontrolleri, çıkış koordinatı |
-| `/backrooms debug train` | Level 5'te hayalet tren |
+| `/backrooms collapse` | Gerçeklik çöküşünü hemen başlatır. |
+| `/backrooms goto <0-7>` | O levele hemen geçer (0 = Level 0'da uyan). |
+| `/backrooms exit` | Bulunduğun levelin en yakın çıkışının önüne götürür. |
+| `/backrooms leave` | Normal dünyaya döner, Backrooms bağını siler. |
+| `/backrooms sanity <0-100> [oyuncular]` | Akıl sağlığını yüzde olarak ayarlar. |
+| `/backrooms scare <big\|cabin_door\|ghost_train>` | Herkesin göreceği olay (big = levelin büyük olayı). |
+| `/backrooms hallucination <isim>` | Sadece senin göreceğin/duyacağın olay. |
+| `/backrooms debug …` | CI duman testi kontrolleri. |
 
 Ayrıntı: [docs/komutlar.md](docs/komutlar.md).
 
@@ -45,26 +51,28 @@ src/main/java/com/kskeskin/backrooms/
   event/
     RealityCollapse.java     2-5 dk sonra gerçeklik çöküşü
     Backrooms.java           level boyutları, sendToLevelN, ortak çıkış seçimi, bind/release, doğma
-    BackroomsCommands.java   /backrooms komutları
+    BackroomsCommands.java   /backrooms komutları (collapse, goto, exit, leave, sanity, scare, hallucination, debug)
+    Scares.java, Noise.java  korku yönetmeni, ses ölçeği (yaratıkların duyması)
     LevelTransition.java     Level 0 -> 1 beyaz oda
     Stairwell.java           Level 1 -> 2 merdiven odası
     Level2..Level5.java      her levelin sunucu mantığı (siren, kesinti, çıkış odası, tren ...)
     FlickerDriver.java       Level 0 lamba titremeleri
     MotionLightDriver.java   Level 1 sensörlü lambalar
   world/
-    LevelNLayout.java        saf, tohumdan deterministik level düzeni (0,1,3,4,5)
+    LevelNLayout.java        saf, tohumdan deterministik level düzeni (0,1,3,4,5; havuzlar PoolLayout)
     LevelNChunkGenerator.java düzeni bloklara çevirir
     CitySchematic/Level2City.java  Level 2 şehri (city.schem, sonsuz tekrar)
-  entity/WeeperEntity.java   Ağlayan (Level 3)
+  entity/                    Ağlayan (L3), Bekçi (L1), tren (L4), koşan (L5), el (L7), hayaletler
   flashlight/                el feneri ve piller
   net/                       sunucu -> istemci paketleri
   mixin/                     hiçbir şey düşmez, Level 2 şehri değişmez
 src/client/java/.../client/
   FlashlightLight.java       istemci tarafı dinamik el feneri ışığı (Sodium uyumlu)
-  Stamina, SanityHud, SanityEffects, HeadMotion, NoticeQueue
+  Stamina, SanityHud, SanityEffects, HeadMotion, NoticeQueue, NoiseMeter, OldTv, ClientScares
+  voice/                     yakın sesli sohbet
   WakeUpOverlay, GlitchEffect, TransitionOverlay, CaughtOverlay
   Level3Client, GhostTrainClient, StationAnnouncements, DripAmbience, *Sound*
-  render/WeeperModel, WeeperRenderer
+  render/                    yaratık modelleri ve çiziciler
 tools/*.py                   doku ve ses üreticileri (hum, siren, dokular, Ağlayan ...)
 ```
 Ayrıntı: [docs/kod-yapisi.md](docs/kod-yapisi.md).
@@ -74,4 +82,4 @@ Java 25 gerekir. `./gradlew build` → `build/libs/backrooms-<version>.jar`.
 Her push GitHub Actions'ta derlenir, model kontrolü ve adanmış sunucuda duman testi yapılır; jar çalışmanın
 **backrooms-mod-jar** artifact'ı olarak eklenir. Ayrıntı: [docs/derleme-ve-ci.md](docs/derleme-ve-ci.md).
 
-Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.14.10.
+Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.14.11.

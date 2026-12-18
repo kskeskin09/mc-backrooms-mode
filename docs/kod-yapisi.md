@@ -33,7 +33,7 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 | `FlickerDriver` | Level 0 lamba titremeleri. |
 | `MotionLightDriver` | Level 1 hareket sensörlü lambalar. |
 | `Notices` | Hotbar üstü notlar (sunucu tarafı). |
-| `LevelDebug` | `/backrooms debug levels` kontrolleri. |
+| `LevelDebug` | `/backrooms debug check 0` (Level 0/1) kontrolleri. |
 | `SilentCommands` | Vanilla komutlarını sessizce çalıştırır. |
 
 ## Havuzlar
@@ -88,5 +88,5 @@ Sesler: `HumSoundInstance`, `SirenSoundInstance` (L2), `Level3SirenSound`, `Weep
 3. `Backrooms.LEVEL_N`, `isInLevelN`, `sendToLevelN`; `ModAttachments.LEVELN_SPAWN(_YAW)`.
 4. `event/LevelN.java`: varış, varil, çıkış odası (x/n, kilit, ikinci kapı), `report()`/`exitReport()`.
 5. Önceki levelin ikinci çıkış kapısını ("Level N yakında") `LevelN.arrive`'a bağla.
-6. `BackroomsCommands`: `/backrooms levelN` + `debug levelN/levelNexit/levelNwhere`; workflow duman testi.
+6. `BackroomsCommands`: `goto` (`goTo` switch) + `debug check/exitroom/exitpos` dallarına yeni leveli ekle; workflow duman testi.
 7. Doku/ses için `tools/make_levelN_*.py`; `lang` dosyaları; bu dokümanlar.
