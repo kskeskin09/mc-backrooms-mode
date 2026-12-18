@@ -22,7 +22,7 @@
 ## Geçiş tablosu
 | Geçiş | Çıkış nerede / nasıl | Varış |
 |---|---|---|
-| **0 → 1** | Duvarlarda gizli koyu meşe görünümlü kapı (`ExitDoorBlock`), ~her 3 bölgede 1; varışın 3x3 bölgesinde yok. Önündeki lamba "sinirli" (dakikada ~7 titreme). Kapı **3x3 beyaz odaya** açılır (mühürlü hücrede gizli). Herkes içeride → oda parlar, uğultu yükselir, ekran bembeyaz → Level 1'de beyazdan açılarak uyanma. | Otopark arka duvarı boyunca yan yana (dolarsa sonraki sıra). |
+| **0 → 1** | Duvarlarda gizli koyu meşe görünümlü kapı (`ExitDoorBlock`), ~her 3 bölgede 1; varışın 3x3 bölgesinde yok. Önündeki lamba "sinirli" (dakikada ~7 titreme). Kapı **3x3 beyaz odaya** açılır (mühürlü hücrede gizli). Herkes içeride → oda parlar, uğultu yükselir, ekran bembeyaz → Level 1'de beyazdan açılarak uyanma. | Level 1'de de bir **3x3 beyaz odada** uyanılır (arka duvar boyunca, kapıya bakarak); koyu meşe kapıdan otoparka çıkılır. Herkes çıkınca kapı kendiliğinden sessizce kapanıp sonsuza dek kilitlenir (Kerem, 2026-12-18). |
 | **1 → 2** | Garaj duvarındaki yangın kapısı → sessiz, aydınlık merdiven odası (Level 1 duvarları): 3 uzun sahanlık, sağda 2 geniş **5 basamak yukarı**, üstte 3x4 alan ve solda kapı. Level 2 oyuncuları bu odayı görmez. | Şehirde (212,4,394)'ten doğuya yan yana, kuzeye bakarak. |
 | **2 → 3** | Dünya başına seçilen bir koyu meşe apartman girişinin arkasında, girişin arka duvarında yangın kapısı → çatılı 2x2 spiral merdiven (9 basamak) → 3x3 bodrum → alt yangın kapısı. Varışın ±40 karesinde yok. | Sığınak tünelinin güneyinde yan yana, "IT CAN'T MOVE IN THE LIGHT" yazan kuzey duvarına bakarak. |
 | **3 → 4** | Tünel duvarında yangın kapısı (tünellerin %4'ünde, varışın 800x800 karesinde yok), üstünde parlak yeşil EXIT ışığı (karanlıkta 10 bloktan görünür). Arkada düz 3 geniş koridor (12 derin), tavan tamamen beyaz ışık; Ağlayan giremez. İkinci kapı gri **STAFF** kapısı (krem kulp). | Üst geçit bloğundaki STAFF kapısının önünde, duvara yan yana. |
@@ -33,4 +33,4 @@
 ## Doğma noktaları
 Level 7 ve 8'de oyuncunun kaydedilmiş kabini kullanılır.
 
-Level 0: ilk indiğin yer (`LEVEL0_SPAWN`). Diğerleri: o levelin varış noktası (`LEVELn_SPAWN`). Level 3'te Ağlayan'a yakalanınca da buraya dönülür.
+Level 0: ilk indiğin yer (`LEVEL0_SPAWN`); çöküşün ilk anından Level 1'e kadar. Level 1: varış odası; oda kilitlenince kapının önü (`Level1Arrival.fixSpawn`). Diğerleri: o levelin varış noktası (`LEVELn_SPAWN`). Level 3'te Ağlayan'a yakalanınca da buraya dönülür.

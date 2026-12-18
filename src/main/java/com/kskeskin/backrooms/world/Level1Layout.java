@@ -53,7 +53,7 @@ public final class Level1Layout {
 	public static final double DOOR_CHANCE = 0.5;
 
 	/** ROOM: part of the stairwell behind the fire door (see stairPart). */
-	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM }
+	public enum Column { FLOOR, LINE, WALL, EXIT, ROOM, ARRIVAL_DOOR, ARRIVAL_ROOM, ARRIVAL_SHELL }
 
 	/** One region: the core and its door. */
 	public static final class Region {
@@ -159,6 +159,13 @@ public final class Level1Layout {
 	private Region generate(long sb, int rg) {
 		Region r = new Region();
 		Random rnd = new Random(hash(sb, rg, 1));
+		if (sb == 0 && rg == 0) {
+			// the arrival region: its core hides the white room everyone wakes up in (no exit here)
+			int[] a = arrivalDoor();
+			r.coreSeg = a[4];
+			r.coreRow = a[5];
+			return r;
+		}
 		if (chance(sb, rg, 61) >= DOOR_CHANCE) return r;
 		// no exit in the 3x3 regions around the arrival region (Kerem)
 		if (Math.abs(sb) <= 1 && Math.abs(rg) <= 1) return r;
@@ -307,6 +314,10 @@ public final class Level1Layout {
 	// ---------------------------------------------------------------- block queries
 
 	public Column column(int x, int z) {
+		int ap = arrivalPart(x, z);
+		if (ap == WhiteRoom.DOOR) return Column.ARRIVAL_DOOR;
+		if (ap == WhiteRoom.INTERIOR) return Column.ARRIVAL_ROOM;
+		if (WhiteRoom.isShell(ap)) return Column.ARRIVAL_SHELL;
 		int sp = stairPart(x, z);
 		if (sp == ST_DOOR) return Column.EXIT;
 		if (sp != ST_NONE) return Column.ROOM;
@@ -399,6 +410,80 @@ public final class Level1Layout {
 	private void addHelper(List<int[]> out, int x, int z) {
 		Column col = column(x, z);
 		if (col == Column.FLOOR || col == Column.LINE) out.add(new int[]{x, z});
+	}
+
+	// ---------------------------------------------------------------- the white arrival room (Kerem 2026-12-18)
+
+	private volatile int[] arrivalDoor;
+
+	/**
+	 * The dark oak door of the white room players wake up in when they come from Level 0: in the parking back wall
+	 * of a row next to region (0, 0)'s core, as close to the middle of the region as possible; the 3x3 white room
+	 * ({@link WhiteRoom}) lies inside the core. {doorX, doorZ, intoX, intoZ, coreSegment, coreRow}.
+	 */
+	public int[] arrivalDoor() {
+		int[] a = arrivalDoor;
+		if (a != null) return a;
+		long best = Long.MAX_VALUE;
+		for (int s = 0; s < 2; s++) {
+			int n = segmentBlocks(s);
+			for (int row = 1; row <= ROWS_PER_REGION - 2; row++) {
+				for (int side = -1; side <= 1; side += 2) {
+					int doorRow = row + side;
+					for (int b = 0; b < n; b++) {
+						for (int spot : new int[]{6, 10}) {
+							int dx = segmentX(s) + BLOCK * b + spot;
+							int dz = side < 0 ? doorRow * ROW + ROW - 1 : doorRow * ROW;
+							long d = (long) (dx - ARRIVAL_X) * (dx - ARRIVAL_X) + (long) (dz - ARRIVAL_Z) * (dz - ARRIVAL_Z);
+							if (d < best) {
+								best = d;
+								a = new int[]{dx, dz, 0, -side, s, row};
+							}
+						}
+					}
+				}
+			}
+		}
+		arrivalDoor = a;
+		return a;
+	}
+
+	/** Part of the arrival room at (x, z) ({@link WhiteRoom} constants), or WhiteRoom.NONE. */
+	public int arrivalPart(int x, int z) {
+		int[] a = arrivalDoor();
+		if (Math.abs(x - a[0]) > 4 || Math.abs(z - a[1]) > 4) return WhiteRoom.NONE;
+		return WhiteRoom.classify(x, z, a[0], a[1], a[2], a[3]);
+	}
+
+	/** Yaw for looking along (fx, fz). */
+	private static float yaw(int fx, int fz) {
+		return (float) Math.toDegrees(Math.atan2(-fx, fz));
+	}
+
+	/** Spots inside the white room, facing the door: along the back wall first, then the rows in front of it. */
+	public List<Spot> arrivalRoomSpots(int count) {
+		int[] a = arrivalDoor();
+		int ix = a[2], iz = a[3], rx = -iz, rz = ix;
+		List<Spot> all = new ArrayList<>();
+		for (int into = 3; into >= 1; into--) {
+			for (int lat : new int[]{0, -1, 1}) all.add(new Spot(a[0] + into * ix + lat * rx, a[1] + into * iz + lat * rz, yaw(-ix, -iz)));
+		}
+		List<Spot> spots = new ArrayList<>();
+		for (int i = 0; i < count; i++) spots.add(all.get(i % all.size()));
+		return spots;
+	}
+
+	/** Spots in the garage right in front of the arrival room's door, looking away from it (once it is locked). */
+	public List<Spot> arrivalOutsideSpots(int count) {
+		int[] a = arrivalDoor();
+		int ix = a[2], iz = a[3], rx = -iz, rz = ix;
+		List<Spot> all = new ArrayList<>();
+		for (int out = 2; out <= 3; out++) {
+			for (int lat : new int[]{0, -1, 1}) all.add(new Spot(a[0] - out * ix + lat * rx, a[1] - out * iz + lat * rz, yaw(-ix, -iz)));
+		}
+		List<Spot> spots = new ArrayList<>();
+		for (int i = 0; i < count; i++) spots.add(all.get(i % all.size()));
+		return spots;
 	}
 
 	// ---------------------------------------------------------------- arrival

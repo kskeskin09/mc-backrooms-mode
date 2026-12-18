@@ -119,6 +119,22 @@ public final class ModAttachments {
 	private ModAttachments() {
 	}
 
+	/** Everything a player keeps through death (also copied by hand on respawn, in case the automatic copy missed). */
+	public static final java.util.List<AttachmentType<?>> PLAYER_KEPT = java.util.List.of(
+			LEVEL0_SPAWN, LEVEL0_SPAWN_YAW, POOL_SLOT, CURRENT_LEVEL, LEVEL1_SPAWN, LEVEL1_SPAWN_YAW,
+			LEVEL2_SPAWN, LEVEL2_SPAWN_YAW, LEVEL3_SPAWN, LEVEL3_SPAWN_YAW, LEVEL4_SPAWN, LEVEL4_SPAWN_YAW,
+			LEVEL5_SPAWN, LEVEL5_SPAWN_YAW, SIREN_SILENCED, GOT_SUIT, SANITY, BOUND_TO_BACKROOMS);
+
+	/** Copies the kept attachments from {@code from} to {@code to} where {@code to} has none. */
+	public static void copyKept(net.fabricmc.fabric.api.attachment.v1.AttachmentTarget from, net.fabricmc.fabric.api.attachment.v1.AttachmentTarget to) {
+		for (AttachmentType<?> type : PLAYER_KEPT) copyOne(type, from, to);
+	}
+
+	private static <T> void copyOne(AttachmentType<T> type, net.fabricmc.fabric.api.attachment.v1.AttachmentTarget from, net.fabricmc.fabric.api.attachment.v1.AttachmentTarget to) {
+		T value = from.getAttached(type);
+		if (value != null && !to.hasAttached(type)) to.setAttached(type, value);
+	}
+
 	public static void init() {
 	}
 }

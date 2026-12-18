@@ -50,6 +50,7 @@ public final class LevelTransition {
 		ServerTickEvents.END_SERVER_TICK.register(LevelTransition::tick);
 		ServerTickEvents.END_SERVER_TICK.register(MotionLightDriver::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Stairwell::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Level1Arrival::tick);
 		Level2.init();
 		Level3.init();
 		Level4.init();
@@ -158,7 +159,8 @@ public final class LevelTransition {
 			if (p != null) players.add(p);
 		}
 		moving = null;
-		List<Level1Layout.Spot> spots = LayoutHolder.level1().arrival(Math.max(1, players.size()));
+		// everyone wakes up in the white room behind Level 1's dark oak door (Kerem)
+		List<Level1Layout.Spot> spots = Level1Arrival.spots(server, 0, Math.max(1, players.size()));
 		for (int i = 0; i < players.size(); i++) {
 			Level1Layout.Spot s = spots.get(i);
 			Backrooms.sendToLevel1(server, players.get(i), new Vec3(s.x() + 0.5, Level1Layout.FLOOR_Y + 1, s.z() + 0.5), s.yaw(), true);
@@ -170,8 +172,7 @@ public final class LevelTransition {
 		ServerLevel level1 = server.getLevel(Backrooms.LEVEL_1);
 		int already = 0;
 		if (level1 != null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p.level() == level1) already++;
-		List<Level1Layout.Spot> spots = LayoutHolder.level1().arrival(already + 1);
-		Level1Layout.Spot s = spots.get(Math.min(already, spots.size() - 1));
+		Level1Layout.Spot s = Level1Arrival.spots(server, already, 1).get(0);
 		Backrooms.sendToLevel1(server, player, new Vec3(s.x() + 0.5, Level1Layout.FLOOR_Y + 1, s.z() + 0.5), s.yaw(), true);
 	}
 

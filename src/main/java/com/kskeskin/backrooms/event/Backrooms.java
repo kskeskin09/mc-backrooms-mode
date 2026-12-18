@@ -115,6 +115,7 @@ public final class Backrooms {
 			sendToLevel2(server, player, Vec3.atBottomCenterOf(l2), yaw == null ? 0 : yaw, false);
 			return;
 		}
+		Level1Arrival.fixSpawn(server, player);
 		BlockPos l1 = player.getAttached(ModAttachments.LEVEL1_SPAWN);
 		if (currentLevel(player) == 1 && l1 != null) {
 			Float yaw = player.getAttached(ModAttachments.LEVEL1_SPAWN_YAW);
@@ -421,6 +422,7 @@ public final class Backrooms {
 			return;
 		}
 		if (isInLevel1(player)) {
+			Level1Arrival.fixSpawn(server, player);
 			BlockPos l1 = player.getAttached(ModAttachments.LEVEL1_SPAWN);
 			if (l1 != null) setRespawn(server, player, LEVEL_1, Vec3.atBottomCenterOf(l1));
 			return;

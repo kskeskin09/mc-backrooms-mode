@@ -66,6 +66,20 @@ final class LevelDebug {
 			}
 		}
 		sb.append(lamps > 0 ? "L1_LAMPS_OK " : "L1_LAMPS_BAD ").append(lamps).append("; ");
+		// Level 1: the white arrival room behind the dark oak door, and the spots in front of the door
+		int[] ad = layout1.arrivalDoor();
+		boolean roomOk = l1.getBlockState(new BlockPos(ad[0], Level1Layout.FLOOR_Y + 1, ad[1])).is(ModBlocks.EXIT_DOOR)
+				&& Level1Arrival.built(l1) && !Level1Arrival.locked(l1);
+		for (Level1Layout.Spot s : layout1.arrivalRoomSpots(9)) {
+			BlockPos p = new BlockPos(s.x(), Level1Layout.FLOOR_Y + 1, s.z());
+			roomOk &= l1.getBlockState(p).isAir() && l1.getBlockState(p.above()).isAir() && l1.getBlockState(p.below()).is(ModBlocks.WHITE_ROOM_FLOOR)
+					&& l1.getBlockState(p.atY(Level1Layout.CEILING_Y)).is(ModBlocks.WHITE_ROOM_LIGHT);
+		}
+		for (Level1Layout.Spot s : layout1.arrivalOutsideSpots(6)) {
+			BlockPos p = new BlockPos(s.x(), Level1Layout.FLOOR_Y + 1, s.z());
+			roomOk &= l1.getBlockState(p).isAir() && l1.getBlockState(p.above()).isAir() && !l1.getBlockState(p.below()).isAir();
+		}
+		sb.append(roomOk ? "L1_ARRIVAL_ROOM_OK " : "L1_ARRIVAL_ROOM_BAD ").append(java.util.Arrays.toString(ad)).append("; ");
 		Level1Layout.Region r = layout1.region(2, 0);
 		for (int s = -3; s <= 3 && !r.hasDoor(); s++) {
 			for (int g = -3; g <= 3 && !r.hasDoor(); g++) r = layout1.region(s, g);
