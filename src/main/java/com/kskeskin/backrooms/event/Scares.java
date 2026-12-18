@@ -373,7 +373,7 @@ public final class Scares {
 			if (!Backrooms.isInBackrooms(p) || p.isSpectator() || p.isCreative() || !p.isAlive()) continue;
 			ResourceKey<Level> dim = p.level().dimension();
 			net.minecraft.world.phys.AABB around = p.getBoundingBox().inflate(40);
-			if (dim == Backrooms.LEVEL_4 && !p.level().getEntitiesOfClass(TrainEntity.class, around.inflate(40)).isEmpty()) chased.add(p);
+			if (dim == Backrooms.LEVEL_4 && !p.level().getEntitiesOfClass(TrainEntity.class, around.inflate(80), t -> t.fullBox().intersects(around.inflate(40))).isEmpty()) chased.add(p);
 			if (dim == Backrooms.LEVEL_5 && !p.level().getEntitiesOfClass(RunnerEntity.class, around).isEmpty()) chased.add(p);
 			if (dim == Backrooms.LEVEL_3 && !p.level().getEntitiesOfClass(com.kskeskin.backrooms.entity.WeeperEntity.class, p.getBoundingBox().inflate(24),
 					w -> !w.isFrozen()).isEmpty()) chased.add(p);
@@ -418,9 +418,12 @@ public final class Scares {
 			}
 		}
 		int dir = RANDOM.nextBoolean() ? 1 : -1;
-		TrainEntity train = new TrainEntity(ModEntities.TRAIN, level);
-		train.start(best, p.getZ() - dir * 170.0, dir);
-		level.addFreshEntity(train);
+		int id = RANDOM.nextInt(Integer.MAX_VALUE - 1) + 1;
+		for (int i = 0; i < TrainEntity.SEGMENTS; i++) {
+			TrainEntity train = new TrainEntity(ModEntities.TRAIN, level);
+			train.start(best, p.getZ() - dir * 170.0, dir, id, i);
+			level.addFreshEntity(train);
+		}
 	}
 
 	// ---- Level 5: the runner

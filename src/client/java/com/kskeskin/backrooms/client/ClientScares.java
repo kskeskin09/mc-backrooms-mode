@@ -1069,16 +1069,16 @@ public final class ClientScares {
 		}
 		AABB box = p.getBoundingBox().inflate(220);
 		for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> e instanceof TrainEntity || e instanceof RunnerEntity)) {
-			if (SOUNDED.add(e.getId())) {
-				if (e instanceof TrainEntity t) {
+			if (e instanceof TrainEntity t) {
+				// one roar and one horn per train (it is several entities)
+				if (SOUNDED.add(-t.trainId())) {
 					// Kerem: the roar grows as it comes and fades as it goes; a deep horn as it comes in
 					client.getSoundManager().play(new TrainSoundInstance(t));
-					client.getSoundManager().play(new EntityBoundSoundInstance(ModSounds.TRAIN_HORN, SoundSource.HOSTILE,
-							8.0F, 1.0F, e, RANDOM.nextLong()));
-				} else {
-					client.getSoundManager().play(new EntityBoundSoundInstance(ModSounds.RUNNER_RUSH, SoundSource.HOSTILE,
-							3.0F, 1.0F, e, RANDOM.nextLong()));
+					client.getSoundManager().play(new TrainSoundInstance.Horn(t));
 				}
+			} else if (SOUNDED.add(e.getId())) {
+				client.getSoundManager().play(new EntityBoundSoundInstance(ModSounds.RUNNER_RUSH, SoundSource.HOSTILE,
+						3.0F, 1.0F, e, RANDOM.nextLong()));
 			}
 			if (e instanceof RunnerEntity r) {
 				// the lamps die behind it
@@ -1111,6 +1111,8 @@ public final class ClientScares {
 				Vec3 at = pos.add(0, 1.0, 0).add(fwd.scale(0.4)).add(right.scale(-0.45));
 				FlashlightLight.addSpot(out, at, BlockPos.containing(at), 12.0F);
 			} else if (e instanceof TrainEntity t) {
+				if (t.index() != 0) continue;
+				pos = new Vec3(pos.x, pos.y, pos.z + t.dir() * TrainEntity.SEG_LEN / 2.0);
 				Vec3 at = pos.add(0, 1.2, t.dir() * 1.0);
 				FlashlightLight.addSpot(out, at, BlockPos.containing(at), 15.0F);
 				for (int k = 6; k <= 30; k += 6) {
