@@ -1,7 +1,7 @@
 {
   "variants": {
     "lit=true": {
-      "model": "backrooms:block/bunker_light_on"
+      "model": "backrooms:block/bunker_light_side_on"
     },
     "lit=false": {
       "model": "backrooms:block/bunker_light_off"

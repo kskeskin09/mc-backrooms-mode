@@ -57,6 +57,7 @@ Etrafa bakarken kafa dönüşe hafifçe yatar; yürürken/koşarken adımlarla s
 vanilla `box_blur` tabanlı hareket bulanıklığı (`backrooms:motion_blur_*`).
 
 ## Lambalar ve uğultu
+- Lamba yüzleri tam parlak ve gölgesiz çizilir (`light_emission` 15, `shade: false`); tavan lambalarının (Level 0/4 floresan, Level 1 sensörlü, Level 3 sığınak) çevresinde tavanda yarı saydam yumuşak bir parlama var (`tools/make_lamp_glow.py`, Kerem 2026-12-18). 26.3'te yarı saydamlık dokunun alfa'sından otomatik gelir (render layer kaydı yok).
 - Tüm floresanlar ışık seviyesi 15, blok başına 1 azalır (~6–7 blok gerçekten parlak).
 - Uğultu (`HumSoundInstance`) sabit, takılmaz. Level 0 titremeleri: bkz. [levels/level0.md](levels/level0.md).
 
