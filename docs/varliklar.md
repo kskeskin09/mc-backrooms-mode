@@ -62,7 +62,7 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
 - **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
 - **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 18 vagonlu (270 blok; 3 vagonluk 6 varlık, saate göre birlikte ilerler) tren
-  25 blok/sn geçer (Kerem 2026-12-18: daha uzun; ses trene en yakın noktada çalan döngü, yaklaştıkça yükselir, uzaklaşınca
+  90 blok/sn geçer (Kerem 2026-12-18: 3–4 kat hızlı, rayın örslerin dışındaki en kenar şeritleri güvenli; daha uzun; ses trene en yakın noktada çalan döngü, yaklaştıkça yükselir, uzaklaşınca
   kısılır, hafif Doppler; geliş sırasında derin, uyumsuz korna — `client/TrainSoundInstance`, `train_pass`/`train_horn`), raydakini öldürür (eski anonslar da duruyor). Küçük: karşı perondaki bankta oturan, ikinci bakışta
   ya da yaklaşınca kaybolan figür.
 - **L5: Koşan** (`RunnerEntity`): sisin içinden rayın ortasından koşar, arkasındaki lambalar söner. Merkez çizgisinden

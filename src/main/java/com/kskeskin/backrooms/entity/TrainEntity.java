@@ -20,8 +20,8 @@ import com.kskeskin.backrooms.world.Level4Layout;
  * the front. Each one's position is its own middle. It runs along z, {@code dir} = +1 / -1.
  */
 public class TrainEntity extends BackroomsCreature {
-	/** Blocks per tick (25 blocks a second). */
-	public static final double SPEED = 1.25;
+	/** Blocks per tick: 90 blocks a second (Kerem 2026-12-18: 3-4 times faster than the old 25). */
+	public static final double SPEED = 4.5;
 	/** 18 cars of 15 blocks, 270 blocks (Kerem 2026-12-18: 4-5 times the old four-car train), in 6 entities of 3. */
 	public static final int SEG_CARS = 3, SEGMENTS = 6, CAR = 15, CARS = SEG_CARS * SEGMENTS, LENGTH = CARS * CAR,
 			SEG_LEN = SEG_CARS * CAR;
@@ -117,7 +117,8 @@ public class TrainEntity extends BackroomsCreature {
 			double zMin = Math.min(nose, tail), zMax = Math.max(nose, tail);
 			for (ServerPlayer p : server.players()) {
 				if (!huntable(p, server)) continue;
-				if (p.getX() > trackWest - 0.3 && p.getX() < trackWest + 7.3 && p.getY() < Level4Layout.TRACK_Y + 3.5
+				// Kerem 2026-12-18: the outermost strips of the track, outside the anvil rails (columns 0 and 6), are safe
+				if (p.getX() > trackWest + 1.0 && p.getX() < trackWest + 6.0 && p.getY() < Level4Layout.TRACK_Y + 3.5
 						&& p.getZ() > zMin && p.getZ() < zMax) {
 					kill(server, p, TRAIN, this);
 				}
