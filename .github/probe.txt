@@ -1,4 +1,4 @@
-grep:requestedPostEffects
-grep:public void render(final DeltaTracker
-grep:getPostChain(
-grep:public void process(
+range:net/minecraft/client/renderer/GameRenderer@120,150
+range:net/minecraft/client/renderer/GameRenderer@240,262
+range:net/minecraft/client/renderer/GameRenderer@436,560
+grep:gameRenderer.render(
