@@ -16,7 +16,7 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
 - **Duyma:** koşan 28, yürüyen 16, eğilerek yürüyen 8 blok; duran oyuncuyu hiç duymaz (ama 2 blok içindeyse yine yakalar).
   Duyduğu en yakın oyuncuya gider; yoksa tünelden tünele dolaşır (geri dönmez).
 - **Ağlama:** 4–5 sn, 80 bloktan duyulur; 15 blok içinde biri varken ağlamaz. **Adımlar:** kuru dal çıtırtısı, 24 blok.
-- **Yerleşim:** bölgelerin (grid hücreleri) %40'ında bir tane; varışın 3x3 bölgesinde yok. Hasar almaz, itilmez, dünyayla
+- **Yerleşim:** bölgelerin (grid hücreleri) %25'inde bir tane (92 blokluk hücrelerle; 150'likte %40'tı); varışın 5x5 bölgesinde yok. Hasar almaz, itilmez, dünyayla
   kaydedilmez (`Level3` takip eder). Çıkış koridoruna giremez (kapı aralığına bile); içerideki hiçbir şey onu etkilemez.
 - Karanlıkta yüzüne bakan bir Ağlayan'a 10 blok içinde görüş hattı varsa sis açılır (gözleri görünsün diye).
 
