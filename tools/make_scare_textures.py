@@ -6,6 +6,7 @@
   entity/train.png (+_glow)         - Level 4's train car (128x64, one pixel = half a block)
   entity/hand.png                   - Level 8's hand (64x64)
   gui/jumpscare.png                 - the jumpscare face (256x256)
+  gui/dark_face.png                 - Level 0 dark corridor face (Kerem's creature, transparent sides)
   block/metro_lamp_glass_glare/_dead, metro_lamp_glare/_dead models + blockstates (Level 5)
   block/pool_lamp_off               - a pool lamp gone out (Level 7)
   block/mirror_0..2                 - washroom mirror: empty / white-coated figure / the same in bloody clothes
@@ -231,6 +232,59 @@ def jumpscare():
     save(img, "textures", "gui", "jumpscare.png")
 
 
+def dark_face():
+    """Level 0's dark corridor face (Kerem): round, black mask, glowing eyes, long pointed fox/rabbit ears,
+    gold teeth with broken ones. Transparent around it, so the sides of the screen stay open."""
+    s = 256
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    fur, inner = (34, 30, 30, 255), (70, 36, 40, 255)
+    # long pointed ears, leaning out a little
+    d.polygon([(70, 120), (40, 2), (112, 96)], fill=fur)
+    d.polygon([(186, 120), (216, 2), (144, 96)], fill=fur)
+    d.polygon([(76, 110), (50, 20), (102, 96)], fill=inner)
+    d.polygon([(180, 110), (206, 20), (154, 96)], fill=inner)
+    # round head, the black mask over all of it
+    d.ellipse((40, 72, 216, 248), fill=fur)
+    d.ellipse((52, 84, 204, 236), fill=(8, 8, 10, 255))
+    # glowing eyes (with a glow around them)
+    glow = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for cx in (98, 158):
+        gd.ellipse((cx - 22, 128, cx + 22, 160), fill=(255, 220, 120, 200))
+    glow = glow.filter(ImageFilter.GaussianBlur(9))
+    img = Image.alpha_composite(img, glow)
+    d = ImageDraw.Draw(img)
+    for cx in (98, 158):
+        d.ellipse((cx - 14, 136, cx + 14, 154), fill=(255, 246, 200, 255))
+        d.ellipse((cx - 4, 139, cx + 4, 151), fill=(255, 255, 255, 255))
+    # wide grin with gold teeth, some broken off
+    d.chord((72, 160, 184, 226), 0, 180, fill=(20, 4, 4, 255))
+    x = 78
+    i = 0
+    while x < 178:
+        w = 9
+        broken = i in (2, 5, 9)
+        top = 192 if not broken else 192
+        h = 16 if not broken else 7
+        gold = (212, 168, 52, 255) if i % 2 == 0 else (190, 146, 40, 255)
+        if broken:
+            d.polygon([(x, top), (x + w, top), (x + w - 2, top + h), (x + 3, top + h - 3)], fill=gold)
+        else:
+            d.polygon([(x, top), (x + w, top), (x + w // 2, top + h)], fill=gold)
+        x += w + 1
+        i += 1
+    for k, x in enumerate(range(86, 172, 12)):
+        if k == 3:
+            continue
+        d.polygon([(x, 222), (x + 9, 222), (x + 4, 208)], fill=(200, 158, 46, 255))
+    a = np.asarray(img).astype(np.int16)
+    mask = a[..., 3] > 0
+    a[..., :3] += (rng.integers(-10, 11, (s, s, 1)) * mask[..., None])
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    save(img, "textures", "gui", "dark_face.png")
+
+
 def write_json(obj, *p):
     with open(path(*p), "w") as f:
         json.dump(obj, f, indent=2)
@@ -325,6 +379,7 @@ if __name__ == "__main__":
     train()
     hand()
     jumpscare()
+    dark_face()
     metro_lamp_variants()
     pool_lamp_off()
     mirrors()

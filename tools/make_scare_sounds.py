@@ -5,6 +5,7 @@
   jumpscare         - a harsh shriek over a hit
   wall_knock        - three knocks on the wall beside you
   running_steps     - Level 0: something running on the wet carpet in the dark
+  running_loop      - Level 0: the same as a seamless loop (dark corridor: speed and loudness follow the dark)
   car_alarm         - Level 1: a car alarm far off in the garage (3-4 s)
   watchman_spot     - Level 1: the Watchman sees you (a stab and the lantern rattling)
   lantern_creak     - Level 1: the lantern's handle creaking
@@ -183,6 +184,23 @@ def running_steps():
     return reverb(s, rng, rt=0.7, wet=0.3, length=1.0, tone=3000, pre=0.01)
 
 
+def running_loop():
+    """The running as a seamless loop: 12 steps in exactly 1.6 s (7.5 steps/s), no echo tail."""
+    rng = np.random.default_rng(35)
+    dur = 1.6
+    n = int(dur * SR)
+    out = np.zeros(n)
+    for i in range(12):
+        at = i * dur / 12 + 0.006 * rng.random()
+        st = int(at * SR)
+        s = thump(rng, 90 + 25 * rng.random(), 0.2, 0.9)
+        ln = int(0.12 * SR)
+        s[:ln] += band(rng.normal(0, 1, ln), 300, 2500) * np.exp(-np.arange(ln) / SR * 25) * 0.6
+        idx = (st + np.arange(len(s))) % n   # wraps round: seamless
+        np.add.at(out, idx, s * (0.85 + 0.3 * rng.random()))
+    return out
+
+
 def car_alarm():
     rng = np.random.default_rng(55)
     dur = 3.6
@@ -299,6 +317,7 @@ if __name__ == "__main__":
     save("jumpscare", jumpscare(), 0.95)
     save("wall_knock", wall_knock(), 0.9)
     save("running_steps", running_steps(), 0.85)
+    save("running_loop", running_loop(), 0.85)
     save("car_alarm", car_alarm(), 0.85)
     save("watchman_spot", watchman_spot(), 0.9)
     save("lantern_creak", lantern_creak(), 0.6)

@@ -329,5 +329,13 @@
       }
     ],
     "subtitle": "subtitles.backrooms.hand_grab"
+  },
+  "running_loop": {
+    "sounds": [
+      {
+        "name": "backrooms:running_loop"
+      }
+    ],
+    "subtitle": "subtitles.backrooms.running_steps"
   }
 }

@@ -71,4 +71,4 @@ Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...
   değiştirilebilir). 16 kHz mono, μ-law, sunucu 48 blok içindekilere iletir; ses uzaklıkla azalır, sağ/sol yönlü.
   Konuşanın akıl sağlığı düşükse ses cızırtılı/bozuk gelir. Ölüler konuşamaz (mikrofon kapanır). Mikrofon ve ses düzeyi ayarlı.
 - **Eski TV Kamerası** ekranı (sadece Backrooms'ta çalışır) (`client/OldTv`, `shaders/post/old_tv.fsh`, `post_effect/old_tv_0..3`): ekranı dolduran
-  kavisli CRT görüntüsü, düşük çözünürlük, tarama çizgileri, renk kayması; akıl azaldıkça cızırtı/yırtılma artar.
+  hafif tümsek CRT görüntüsü, köşeleri siyah (Kerem'in fotoğrafındaki gibi), düşük çözünürlük, tarama çizgileri, renk kayması; akıl azaldıkça cızırtı/yırtılma artar.

@@ -157,6 +157,7 @@ public final class ClientScares {
 		}
 		clock++;
 		if (jumpscare > 0) jumpscare--;
+		if (darkFace > 0) darkFace--;
 		shake = Math.max(0.0F, shake - shakeDecay);
 
 		for (Iterator<Step> it = STEPS.iterator(); it.hasNext(); ) {
@@ -202,7 +203,10 @@ public final class ClientScares {
 		SOUNDED.clear();
 		writing = null;
 		mirror = null;
-		HumSoundInstance.muted = false;
+		if (runLoop != null) runLoop.end();
+		runLoop = null;
+		darkLamps = null;
+		darkFace = 0;
 		pulledDown = 0;
 	}
 
@@ -302,6 +306,7 @@ public final class ClientScares {
 
 	/** The face over the whole screen, shaking. */
 	public static void extractRenderState(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
+		darkFace(g);
 		if (jumpscare <= 0) return;
 		int w = g.guiWidth(), h = g.guiHeight();
 		g.fill(0, 0, w, h, 0xFF000000);
@@ -476,11 +481,21 @@ public final class ClientScares {
 		return s.is(ModBlocks.FLUORESCENT_LIGHT) || s.is(ModBlocks.FLICKERING_LIGHT) || s.is(ModBlocks.NERVOUS_FLICKERING_LIGHT);
 	}
 
+	/** The dark corridor running now: its lamps, how many went out, the running loop. */
+	private static List<BlockPos> darkLamps;
+	private static int darkOff;
+	private static RunLoop runLoop;
+	private static int darkFace;
+	private static final Identifier DARK_FACE = BackroomsMod.id("textures/gui/dark_face.png");
+
 	/**
-	 * Kerem: the hum cuts, the lamps go out one after another coming towards you; when only the ones over you are
-	 * left something runs past in the dark, then they all come back on. Only this player sees it.
+	 * Kerem (2026-12-18): the lamps go out quickly one after another coming towards you, the hum fading with every
+	 * lamp that dies; something starts running in the dark, quiet at first, faster and louder the more lamps are out.
+	 * Only the ones over you are left; it stays dark for a while; the lights come back and the running stops at once.
+	 * One time in four a face flashes up just before they come back. Only this player sees it.
 	 */
 	private static boolean darkCorridor(Minecraft client) {
+		if (darkLamps != null) return false;
 		ClientLevel level = client.level;
 		LocalPlayer p = client.player;
 		BlockPos c = p.blockPosition();
@@ -491,36 +506,97 @@ public final class ClientScares {
 		if (lamps.size() < 6) return false;
 		double px = p.getX(), pz = p.getZ();
 		lamps.sort(Comparator.comparingDouble((BlockPos b) -> -Math.hypot(b.getX() + 0.5 - px, b.getZ() + 0.5 - pz)));
-		HumSoundInstance.muted = true;
+		darkLamps = lamps;
+		darkOff = 0;
 		int last = 0;
 		BlockState off = ModBlocks.BROKEN_FLUORESCENT_LIGHT.defaultBlockState();
 		for (BlockPos b : lamps) {
 			double d = Math.hypot(b.getX() + 0.5 - px, b.getZ() + 0.5 - pz);
 			if (d < 2.6) continue;   // the ones over you stay
-			int at = 4 + (int) ((26 - Math.min(26, d)) * 1.5);
+			int at = 2 + (int) ((26 - Math.min(26, d)) * 0.8);
 			last = Math.max(last, at);
 			later(at, () -> {
-				swap(level, b, off, 400);
+				swap(level, b, off, 600);
+				darkOff++;
 				if (RANDOM.nextInt(3) == 0) {
 					Vec3 rel = Vec3.atCenterOf(b).subtract(Minecraft.getInstance().player.getEyePosition());
 					near(ModSounds.LIGHT_FLICKER_OFF, 0.25F, 0.9F + RANDOM.nextFloat() * 0.2F, rel.x, rel.y, rel.z);
 				}
 			});
 		}
-		int run = last + 12;
-		later(run, () -> {
-			Vec3 look = flat(Minecraft.getInstance().player.getViewVector(1.0F));
-			Vec3 side = rotate(look, RANDOM.nextBoolean() ? 70 : -70).scale(9);
-			near(ModSounds.RUNNING_STEPS, 1.0F, 1.0F, side.x, -1, side.z);
+		// something starts running as soon as the first lamps die
+		later(4, () -> {
+			runLoop = new RunLoop();
+			Minecraft.getInstance().getSoundManager().play(runLoop);
 		});
-		later(run + 45, () -> {
+		int back = last + 150;   // ~7 s of dark once they are all out
+		boolean face = RANDOM.nextInt(4) == 0;
+		if (face) later(back - 6, () -> {
+			darkFace = 6;   // 0.3 s
+			near(ModSounds.JUMPSCARE, 1.2F, 0.8F, 0, 0, 0);
+		});
+		later(back, () -> {
 			ClientLevel l = Minecraft.getInstance().level;
 			if (l != null) for (BlockPos b : lamps) restore(l, b);
-			HumSoundInstance.muted = false;
+			if (runLoop != null) runLoop.end();
+			runLoop = null;
+			darkLamps = null;
 			near(ModSounds.LIGHT_FLICKER_ON, 0.6F, 1.0F, 0, 2, 0);
 			done(Scare.DARK_CORRIDOR);
 		});
 		return true;
+	}
+
+	/** 0..1: how much of the dark corridor's lamps are out (0 when none is running). */
+	private static float darkness() {
+		if (darkLamps == null || darkLamps.isEmpty()) return 0.0F;
+		return Math.min(1.0F, darkOff / (float) darkLamps.size());
+	}
+
+	/** The hum, scaled by how many of the lamps around are still lit. */
+	static float humScale() {
+		return 1.0F - darkness();
+	}
+
+	/** The running in the dark: quiet and slow at first, faster and louder the darker it gets. */
+	private static final class RunLoop extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+		private final double angle = RANDOM.nextDouble() * Math.PI * 2;
+		private int age;
+
+		RunLoop() {
+			super(ModSounds.RUNNING_LOOP, SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
+			this.looping = true;
+			this.relative = true;
+			this.attenuation = SoundInstance.Attenuation.NONE;
+			this.volume = 0.05F;
+			this.pitch = 0.75F;
+		}
+
+		void end() {
+			stop();
+		}
+
+		@Override
+		public void tick() {
+			age++;
+			float k = darkness();
+			volume += ((0.08F + 1.0F * k * k) - volume) * 0.15F;
+			pitch += ((0.75F + 0.55F * k) - pitch) * 0.15F;
+			// somewhere out in the dark, slowly circling, coming closer as it gets darker
+			double r = 12.0 - 7.0 * k, a = angle + age * 0.01;
+			x = Math.cos(a) * r;
+			z = Math.sin(a) * r;
+			y = -1;
+		}
+	}
+
+	/** The face in the dark (Kerem's creature): only as tall as the screen, the sides left open. */
+	private static void darkFace(GuiGraphicsExtractor g) {
+		if (darkFace <= 0) return;
+		int w = g.guiWidth(), h = g.guiHeight();
+		int size = (int) (h * 1.05);
+		int x = (w - size) / 2 + RANDOM.nextInt(5) - 2, y = (h - size) / 2 + RANDOM.nextInt(5) - 2;
+		g.blit(RenderPipelines.GUI_TEXTURED, DARK_FACE, x, y, 0.0F, 0.0F, size, size, 256, 256, 256, 256);
 	}
 
 	// ---------------------------------------------------------------- Level 2

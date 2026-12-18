@@ -11,8 +11,6 @@ import com.kskeskin.backrooms.ModSounds;
 public class HumSoundInstance extends AbstractTickableSoundInstance {
 	private static HumSoundInstance current;
 	private int age;
-	/** A scare cut the power (Level 0's dark corridor): silent until it comes back. */
-	static boolean muted;
 
 	private HumSoundInstance() {
 		super(ModSounds.FLUORESCENT_HUM, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
@@ -49,7 +47,8 @@ public class HumSoundInstance extends AbstractTickableSoundInstance {
 		float rise = TransitionOverlay.rise();
 		target += 0.45F * rise;
 		pitch = 1.0F + 0.7F * rise * rise;
-		if (muted) volume *= 0.2F;
-		else volume += (target * fadeIn - volume) * 0.2F;
+		// Level 0's dark corridor: quieter with every lamp around that goes out
+		target *= ClientScares.humScale();
+		volume += (target * fadeIn - volume) * 0.2F;
 	}
 }

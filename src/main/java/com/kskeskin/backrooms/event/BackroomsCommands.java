@@ -32,6 +32,7 @@ public final class BackroomsCommands {
 						}))
 						// Kerem: start a scare by name (tab completes the names); "big" = the level's big event
 						.then(scareCommand())
+						.then(hallucinationCommand())
 						// Kerem: set sanity to a percentage (it keeps changing as usual afterwards)
 						.then(Commands.literal("sanity").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
 								.executes(ctx -> setSanity(ctx.getSource(), java.util.List.of(ctx.getSource().getPlayerOrException()),
@@ -183,13 +184,15 @@ public final class BackroomsCommands {
 		return players.size();
 	}
 
-	/** Scare names for /backrooms scare (see scare.Scare). */
-	private static final String[][] SCARES = {
+	/** Hallucinations: only the player who runs the command sees / hears them (see scare.Scare). */
+	private static final String[][] HALLUCINATIONS = {
 			{"jumpscare", "0"}, {"figure", "1"}, {"steps_behind", "2"}, {"fake_exit_note", "-1"},
 			{"dark_corridor", "10"}, {"corridor_figure", "11"}, {"wall_knock", "12"},
 			{"car_alarm", "20"}, {"roof_figure", "30"}, {"window_face", "31"}, {"writing", "40"},
-			{"bench_figure", "50"}, {"train_announce", "51"}, {"lamp_glare", "61"}, {"rumble", "62"},
-			{"cabin_door", "70"}, {"light_row", "71"}, {"mirror", "72"}, {"stains", "80"}, {"bubbles", "81"}};
+			{"bench_figure", "50"}, {"lamp_glare", "61"}, {"rumble", "62"},
+			{"light_row", "71"}, {"mirror", "72"}, {"stains", "80"}, {"bubbles", "81"}};
+	/** Scares everybody around sees: the level's big event (chase / jumpscare) and Level 7's banging cabin door. */
+	private static final String[][] SCARES = {{"cabin_door", "70"}};
 
 	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> scareCommand() {
 		var root = Commands.literal("scare");
@@ -198,7 +201,16 @@ public final class BackroomsCommands {
 			ctx.getSource().sendSuccess(() -> Component.literal(r), false);
 			return 1;
 		}));
-		for (String[] sc : SCARES) {
+		return named(root, SCARES);
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> hallucinationCommand() {
+		return named(Commands.literal("hallucination"), HALLUCINATIONS);
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> named(
+			com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> root, String[][] names) {
+		for (String[] sc : names) {
 			int kind = Integer.parseInt(sc[1]);
 			root.then(Commands.literal(sc[0]).executes(ctx -> {
 				boolean ok = Scares.start(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), kind);

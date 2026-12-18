@@ -48,8 +48,10 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   istemcisinde değişir ve geri konur; bitince sunucuya `ScareDonePayload` gider, akıl sağlığı orada düşer.
 - **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Akıl %50 altında: görüş kenarında bakınca
   kaybolan figür, arkada ayak sesleri, sahte "<oyuncu> bir çıkış buldu".
-- **L0:** sönen koridor (uğultu kesilir, lambalar uzaktan sana doğru söner, sadece üstündekiler kalınca karanlıkta bir şey
-  koşar, sonra hepsi yanar; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
+- **L0:** sönen koridor (Kerem 2026-12-18: lambalar uzaktan sana doğru hızla söner, uğultu sönen lamba oranında azalır; ilk lambalarla
+  kısık ve yavaş bir koşu başlar, karardıkça hızlanır/yükselir/yaklaşır; sadece üstündekiler kalınca ~7 sn karanlık; %25 ihtimalle
+  0.3 sn yüz (siyah maskeli, parlayan gözlü, tilki-tavşan kulaklı, kırık altın dişli; ekranın yanları açık); ışıklar yanınca koşu
+  biter; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
 - **L1: Bekçi** (`WatchmanEntity`): siyah giyimli, fötr şapkalı, elinde eski fener; yürür, görünce koşar, yakalarsa
   öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, sütun arkasına saklan. Hareket sensörlü ışıklar onu da görür.
   Feneri gerçek ışık verir. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.

@@ -59,6 +59,8 @@ public final class ModSounds {
 	public static final SoundEvent WALL_KNOCK = register("wall_knock");
 	/** Level 0: something running on the wet carpet in the dark. */
 	public static final SoundEvent RUNNING_STEPS = register("running_steps");
+	/** Level 0: the same running, as a loop (its speed and loudness follow the dark corridor). */
+	public static final SoundEvent RUNNING_LOOP = register("running_loop");
 	/** Level 1: a car alarm far away in the garage, 3-4 s. */
 	public static final SoundEvent CAR_ALARM = register("car_alarm");
 	/** Level 1: the Watchman has seen you. */
