@@ -337,6 +337,7 @@ public final class Level5 {
 			tracks |= tunnelSection(l5, layout.arrivalAlong() + off, layout.rowZ(0));
 		}
 		sb.append(tracks ? "L5_TUNNEL_OK; " : "L5_TUNNEL_BAD; ");
+		int x = layout.arrivalAlong() + 20, zc = layout.rowZ(0);
 		int lamps = 0;
 		for (int dx = 0; dx < 40; dx++) {
 			for (int dz = -Level5Layout.HALF; dz <= Level5Layout.HALF; dz++) {
