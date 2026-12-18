@@ -65,7 +65,7 @@ public final class ModBlocks {
 	public static final Block GARAGE_CEILING = register("garage_ceiling", Block::new, props(MapColor.STONE, SoundType.STONE));
 	/** Fluorescent light with a motion sensor (dark until someone comes near). */
 	public static final Block MOTION_LIGHT = register("motion_light", MotionLightBlock::new,
-			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> state.getValue(MotionLightBlock.LIT) ? 15 : 0));
+			props(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> state.getValue(MotionLightBlock.LIT) ? 13 : 0)); // Kerem 2026-12-18: smaller lit area (was 15)
 	public static final Block FIRE_DOOR = register("fire_door", FireDoorBlock::new, props(MapColor.COLOR_RED, SoundType.METAL).noOcclusion());
 	/** Level 3 -> 4: grey steel door with a "STAFF" plate and a cream handle; behaves like the fire doors. */
 	public static final Block STAFF_DOOR = register("staff_door", FireDoorBlock::new, props(MapColor.COLOR_GRAY, SoundType.METAL).noOcclusion());

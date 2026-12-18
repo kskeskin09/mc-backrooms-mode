@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "backrooms:block/motion_light_on"
+    "model": "backrooms:block/motion_light_on_item"
   }
 }

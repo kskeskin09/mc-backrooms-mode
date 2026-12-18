@@ -38,7 +38,7 @@ final class MotionLightDriver {
 	/** 5 seconds. */
 	static final int OFF_DELAY = 100;
 	/** Light level of the hidden helper lights beside each lamp (the tube itself is 15). */
-	static final int HELPER_LIGHT = 14;   // Kerem 2026-12-17: a bit brighter, the wall sides were too dark
+	static final int HELPER_LIGHT = 10;   // Kerem 2026-12-18: lights reach ~3/4 as far (was 14)
 	/** Volume 2 = heard up to 32 blocks away (Kerem: the click on/off must be heard). */
 	static final float VOLUME = 2.0F;
 
