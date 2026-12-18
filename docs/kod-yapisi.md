@@ -53,7 +53,8 @@ Her level için iki sınıf: **`LevelNLayout`** (Minecraft'tan bağımsız, tohu
 ## Bloklar (`block/`)
 `ExitDoorBlock` (L0 çıkışı), `FireDoorBlock` (L1–L4 çıkışları, kilit mantığı), `FlickeringLightBlock`, `MotionLightBlock`,
 `BunkerLightBlock`, `BunkerWritingBlock`, `MetroLampBlock`, `StationClockBlock`, `StationSignBlock`, `WallDecalBlock`
-(STAY TOGETHER okları), `WallDecalLikeBlock`, `WhiteRoomShellBlock` (içi beyaz, dışı normal duvar).
+(STAY TOGETHER okları), `WallDecalLikeBlock`, `WhiteRoomShellBlock` (içi beyaz, dışı normal duvar), `MirrorBlock` (havuz aynası:
+sadece cam yüz), `WallFaceBlock` (`pool_tile_skin`: sadece oda tarafında duvar yüzü), `PoolSinkBlock` (`backed`: aynalı lavabo).
 
 ## Entity
 `entity/WeeperEntity` (sunucu) + `client/render/WeeperModel`, `WeeperRenderer`. Bkz. [varliklar.md](varliklar.md).
@@ -75,11 +76,15 @@ Overlay'ler: `GlitchEffect`, `WakeUpOverlay`, `TransitionOverlay`, `CaughtOverla
 Sesler: `HumSoundInstance`, `SirenSoundInstance` (L2), `Level3SirenSound`, `WeeperVoice`, `DripAmbience` (L1),
 `StationAnnouncements` (L4), `DistantTrains`, `GhostTrainClient` (L5). Diğer: `FlashlightLight`, `HeadMotion`, `Level3Client`.
 
+Gerçek aynalar (L6/L7): `entity/ReflectionEntity` (sadece istemci) + `client/Mirrors` (her oyuncuya bir yansıma) +
+`client/render/ReflectionRenderer` (oyuncunun AvatarRenderState'ini ayna düzlemine taşır) + mixin'ler `AvatarRenderStateMixin`,
+`AvatarRendererMirrorMixin` (yansımayı modelin kendi uzayında sağ-sol çevirir).
+
 ## Kaynaklar ve araçlar
 - `assets/backrooms/` — blockstate, model, doku, `sounds.json`, `lang/en_us.json` + `tr_tr.json`, `post_effect/motion_blur_*`.
 - `backrooms/level2/city.schem` + `exits.txt` (`tools/make_level2_exits.py` ile; .schem değişirse yeniden çalıştır).
 - `tools/*.py` — doku ve ses üreticileri: `make_textures.py`, `make_hum.py`, `make_flicker.py`, `make_siren.py`,
-  `make_level1..5_*.py`, `make_level3_writing.py` (metinler `Level3Layout.TEXTS` ile aynı kalmalı), `make_weeper.py`,
+  `make_level1..5_*.py`, `make_level3_writing.py` (metinler `Level3Layout.TEXTS` ile aynı kalmalı; yazı korkusunun harf harf karelerini ve `world/Level3WritingFrames.java`'yı da üretir), `make_mirror_assets.py` (havuz aynası camı, duvar yüzü, aynalı lavabo, önlüklü figür), `make_weeper.py`,
   `make_staff_door.py`, `make_suit_textures.py`, `make_flashlight_textures.py`, `make_player_sounds.py`, `make_tinnitus.py`.
 
 ## Yeni level eklemek (kontrol listesi)
