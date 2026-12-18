@@ -525,7 +525,6 @@ public final class Scares {
 			p.teleport(new net.minecraft.world.level.portal.TeleportTransition((ServerLevel) p.level(), to, Vec3.ZERO, p.getYRot(), p.getXRot(),
 					net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
 			p.setDeltaMovement(Vec3.ZERO);
-			p.hurtMarked = true;
 			double hx = to.x - hand.getX(), hz = to.z - hand.getZ();
 			hand.aim(hand.getYRot(), Math.sqrt(hx * hx + hz * hz), to.y + 1.0 - hand.getY());
 			if (f >= 1.0) {
