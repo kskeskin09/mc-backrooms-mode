@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -13,17 +14,20 @@ import com.kskeskin.backrooms.ModAttachments;
 import com.kskeskin.backrooms.world.MeetingPoint;
 
 /**
- * The /backrooms command (op only), tidied up for Kerem (2026-12-18). Tab completes everything.
+ * The /backrooms command (op only), by level (Kerem 2026-12-18). Tab completes everything; each level only offers
+ * the events that exist there.
  * <pre>
- * /backrooms collapse                     start the reality collapse now
- * /backrooms goto &lt;0-7&gt;                    go to that level right now (0 = wake up in Level 0)
- * /backrooms exit                         stand in front of the nearest exit of this level
- * /backrooms leave                        back to the normal world, no longer bound to the Backrooms
- * /backrooms sanity &lt;0-100&gt; [players]     set sanity (percent)
- * /backrooms scare &lt;name&gt;                 an event everybody around sees (big, cabin_door, ghost_train)
- * /backrooms hallucination &lt;name&gt;         something only you see / hear
- * /backrooms debug ...                    checks for the CI smoke test (check, exitroom, exitpos, meeting, scares, scare)
+ * /backrooms collapse                            start the reality collapse now
+ * /backrooms release                             back to the normal world, no longer bound to the Backrooms
+ * /backrooms sanity &lt;0-100&gt; [players]            set sanity (percent)
+ * /backrooms level&lt;N&gt; enter                      go to Level N right now (0 = wake up in Level 0)
+ * /backrooms level&lt;N&gt; exit                       stand in front of the nearest exit (you must be in Level N)
+ * /backrooms level&lt;N&gt; scare &lt;name&gt;               an event everybody around sees (big = the level's big event)
+ * /backrooms level&lt;N&gt; hallucination &lt;name&gt;       something only one player sees / hears
+ * /backrooms debug ...                           checks for the CI smoke test
  * </pre>
+ * scare / hallucination only work while somebody plays that level ("Level N is not active" otherwise; the level is
+ * never generated just for the command). They happen to you if you are there, else to somebody who is.
  */
 public final class BackroomsCommands {
 	private BackroomsCommands() {
@@ -33,41 +37,139 @@ public final class BackroomsCommands {
 		int run(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) throws CommandSyntaxException;
 	}
 
+	/** Something that happens to one player of the level; true if it could. */
+	private interface Event {
+		boolean start(net.minecraft.server.MinecraftServer server, ServerPlayer p);
+	}
+
+	private static final String[] COMMON_HALLUCINATIONS = {"jumpscare", "figure", "steps_behind", "fake_exit_note"};
+	/** Hallucinations of each level (besides the common ones). */
+	private static final String[][] LEVEL_HALLUCINATIONS = {
+			{"dark_corridor", "corridor_figure", "wall_knock"},
+			{"car_alarm"},
+			{"roof_figure", "window_face"},
+			{"writing"},
+			{"bench_figure"},
+			{"lamp_glare", "rumble"},
+			{"light_row", "mirror"},
+			{"stains", "bubbles", "mirror"}};
+	private static final java.util.Map<String, Integer> KINDS = java.util.Map.ofEntries(
+			java.util.Map.entry("jumpscare", 0), java.util.Map.entry("figure", 1), java.util.Map.entry("steps_behind", 2),
+			java.util.Map.entry("fake_exit_note", -1), java.util.Map.entry("dark_corridor", 10), java.util.Map.entry("corridor_figure", 11),
+			java.util.Map.entry("wall_knock", 12), java.util.Map.entry("car_alarm", 20), java.util.Map.entry("roof_figure", 30),
+			java.util.Map.entry("window_face", 31), java.util.Map.entry("writing", 40), java.util.Map.entry("bench_figure", 50),
+			java.util.Map.entry("lamp_glare", 61), java.util.Map.entry("rumble", 62), java.util.Map.entry("light_row", 71),
+			java.util.Map.entry("mirror", 72), java.util.Map.entry("stains", 80), java.util.Map.entry("bubbles", 81));
+
+	/** Events everybody around sees, per level ("big" is in every level). */
+	private static java.util.Map<String, Event> scares(int level) {
+		java.util.Map<String, Event> m = new java.util.LinkedHashMap<>();
+		m.put("big", (server, p) -> Scares.forceBig(server, p).endsWith("_OK"));
+		switch (level) {
+			case 1 -> m.put("watchman", (server, p) -> Scares.spawnWatchman((ServerLevel) p.level(), p));
+			case 4 -> m.put("train", Scares::announceTrain);
+			case 5 -> {
+				m.put("runner", (server, p) -> Scares.spawnRunner((ServerLevel) p.level(), p));
+				m.put("ghost_train", (server, p) -> !Level5.debugTrain(server, p).contains("NO"));
+			}
+			case 6 -> m.put("cabin_door", (server, p) -> Scares.start(server, p, 70));
+			case 7 -> m.put("hand", (server, p) -> Scares.hand((ServerLevel) p.level(), p));
+			default -> {
+			}
+		}
+		return m;
+	}
+
+	private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension(int level) {
+		return switch (level) {
+			case 0 -> Backrooms.LEVEL_0;
+			case 1 -> Backrooms.LEVEL_1;
+			case 2 -> Backrooms.LEVEL_2;
+			case 3 -> Backrooms.LEVEL_3;
+			case 4 -> Backrooms.LEVEL_4;
+			case 5 -> Backrooms.LEVEL_5;
+			case 6 -> Backrooms.LEVEL_6;
+			default -> Backrooms.LEVEL_7;
+		};
+	}
+
+	/** You, if you play that level; otherwise somebody who does; null if nobody does (the level is not active). */
+	private static ServerPlayer playerIn(net.minecraft.commands.CommandSourceStack source, int level) {
+		ServerLevel l = source.getServer().getLevel(dimension(level));
+		if (l == null) return null;
+		java.util.List<ServerPlayer> in = new java.util.ArrayList<>();
+		for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator()) in.add(p);
+		if (in.isEmpty()) return null;
+		if (source.getEntity() instanceof ServerPlayer me && in.contains(me)) return me;
+		return in.get(new java.util.Random().nextInt(in.size()));
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> levelCommand(int n) {
+		var root = Commands.literal("level" + n);
+		root.then(Commands.literal("enter").executes(ctx -> goTo(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), n)));
+		root.then(Commands.literal("exit").executes(ctx -> {
+			ServerPlayer me = ctx.getSource().getPlayerOrException();
+			if (me.level().dimension() != dimension(n)) {
+				ctx.getSource().sendFailure(Component.literal("You are not in Level " + n + " (use /backrooms level" + n + " enter)"));
+				return 0;
+			}
+			if (ExitTeleport.teleport(me)) return 1;
+			ctx.getSource().sendFailure(Component.translatable("backrooms.exit.unavailable"));
+			return 0;
+		}));
+		var scare = Commands.literal("scare");
+		scares(n).forEach((name, event) -> scare.then(Commands.literal(name).executes(ctx -> run(ctx, n, name, event))));
+		root.then(scare);
+		var hall = Commands.literal("hallucination");
+		java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of(COMMON_HALLUCINATIONS));
+		names.addAll(java.util.List.of(LEVEL_HALLUCINATIONS[n]));
+		for (String name : names) {
+			int kind = KINDS.get(name);
+			hall.then(Commands.literal(name).executes(ctx -> run(ctx, n, name, (server, p) -> Scares.start(server, p, kind))));
+		}
+		root.then(hall);
+		return root;
+	}
+
+	private static int run(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx, int n, String name, Event event) {
+		ServerPlayer p = playerIn(ctx.getSource(), n);
+		if (p == null) {
+			ctx.getSource().sendFailure(Component.literal("Level " + n + " is not active"));
+			return 0;
+		}
+		boolean ok = event.start(ctx.getSource().getServer(), p);
+		if (ok) ctx.getSource().sendSuccess(() -> Component.literal(name + " -> " + p.getName().getString()), false);
+		else ctx.getSource().sendFailure(Component.literal(name + ": not possible right now (no room / wrong spot)"));
+		return ok ? 1 : 0;
+	}
+
 	public static void init() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
-				Commands.literal("backrooms")
-						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(Commands.literal("collapse").executes(ctx -> {
-							RealityCollapse.triggerNow(ctx.getSource().getServer());
-							ctx.getSource().sendSuccess(() -> Component.literal("Reality is collapsing..."), true);
-							return 1;
-						}))
-						.then(Commands.literal("goto").then(Commands.argument("level", IntegerArgumentType.integer(0, 7))
-								.executes(ctx -> goTo(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(),
-										IntegerArgumentType.getInteger(ctx, "level")))))
-						.then(Commands.literal("exit").executes(ctx -> {
-							if (ExitTeleport.teleport(ctx.getSource().getPlayerOrException())) return 1;
-							ctx.getSource().sendFailure(Component.translatable("backrooms.exit.unavailable"));
-							return 0;
-						}))
-						.then(Commands.literal("leave").executes(ctx -> {
-							ServerPlayer player = ctx.getSource().getPlayerOrException();
-							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN);
-							player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN_YAW);
-							Backrooms.release(ctx.getSource().getServer(), player);
-							return 1;
-						}))
-						// Kerem: set sanity to a percentage (it keeps changing as usual afterwards)
-						.then(Commands.literal("sanity").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
-								.executes(ctx -> setSanity(ctx.getSource(), java.util.List.of(ctx.getSource().getPlayerOrException()),
-										IntegerArgumentType.getInteger(ctx, "percent")))
-								.then(Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
-										.executes(ctx -> setSanity(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets"),
-												IntegerArgumentType.getInteger(ctx, "percent"))))))
-						.then(scareCommand())
-						.then(hallucinationCommand())
-						.then(debugCommand())
-		));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			var root = Commands.literal("backrooms")
+					.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+					.then(Commands.literal("collapse").executes(ctx -> {
+						RealityCollapse.triggerNow(ctx.getSource().getServer());
+						ctx.getSource().sendSuccess(() -> Component.literal("Reality is collapsing..."), true);
+						return 1;
+					}))
+					.then(Commands.literal("release").executes(ctx -> {
+						ServerPlayer player = ctx.getSource().getPlayerOrException();
+						player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN);
+						player.removeAttached(com.kskeskin.backrooms.ModAttachments.LEVEL0_SPAWN_YAW);
+						Backrooms.release(ctx.getSource().getServer(), player);
+						return 1;
+					}))
+					// Kerem: set sanity to a percentage (it keeps changing as usual afterwards)
+					.then(Commands.literal("sanity").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+							.executes(ctx -> setSanity(ctx.getSource(), java.util.List.of(ctx.getSource().getPlayerOrException()),
+									IntegerArgumentType.getInteger(ctx, "percent")))
+							.then(Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
+									.executes(ctx -> setSanity(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets"),
+											IntegerArgumentType.getInteger(ctx, "percent"))))))
+					.then(debugCommand());
+			for (int n = 0; n <= 7; n++) root.then(levelCommand(n));
+			dispatcher.register(root);
+		});
 	}
 
 	/** Straight to a level, as if its entrance had just been used (testing). */
@@ -144,43 +246,5 @@ public final class BackroomsCommands {
 		for (ServerPlayer p : players) p.setAttached(com.kskeskin.backrooms.ModAttachments.SANITY, 20.0F * percent / 100.0F);
 		source.sendSuccess(() -> Component.translatable("backrooms.sanity.set", players.size(), percent), true);
 		return players.size();
-	}
-
-	/** Hallucinations: only the player who runs the command sees / hears them (see scare.Scare). */
-	private static final String[][] HALLUCINATIONS = {
-			{"jumpscare", "0"}, {"figure", "1"}, {"steps_behind", "2"}, {"fake_exit_note", "-1"},
-			{"dark_corridor", "10"}, {"corridor_figure", "11"}, {"wall_knock", "12"},
-			{"car_alarm", "20"}, {"roof_figure", "30"}, {"window_face", "31"}, {"writing", "40"},
-			{"bench_figure", "50"}, {"lamp_glare", "61"}, {"rumble", "62"},
-			{"light_row", "71"}, {"mirror", "72"}, {"stains", "80"}, {"bubbles", "81"}};
-	/** Scares everybody around sees: the level's big event (chase / jumpscare), Level 6's banging cabin door, Level 5's ghost train. */
-	private static final String[][] SCARES = {{"cabin_door", "70"}};
-
-	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> scareCommand() {
-		var root = Commands.literal("scare");
-		root.then(Commands.literal("big").executes(ctx -> {
-			String r = Scares.forceBig(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
-			ctx.getSource().sendSuccess(() -> Component.literal(r), false);
-			return 1;
-		}));
-		root.then(say("ghost_train", ctx -> reply(ctx, Level5.debugTrain(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException()))));
-		return named(root, SCARES);
-	}
-
-	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> hallucinationCommand() {
-		return named(Commands.literal("hallucination"), HALLUCINATIONS);
-	}
-
-	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> named(
-			com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> root, String[][] names) {
-		for (String[] sc : names) {
-			int kind = Integer.parseInt(sc[1]);
-			root.then(Commands.literal(sc[0]).executes(ctx -> {
-				boolean ok = Scares.start(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), kind);
-				ctx.getSource().sendSuccess(() -> Component.literal(ok ? "SCARE_OK " + sc[0] : "SCARE_NO_ROOM " + sc[0]), false);
-				return ok ? 1 : 0;
-			}));
-		}
-		return root;
 	}
 }

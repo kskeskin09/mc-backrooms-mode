@@ -392,7 +392,7 @@ public final class Scares {
 
 	// ---- Level 4: the train
 
-	private static boolean announceTrain(MinecraftServer server, ServerPlayer p) {
+	public static boolean announceTrain(MinecraftServer server, ServerPlayer p) {
 		if (trainAt >= 0) return false;
 		ServerLevel level = (ServerLevel) p.level();
 		for (ServerPlayer q : level.players()) send(q, Scare.TRAIN_ANNOUNCE, 0, 0);

@@ -28,18 +28,23 @@ Oradan her levelin tek bir ortak çıkışını bulup birlikte bir sonrakine ge�
 - **Yakın sesli sohbet** (V), **Eski TV** ekranı ve diğer ayarlar: Seçenekler → *Backrooms Settings* (Backrooms'tayken).
 
 ## Komutlar (op)
-Hepsi `/backrooms` altında, Tab ile tamamlanır.
+Hepsi `/backrooms` altında, Tab ile tamamlanır. `<N>` = level numarası (0–7); her level sadece kendinde olan olayları sunar.
 
 | Komut | Ne yapar |
 |---|---|
 | `/backrooms collapse` | Gerçeklik çöküşünü hemen başlatır. |
-| `/backrooms goto <0-7>` | O levele hemen geçer (0 = Level 0'da uyan). |
-| `/backrooms exit` | Bulunduğun levelin en yakın çıkışının önüne götürür. |
-| `/backrooms leave` | Normal dünyaya döner, Backrooms bağını siler. |
+| `/backrooms release` | Normal dünyaya döner, Backrooms bağını siler. |
 | `/backrooms sanity <0-100> [oyuncular]` | Akıl sağlığını yüzde olarak ayarlar. |
-| `/backrooms scare <big\|cabin_door\|ghost_train>` | Herkesin göreceği olay (big = levelin büyük olayı). |
-| `/backrooms hallucination <isim>` | Sadece senin göreceğin/duyacağın olay. |
+| `/backrooms level<N> enter` | O levele hemen geçer (level0 = Level 0'da uyan). |
+| `/backrooms level<N> exit` | O leveldeysen en yakın çıkışın önüne götürür. |
+| `/backrooms level<N> scare <isim>` | Herkesin göreceği olay: `big` (levelin büyük olayı) her levelde; ayrıca level1 `watchman`, level4 `train`, level5 `runner` / `ghost_train`, level6 `cabin_door`, level7 `hand`. |
+| `/backrooms level<N> hallucination <isim>` | Tek oyuncunun gördüğü/duyduğu olay. Her levelde: jumpscare, figure, steps_behind, fake_exit_note; ayrıca level0 dark_corridor / corridor_figure / wall_knock, level1 car_alarm, level2 roof_figure / window_face, level3 writing, level4 bench_figure, level5 lamp_glare / rumble, level6 light_row / mirror, level7 stains / bubbles / mirror. |
 | `/backrooms debug …` | CI duman testi kontrolleri. |
+
+**Komut durumu:** `scare` ve `hallucination` sadece o level **aktifken** (içinde oynayan biri varken) çalışır. Olay o
+leveldeysen sana, değilsen orada oynayan birine olur. Levelde kimse yoksa level sırf komut için oluşturulmaz, komut
+`Level N is not active` yazar. Olay o an mümkün değilse (yer yok, oyuncu yanlış yerde; ör. el için kanın kenarında
+olmak gerekir) `not possible right now` yazar.
 
 Ayrıntı: [docs/komutlar.md](docs/komutlar.md).
 
@@ -51,7 +56,7 @@ src/main/java/com/kskeskin/backrooms/
   event/
     RealityCollapse.java     2-5 dk sonra gerçeklik çöküşü
     Backrooms.java           level boyutları, sendToLevelN, ortak çıkış seçimi, bind/release, doğma
-    BackroomsCommands.java   /backrooms komutları (collapse, goto, exit, leave, sanity, scare, hallucination, debug)
+    BackroomsCommands.java   /backrooms komutları (collapse, release, sanity, levelN enter/exit/scare/hallucination, debug)
     Scares.java, Noise.java  korku yönetmeni, ses ölçeği (yaratıkların duyması)
     LevelTransition.java     Level 0 -> 1 beyaz oda
     Stairwell.java           Level 1 -> 2 merdiven odası
@@ -82,4 +87,4 @@ Java 25 gerekir. `./gradlew build` → `build/libs/backrooms-<version>.jar`.
 Her push GitHub Actions'ta derlenir, model kontrolü ve adanmış sunucuda duman testi yapılır; jar çalışmanın
 **backrooms-mod-jar** artifact'ı olarak eklenir. Ayrıntı: [docs/derleme-ve-ci.md](docs/derleme-ve-ci.md).
 
-Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.14.12.
+Sürüm: Minecraft 26.3 · Fabric Loader 0.20.1 · Fabric API 0.169.0+26.3 · mod 0.15.1.

@@ -11,7 +11,7 @@ Göz kapakları (elips açıklık) yavaşça açılır, birkaç ağır kırpma, 
 
 ## Backrooms'a bağlılık (`Backrooms.bind`)
 Backrooms'ta ölüm gerçek ölüm ekranıyla olur (Kerem); respawn o levelin doğma noktasında (grup ileri geçtiyse yeni levelde), envanter kalır (ölümde kenara alınıp geri verilir). Girişte dışarıdan
-eşyalar silinir, XP sıfırlanır. `/backrooms leave` bağı çözer.
+eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
 Çöküşün ilk anından Level 1'e geçene kadar doğma noktası oyuncunun Level 0'daki uyanma noktasıdır (Kerem, 2026-12-18).
 Vanilla respawn yine de Backrooms dışına düşürürse `AFTER_RESPAWN` oyuncuyu hemen kendi levelinin doğma noktasına
 taşır (eşyalar taşımadan sonra geri verilir). Bir levele varıştan sonraki 5 sn düşme hasarı yok (çöküşteki boşluk

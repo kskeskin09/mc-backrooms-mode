@@ -37,7 +37,7 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
 - Sisin içinden bir far çıkar, duvarları aydınlatır, sis parlar; tren sesi giderek yükselir; en yüksek noktada (çarpmak
   üzereyken) ışık ve ses 4 tick içinde **bir anda yok olur**. Toplam ~8 sn. Zarar vermez.
 - Ayrıca ara sıra uzaklarda tren/ray uğultusu (`DistantTrains`), her seferinde başka yönden.
-- Test: `/backrooms scare ghost_train`.
+- Test: `/backrooms level5 scare ghost_train`.
 
 ## Korkular ve kovalamacalar (0.14.0, Kerem'in planı)
 Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/Ms1vbuXqzEU9KjcB17vf4H
@@ -62,7 +62,7 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
 - **L3:** baktığın yazı okurken soldan sağa **harf harf** ~1.5 sn'de değişir ("BEHIND YOU" / "IT SEES YOU"; Kerem 2026-12-18), başını çevirince eski haline döner. Kareler `tools/make_level3_writing.py` → `Level3WritingFrames`. Jumpscare.
 - **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 18 vagonlu (270 blok; 3 vagonluk 6 varlık, saate göre birlikte ilerler) tren
-  25 blok/sn geçer (Kerem 2026-12-18: daha uzun; ses trene en yakın noktada çalan döngü, yaklaştıkça yükselir, uzaklaşınca
+  90 blok/sn geçer (Kerem 2026-12-18: 3–4 kat hızlı, rayın örslerin dışındaki en kenar şeritleri güvenli; daha uzun; ses trene en yakın noktada çalan döngü, yaklaştıkça yükselir, uzaklaşınca
   kısılır, hafif Doppler; geliş sırasında derin, uyumsuz korna — `client/TrainSoundInstance`, `train_pass`/`train_horn`), raydakini öldürür (eski anonslar da duruyor). Küçük: karşı perondaki bankta oturan, ikinci bakışta
   ya da yaklaşınca kaybolan figür.
 - **L5: Koşan** (`RunnerEntity`): sisin içinden rayın ortasından koşar, arkasındaki lambalar söner. Merkez çizgisinden
