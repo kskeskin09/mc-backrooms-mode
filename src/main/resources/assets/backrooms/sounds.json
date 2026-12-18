@@ -235,8 +235,7 @@
       {
         "name": "backrooms:jumpscare"
       }
-    ],
-    "subtitle": "subtitles.backrooms.jumpscare"
+    ]
   },
   "wall_knock": {
     "sounds": [
@@ -302,8 +301,7 @@
       {
         "name": "backrooms:scare_sting"
       }
-    ],
-    "subtitle": "subtitles.backrooms.scare_sting"
+    ]
   },
   "footsteps_behind": {
     "sounds": [

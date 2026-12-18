@@ -1,4 +1,0 @@
-find:GuiRenderer.java
-find:CrossFrameResourcePool.java
-find:LevelTargetBundle.java
-grep:import .*GuiRenderer;
