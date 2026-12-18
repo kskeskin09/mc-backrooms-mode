@@ -50,7 +50,7 @@ public final class ModBlocks {
 	 * suffocation); stepping into it takes you to Level 1 (LevelTransition).
 	 */
 	public static final Block EXIT_WALL = register("exit_wall", Block::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL)
-			.noCollision().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+			.noCollision()); // no collision also means no suffocation and no in-wall view (both follow blocksMotion)
 	/** Red spray painted arrows and ring around the exit wall. */
 	public static final Block EXIT_MARK = register("exit_mark", com.kskeskin.backrooms.block.ExitMarkBlock::new, props(MapColor.COLOR_YELLOW, SoundType.WOOL));
 	/** Spray painted arrows and "STAY TOGETHER" on the wallpaper. */
