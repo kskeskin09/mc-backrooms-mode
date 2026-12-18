@@ -50,7 +50,7 @@ final class ExitTeleport {
 			return new BlockPos(e.roomX() + dx * city.width, e.y(), e.roomZ() + dz * city.length);
 		}
 		if (Backrooms.isInLevel3(player)) {
-			var e = LayoutHolder.level3().nearestExit(x, z, 16);
+			var e = LayoutHolder.level3().nearestExit(x, z, 26);
 			return e == null ? null : new BlockPos(e.x(), Level3Layout.FLOOR_Y + 1, e.z());
 		}
 		if (Backrooms.isInLevel4(player)) {

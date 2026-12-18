@@ -744,7 +744,7 @@ public final class Level3 {
 		sb.append(added && !hurt && w.isFrozen() ? "L3_WEEPER_OK; " : "L3_WEEPER_BAD added=" + added + " hurt=" + hurt + "; ");
 		w.discard();
 		// the nearest exit: outside the 800x800 square, door + room + second door generated
-		Level3Layout.Exit e = layout.nearestExit(layout.arrivalX(), layout.arrivalZ(), 5);
+		Level3Layout.Exit e = layout.nearestExit(layout.arrivalX(), layout.arrivalZ(), 10);
 		if (e == null) return sb.append("L3_NO_EXIT").toString();
 		boolean far = Math.abs(e.x() - layout.arrivalX()) >= Level3Layout.EXIT_FREE_HALF || Math.abs(e.z() - layout.arrivalZ()) >= Level3Layout.EXIT_FREE_HALF;
 		sb.append(far ? "L3_EXIT_FAR_OK " : "L3_EXIT_FAR_BAD ").append(e);
@@ -754,7 +754,7 @@ public final class Level3 {
 	/** Testing: the nearest exit's first door, as x y z (to load and check it). */
 	static BlockPos debugExit() {
 		Level3Layout layout = LayoutHolder.level3();
-		Level3Layout.Exit e = layout.nearestExit(layout.arrivalX(), layout.arrivalZ(), 5);
+		Level3Layout.Exit e = layout.nearestExit(layout.arrivalX(), layout.arrivalZ(), 10);
 		return e == null ? null : doorPos(e);
 	}
 
