@@ -165,7 +165,7 @@ public final class FlashlightLight {
 			if (!(entity instanceof Player p)) continue;
 			SWAYS.computeIfAbsent(e.getIntKey(), k -> new Sway()).tick(p);
 		}
-		dust(client, level);
+		// no dust motes in the beam any more (Kerem 2026-12-18); dust() is kept but unused
 		// if the per-frame hook doesn't run for some reason, at least once a tick
 		if (System.nanoTime() - lastFrame > 200_000_000L) update(client, 1.0F, false);
 	}

@@ -33,7 +33,7 @@ düşüşü varışta öldürmesin). Ölümde Backrooms verileri (bağlılık, l
 - %70'in altında: ekran kenarları kararır + kulak çınlaması (`SanityEffects`), düştükçe güçlenir.
 
 ## Stamina (`client/Stamina`, tüm leveller)
-10 sn kesintisiz koşu, 5 sn'de dolar (bu sürede nefes nefese). Biterse %30'un üstüne çıkana kadar koşamazsın. Bar XP barının yerinde, doluyken de görünür (dolu beyaz bar)
+10 sn kesintisiz koşu, 5 sn'de dolar (bu sürede nefes nefese). Tamamen biterse 1 sn 0'da kalır, sonra dolmaya başlar (Kerem, 2026-12-18); %30'un üstüne çıkana kadar koşamazsın. Bar XP barının yerinde, doluyken de görünür (dolu beyaz bar)
 (Backrooms'ta XP barı gizli; son 3 sn kırmızı). Dolarken nefes nefese (1/3 ses). 0.11.2'den beri nefes sesleri gaz maskesinin içinden
 nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-ornek.ogg`; `tools/make_player_sounds.py`).
 
@@ -45,8 +45,8 @@ nefes gibi (Kerem'in örneği: proje klasöründe `sesler/nefes-gaz-maskesi-orne
   Sunucu sadece açık/titreme durumunu yayar ve Ağlayan için ışın yönünü tutar. Iris'te hook ışık bulamazsa
   istemci ışık bloklarına geri düşer (logda "Flashlight:" satırları).
 - **Koni (Kerem):** merkez + 3 halka ışın (6°, 12°, 18°); her ışın gerçekten düştüğü yeri aydınlatır, bu yüzden yere
-  paralele yakın tutunca zeminde uzun bir alan aydınlanır. Hüzme boyunca havada hafif ışık (tozlu hava) ve karanlıkta
-  hüzmede uçuşan toz zerreleri.
+  paralele yakın tutunca zeminde uzun bir alan aydınlanır. Hüzme boyunca havada hafif ışık (tozlu hava). Hüzmedeki uçuşan toz
+  zerreleri 2026-12-18'de kaldırıldı (Kerem).
 - Level 4/5'te hiçbir blok kullanılamaz (Level 4 tuş takımı hariç) ama el feneriyle sağ tık yine çalışır.
 
 ## Bildirimler (`Notices` → `NoticeQueue`)

@@ -30,6 +30,9 @@ public final class Stamina {
 	private static float stamina = 1.0F;
 	private static float shown = 1.0F, shownBefore = 1.0F;
 	private static boolean exhausted;
+	/** Ticks the bar stays at 0 after running dry, before it starts to refill (Kerem: 1 s). */
+	private static int emptyHold;
+	private static final int EMPTY_HOLD_TICKS = 20;
 	private static int visible;          // ticks of bar left (always shown in the Backrooms now)
 	private static int breathLeft;       // ticks until the current breath ends
 	private static boolean active;
@@ -55,6 +58,7 @@ public final class Stamina {
 		if (!active) {
 			stamina = shown = shownBefore = 1.0F;
 			exhausted = false;
+			emptyHold = 0;
 			visible = 0;
 			breathLeft = 0;
 			return;
@@ -65,8 +69,11 @@ public final class Stamina {
 			stamina = Math.max(0.0F, stamina - DRAIN);
 			if (stamina <= 0.0F) {
 				exhausted = true;
+				emptyHold = EMPTY_HOLD_TICKS;
 				p.setSprinting(false);
 			}
+		} else if (emptyHold > 0) {
+			emptyHold--;
 		} else {
 			stamina = Math.min(1.0F, stamina + REFILL);
 		}
