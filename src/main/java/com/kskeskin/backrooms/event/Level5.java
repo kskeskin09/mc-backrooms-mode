@@ -304,6 +304,17 @@ public final class Level5 {
 
 	// ---------------------------------------------------------------- testing
 
+	private static boolean tunnelSection(ServerLevel l5, int x, int zc) {
+		int sx = Math.floorMod(x, 2) == 0 ? x : x + 1;
+		return l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc - 2)).is(net.minecraft.world.level.block.Blocks.ANVIL)
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 2)).is(net.minecraft.world.level.block.Blocks.ANVIL)
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 1)).is(net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB)
+				&& l5.getBlockState(new BlockPos(sx + 1, Level5Layout.TRACK_Y, zc + 1)).isAir()
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.BED_Y, zc + 4)).is(net.minecraft.world.level.block.Blocks.GRAVEL)
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y + 6, zc)).isAir()
+				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 5)).is(net.minecraft.world.level.block.Blocks.POLISHED_GRANITE);
+	}
+
 	static String report(MinecraftServer server) {
 		ServerLevel l5 = server.getLevel(Backrooms.LEVEL_5);
 		if (l5 == null) return "L5_MISSING";
@@ -320,15 +331,11 @@ public final class Level5 {
 		spawnOk &= l5.getBlockState(door).is(ModBlocks.FIRE_DOOR) && !canOpen(l5, door);
 		sb.append(spawnOk ? "L5_SPAWN_OK; " : "L5_SPAWN_BAD " + l5.getBlockState(door) + "; ");
 		// a cross-section of the arrival tunnel away from the ledge: gravel, rails, sleepers, air, granite walls
-		int x = layout.arrivalAlong() + 20, zc = layout.rowZ(0);
-		int sx = Math.floorMod(x, 2) == 0 ? x : x + 1;
-		boolean tracks = l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc - 2)).is(net.minecraft.world.level.block.Blocks.ANVIL)
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 2)).is(net.minecraft.world.level.block.Blocks.ANVIL)
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 1)).is(net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB)
-				&& l5.getBlockState(new BlockPos(sx + 1, Level5Layout.TRACK_Y, zc + 1)).isAir()
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.BED_Y, zc + 4)).is(net.minecraft.world.level.block.Blocks.GRAVEL)
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y + 6, zc)).isAir()
-				&& l5.getBlockState(new BlockPos(sx, Level5Layout.TRACK_Y, zc + 5)).is(net.minecraft.world.level.block.Blocks.POLISHED_GRANITE);
+		// a few spots along it (with a random world seed one of them may fall on a bend or a widened stretch)
+		boolean tracks = false;
+		for (int off : new int[]{20, 40, 60, 80, -20, -40}) {
+			tracks |= tunnelSection(l5, layout.arrivalAlong() + off, layout.rowZ(0));
+		}
 		sb.append(tracks ? "L5_TUNNEL_OK; " : "L5_TUNNEL_BAD; ");
 		int lamps = 0;
 		for (int dx = 0; dx < 40; dx++) {
