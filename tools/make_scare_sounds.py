@@ -196,12 +196,32 @@ def thump(rng, freq=110, dur=0.25, noise=0.6):
     return s
 
 
+def knuckle(rng, strength=1.0):
+    """One knuckle knock on a hollow wall (drywall on studs), heard from the other side."""
+    t = t_axis(0.35)
+    n = len(t)
+    # the hit itself: a very short, hard click
+    click = band(rng.normal(0, 1, n), 900, 5000) * np.exp(-t * 900)
+    # the hollow panel booming: a couple of low modes, a bit off each time, dying fast
+    f1, f2, f3 = 105 + 15 * rng.random(), 230 + 30 * rng.random(), 420 + 60 * rng.random()
+    body = (np.sin(2 * np.pi * f1 * t) * np.exp(-t * 28) * 1.0
+            + np.sin(2 * np.pi * f2 * t + 1.0) * np.exp(-t * 45) * 0.7
+            + np.sin(2 * np.pi * f3 * t + 2.0) * np.exp(-t * 70) * 0.35)
+    body *= 1 - np.exp(-t * 2500)
+    # dull thud of the knuckle meeting it
+    thud = band(rng.normal(0, 1, n), 80, 700) * np.exp(-t * 120) * 0.8
+    k = (click * 0.5 + body + thud) * strength
+    return band(k, 60, 3200)
+
+
 def wall_knock():
+    """Kerem (2026-12-18): like somebody really knocking on the wall next to you: three knuckle knocks, human timing."""
     rng = np.random.default_rng(21)
     out = np.zeros(int(1.6 * SR))
-    for i, at in enumerate((0.05, 0.4, 0.75)):
-        place(out, thump(rng, 120 + 10 * rng.random()) * (1.0 - 0.1 * i), at)
-    return reverb(out, rng, rt=0.5, wet=0.25, length=0.8, tone=2500, pre=0.005)
+    for at, st in ((0.05, 1.0), (0.31, 0.9), (0.55, 1.05)):
+        place(out, knuckle(rng, st), at + 0.015 * rng.random())
+    # a small room: a short, close reflection
+    return reverb(out, rng, rt=0.35, wet=0.18, length=0.6, tone=3000, pre=0.004)
 
 
 def steps(rng, count, rate, dur, wet=0.6, freq=90, scuff=0.4):

@@ -48,11 +48,11 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   istemcisinde değişir ve geri konur; bitince sunucuya `ScareDonePayload` gider, akıl sağlığı orada düşer.
 - **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Kovalanırken akıl ayrıca saniyede 0.1 (10 sn'de %5)
   düşer (Bekçi, tren, koşan, el, hareket eden Ağlayan). Siyah figürler (Kerem 2026-12-18): hep ekranın sağ/sol kenarında
-  belirir, en çok 4 sn kalır; kadrajdan çıkınca ya da kamerayı ona çevirince hemen kaybolur. Akıl %50 altında: kenardaki figür, arkada ayak sesleri, sahte "<oyuncu> bir çıkış buldu".
+  belirir, en çok 4 sn kalır; kadrajdan çıkınca ya da kamerayı ona çevirince hemen kaybolur. Akıl %50 altında: kenardaki figür, arkada ayak sesleri (Kerem 2026-12-18: zeminin kendi oyuncu adım sesi, dünyada 14 bloktan arkana kadar adım adım yaklaşır), sahte "<oyuncu> bir çıkış buldu".
 - **L0:** sönen koridor (Kerem 2026-12-18: lambalar uzaktan sana doğru hızla söner, uğultu sönen lamba oranında %30a kadar azalır, tam üstündeki lamba en sonda 1 sn sönünce kesilir; ilk lambalarla
   kısık ve yavaş bir koşu başlar, karardıkça hızlanır/yükselir/yaklaşır; sadece üstündekiler kalınca ~7 sn karanlık; %25 ihtimalle
   0.3 sn yüz (siyah maskeli, parlayan gözlü, tilki-tavşan kulaklı, kırık altın dişli; ekranın yanları açık); ışıklar yanınca koşu
-  biter; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
+  biter; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş (gerçek parmak boğumu vuruşu: kısa tık + boş alçıpan gümbürtüsü, 3 vuruş).
 - **L1: Bekçi** (`WatchmanEntity`): siyah giyimli, fötr şapkalı, elinde eski fener; yürür, görünce koşar, yakalarsa
   öldürür. Görüş 30 blok (eğilirsen 12), görüş açısı ±70°, 4.5 bloğa kadar her yönden fark eder, sütun arkasına saklan.
   Duyar (Kerem 2026-12-18), ses barıyla aynı ölçek (`event/Noise`): eğilerek yürürken 4, yürürken 10, koşarken 18 blok,

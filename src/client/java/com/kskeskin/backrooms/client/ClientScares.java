@@ -25,6 +25,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -516,10 +517,30 @@ public final class ClientScares {
 
 	// ---------------------------------------------------------------- sounds only
 
+	/**
+	 * Kerem (2026-12-18): footsteps behind you that sound like another player's (the floor's own step sound, in the
+	 * world, fading with distance the same way), coming closer step by step from ~14 blocks to right behind you.
+	 */
 	private static boolean stepsBehind(Minecraft client) {
-		Vec3 back = flat(client.player.getViewVector(1.0F)).scale(-2.5);
-		near(ModSounds.FOOTSTEPS_BEHIND, 0.8F, 0.9F + RANDOM.nextFloat() * 0.2F, back.x, -1.0, back.z);
-		done(Scare.STEPS_BEHIND);
+		LocalPlayer p = client.player;
+		Vec3 back = flat(p.getViewVector(1.0F)).scale(-1.0);
+		BlockPos floor = p.blockPosition().below();
+		net.minecraft.world.level.block.SoundType type = client.level.getBlockState(floor).getSoundType();
+		if (client.level.getBlockState(floor).isAir()) type = net.minecraft.world.level.block.SoundType.WOOL;
+		final net.minecraft.world.level.block.SoundType step = type;
+		int steps = 10;
+		for (int i = 0; i < steps; i++) {
+			double dist = 14.0 - 12.5 * i / (steps - 1);
+			later(i * 11 + RANDOM.nextInt(2), () -> {
+				LocalPlayer me = Minecraft.getInstance().player;
+				if (me == null) return;
+				Vec3 at = me.position().add(back.scale(dist)).add(0, 0.1, 0);
+				Minecraft.getInstance().getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(
+						step.getStepSound(), SoundSource.PLAYERS, step.getVolume() * 0.3F, step.getPitch() * (0.95F + RANDOM.nextFloat() * 0.1F),
+						RandomSource.create(), at.x, at.y, at.z));
+			});
+		}
+		later(steps * 11, () -> done(Scare.STEPS_BEHIND));
 		return true;
 	}
 
