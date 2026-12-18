@@ -27,6 +27,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -170,11 +171,9 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		p['k'] = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
 		p['G'] = Blocks.GLASS.defaultBlockState();
 		p['o'] = Blocks.DARK_OAK_PLANKS.defaultBlockState();
-		// benches: iron bars along the bench, spruce trapdoors on them
-		BlockState bars = Blocks.IRON_BARS.defaultBlockState();
-		p['b'] = joined(bars, Direction.Axis.Z);
-		p['{'] = with(bars, BlockStateProperties.SOUTH, true);
-		p['}'] = with(bars, BlockStateProperties.NORTH, true);
+		// benches: spruce trapdoors on two armor stands sunk into the platform (spawnOriginalMobs)
+		p['{'] = Blocks.AIR.defaultBlockState();
+		p['}'] = Blocks.AIR.defaultBlockState();
 		p['a'] = Blocks.SPRUCE_TRAPDOOR.defaultBlockState();
 		// the channel under the platform edges (Kerem): steps facing the tracks, with rain water in them
 		p['('] = stair(Blocks.STONE_STAIRS, Direction.EAST).setValue(StairBlock.WATERLOGGED, true);
@@ -220,8 +219,33 @@ public class Level4ChunkGenerator extends ChunkGenerator {
 		return CompletableFuture.completedFuture(chunk);
 	}
 
+	/**
+	 * Bench legs (Kerem, 2026-12-18): an armor stand under each end of a bench, sunk one block into the platform, the
+	 * trapdoor seat on top. Marker stands (no hit box: no hitting, using or aiming at them), silent, invulnerable, no
+	 * gravity; turned so the shoulder bar runs along the bench.
+	 */
 	@Override
 	public void spawnOriginalMobs(WorldGenRegion region) {
+		Level4Layout layout = LayoutHolder.level4();
+		if (layout == null) return;
+		int baseX = region.getCenter().getMinBlockX(), baseZ = region.getCenter().getMinBlockZ();
+		for (int lx = 0; lx < 16; lx++) {
+			for (int lz = 0; lz < 16; lz++) {
+				int x = baseX + lx, z = baseZ + lz;
+				char c = layout.cell(x, Level4Layout.PLATFORM_Y + 1, z);
+				if (c != '{' && c != '}') continue;
+				ArmorStand leg = new ArmorStand(region.getLevel(), x + 0.5, Level4Layout.PLATFORM_Y, z + 0.5);
+				leg.snapTo(x + 0.5, Level4Layout.PLATFORM_Y, z + 0.5, 90.0F, 0.0F);
+				leg.setYBodyRot(90.0F);
+				leg.setYHeadRot(90.0F);
+				((com.kskeskin.backrooms.mixin.ArmorStandAccessor) leg).backrooms$setMarker(true);
+				leg.setNoBasePlate(true);
+				leg.setSilent(true);
+				leg.setInvulnerable(true);
+				leg.setNoGravity(true);
+				region.addFreshEntity(leg);
+			}
+		}
 	}
 
 	@Override

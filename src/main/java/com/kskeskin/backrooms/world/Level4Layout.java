@@ -313,7 +313,7 @@ public final class Level4Layout {
 	 *  'N' sign (left half) 'n' sign (right half)  'K' clock   '|' hanging chain (vertical)
 	 *  'p' catenary pole 'i' catenary arm (bars along x)  'w' contact wire (chain along z)
 	 *  'J' lamp post     'j' lamp on top of it (modern)
-	 *  'b' bench frame (iron bars along z; '{' north end, '}' south end)   'a' bench seat (spruce trapdoor)
+	 *  '{' / '}' bench leg (air; an armor stand sunk into the platform below it)   'a' bench seat (spruce trapdoor)
 	 *  '^' grey stair (rising south)  '#' grey landing   'v' dark stair (rising south)  'u' stair body
 	 *  'r' stair railing (glass pane along z)    'G' glass block (sides of the roof over the stairs)
 	 *  'H' overpass floor 'h' overpass wall    'T' overpass ceiling   'O' overpass roof
@@ -505,10 +505,14 @@ public final class Level4Layout {
 		return (x == COLUMN_W || x == COLUMN_E) && (zr == 3 || zr == 6);
 	}
 
-	/** A bench (Kerem): 3 long, iron bars underneath, three spruce trapdoors on them as the seat. */
+	/**
+	 * A bench (Kerem, 2026-12-18): 3 long, three closed spruce trapdoors as the seat; under its two ends an armor stand
+	 * sunk one block into the platform is the leg ('{' / '}' mark where: the cells stay air, the chunk generator puts
+	 * the stands there).
+	 */
 	private static char bench(int y, int along) {
 		if (along < 3 || along > 5) return 0;
-		if (y == 7) return along == 3 ? '{' : along == 5 ? '}' : 'b';
+		if (y == 7) return along == 3 ? '{' : along == 5 ? '}' : ' ';
 		if (y == 8) return 'a';
 		return 0;
 	}

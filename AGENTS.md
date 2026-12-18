@@ -8,7 +8,7 @@ Bu dosya, bu repoda çalışacak her yapay zekâ asistanı (Claude, Codex, Copil
   çöküşü" olur, herkes Level 0'da uyanır ve level level ilerler (Level 0–7 var; havuzlar 6 ve 7, Kerem 2026-12-18 eski 7/8 adlarını sıraya soktu).
 - **Platform:** Fabric, Minecraft **26.3** (Mojang isimleri, obfuscation yok), Fabric Loader 0.20.1,
   Loom 1.19-SNAPSHOT, Fabric API 0.169.0+26.3, **Java 25**. `fabric.mod.json` → `"minecraft": "~26.3"`.
-- **Sürüm:** `gradle.properties` içindeki `version` (şu an 0.15.0). Her yayında artır.
+- **Sürüm:** `gradle.properties` içindeki `version` (şu an 0.15.1). Her yayında artır.
 - **Sahibi:** Kerem (GitHub `kskeskin09`). **Kerem Türkçe yazar — ona Türkçe cevap ver.** Kod, yorumlar ve
   commit mesajları İngilizce.
 
