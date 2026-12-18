@@ -15,7 +15,8 @@ eşyalar silinir, XP sıfırlanır. `/backrooms release` bağı çözer.
 Çöküşün ilk anından Level 1'e geçene kadar doğma noktası oyuncunun Level 0'daki uyanma noktasıdır (Kerem, 2026-12-18).
 Vanilla respawn yine de Backrooms dışına düşürürse `AFTER_RESPAWN` oyuncuyu hemen kendi levelinin doğma noktasına
 taşır (eşyalar taşımadan sonra geri verilir). Bir levele varıştan sonraki 5 sn düşme hasarı yok (çöküşteki boşluk
-düşüşü varışta öldürmesin).
+düşüşü varışta öldürmesin). Ölümde Backrooms verileri (bağlılık, level, doğma noktaları) yeni oyuncuya geçmemişse
+`AFTER_RESPAWN` bunları elle kopyalar; her respawn logda "respawned in ..." satırı bırakır.
 
 ## STAY TOGETHER ve varil
 - Level 0: çöküşten sonra herkes buluşma odasına ~4–5 oda uzaklıkta uyanır. Sprey boyalı ok ve "STAY TOGETHER" yazıları

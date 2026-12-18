@@ -28,6 +28,17 @@ public class ExitDoorBlock extends DoorBlock {
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (level.isClientSide() || !(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
 		BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+		if (server.dimension() == Backrooms.LEVEL_1) {
+			// the door out of Level 1's arrival room: opens freely until everyone is out, then it is locked
+			if (com.kskeskin.backrooms.event.LevelTransition.isLocked(server, lower)) {
+				if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "block.backrooms.exit_door.locked");
+				SilentCommands.run(server.getServer(), "playsound minecraft:block.wooden_door.close block " + player.getStringUUID()
+						+ " " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " 0.6 1.6");
+			} else if (!isOpen(state)) {
+				setOpen(player, level, state, pos, true);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (com.kskeskin.backrooms.event.LevelTransition.isLocked(server, lower)) {
 			// everyone went through: shut and locked behind them
 			if (player instanceof net.minecraft.server.level.ServerPlayer sp) com.kskeskin.backrooms.event.Notices.translated(sp, "block.backrooms.exit_door.locked");

@@ -187,8 +187,15 @@ public final class RealityCollapse {
 		// Nothing can be broken in the Backrooms, not even the supply barrel (creative included).
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Backrooms.isBackrooms(level.dimension()));
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			// what the player keeps through death (bound, level, spawn points); normally copied already
+			if (!alive && Backrooms.isBound(oldPlayer) && !Backrooms.isBound(newPlayer)) {
+				BackroomsMod.LOGGER.warn("{}: Backrooms data was not carried over the death; copying it", newPlayer.getName().getString());
+				ModAttachments.copyKept(oldPlayer, newPlayer);
+			}
 			if (!Backrooms.isBound(newPlayer)) return;
 			MinecraftServer server = newPlayer.level().getServer();
+			BackroomsMod.LOGGER.info("{} respawned in {} (level {})", newPlayer.getName().getString(),
+					newPlayer.level().dimension(), Backrooms.currentLevel(newPlayer));
 			// Never back in the normal world (Kerem): if the vanilla respawn missed the level's spawn point, take
 			// them there right away, before their items come back (entering from outside would clear them).
 			boolean caughtUp = Backrooms.catchUp(server, newPlayer);

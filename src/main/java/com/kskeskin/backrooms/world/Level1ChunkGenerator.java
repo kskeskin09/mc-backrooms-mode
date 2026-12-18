@@ -36,6 +36,7 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 import com.kskeskin.backrooms.BackroomsMod;
 import com.kskeskin.backrooms.ModBlocks;
+import com.kskeskin.backrooms.block.WhiteRoomShellBlock;
 import com.kskeskin.backrooms.block.MotionLightBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
@@ -127,6 +128,33 @@ public class Level1ChunkGenerator extends ChunkGenerator {
 					case ROOM -> {
 						for (int y = CEILING_Y + 2; y <= Level1Layout.CORE_TOP_Y; y++) col[y - BELOW] = wall;
 						stairwell(layout, x, z, col, floor, base, wall, litLamp);
+					}
+					case ARRIVAL_ROOM -> {
+						// the white room players wake up in when they come from Level 0
+						col[FLOOR_Y - BELOW] = ModBlocks.WHITE_ROOM_FLOOR.defaultBlockState();
+						col[CEILING_Y - BELOW] = ModBlocks.WHITE_ROOM_LIGHT.defaultBlockState();
+						for (int y = CEILING_Y + 2; y <= Level1Layout.CORE_TOP_Y; y++) col[y - BELOW] = wall;
+					}
+					case ARRIVAL_SHELL -> {
+						Direction white = WhiteRoomShellBlock.direction(layout.arrivalPart(x, z));
+						col[FLOOR_Y - BELOW] = floor;
+						col[2 - BELOW] = ModBlocks.shell(WhiteRoomShellBlock.Style.GARAGE_BASE, white);
+						for (int y = 3; y < CEILING_Y; y++) col[y - BELOW] = ModBlocks.shell(WhiteRoomShellBlock.Style.GARAGE_WALL, white);
+						if (core) {
+							col[Level1Layout.UPPER_FLOOR_Y + 1 - BELOW] = base;
+							for (int y = Level1Layout.UPPER_FLOOR_Y + 2; y <= Level1Layout.CORE_TOP_Y; y++) col[y - BELOW] = wall;
+						}
+					}
+					case ARRIVAL_DOOR -> {
+						// a plain dark oak door (like Level 0's exits) from the white room into the garage; the leaf
+						// sits on the garage side of its block
+						int[] a = layout.arrivalDoor();
+						Direction into = dir(a[2], a[3]);
+						BlockState door = ModBlocks.EXIT_DOOR.defaultBlockState().setValue(DoorBlock.FACING, into);
+						col[FLOOR_Y - BELOW] = floor;
+						col[2 - BELOW] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+						col[3 - BELOW] = door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
+						for (int y = 4; y < CEILING_Y; y++) col[y - BELOW] = ModBlocks.shell(WhiteRoomShellBlock.Style.GARAGE_WALL, into);
 					}
 				}
 				for (int y = BELOW; y <= Level1Layout.CORE_TOP_Y; y++) {
