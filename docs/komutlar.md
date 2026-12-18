@@ -12,11 +12,11 @@ Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS
 | `/backrooms level3` | Level 2 çıkışından çıkmış gibi Level 3'e geçer. |
 | `/backrooms level4` | Level 3 STAFF kapısından çıkmış gibi Level 4'e geçer. |
 | `/backrooms level5` | Level 4 merdiven odasından çıkmış gibi Level 5'e geçer. |
-| `/backrooms exit` | Level 0–5'te oyuncuyu yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar. Level 7'de doğru kabinin önüne götürür. Kapıyı açmaz, grup seçimini ve şifreyi değiştirmez. |
+| `/backrooms exit` | Level 0–5'te oyuncuyu yatay mesafeye göre en yakın çıkışın ilk kapısının bir blok önüne, kapıya bakacak şekilde ışınlar. Level 6'de doğru kabinin önüne götürür. Kapıyı açmaz, grup seçimini ve şifreyi değiştirmez. |
 | `/backrooms release` | Overworld'e döner, Backrooms'a bağlılığı ve Level 0 doğma noktasını siler. |
-| `/backrooms level7` | Girişteki boş bir kabine geçer. |
-| `/backrooms level8` | Kırmızı havuzun ortak çıkış kabinine geçer. |
-| `/backrooms debug level7` ve `/backrooms debug level8` | Suyu, ızgarayı, gideri, lamba rengini ve 24 kabini kontrol eder. |
+| `/backrooms level6` | Girişteki boş bir kabine geçer. |
+| `/backrooms level7` | Kırmızı havuzun ortak çıkış kabinine geçer. |
+| `/backrooms debug level6` ve `/backrooms debug level7` | Suyu, ızgarayı, gideri, lamba rengini ve 24 kabini kontrol eder. |
 
 ## Debug (çoğu CI duman testi için)
 | Komut | Çıktı |
@@ -30,7 +30,7 @@ Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS
 | `/backrooms debug train` | Level 5'te hemen bir hayalet tren gönderir. |
 | `/backrooms sanity <0-100> [oyuncular]` | Akıl sağlığını yüzde olarak ayarlar (op); sonra normal şekilde değişmeye devam eder. |
 | `/backrooms debug scares` | Yeni varlıklar oluşturulabiliyor mu (`SCARES_OK`, CI duman testi). |
-| `/backrooms scare big` / `scare cabin_door` | Herkesin göreceği olay: levelin büyük olayı (Bekçi, tren, koşan, el, jumpscare / sönen koridor) ya da Level 7'de çarpan kabin kapısı. |
+| `/backrooms scare big` / `scare cabin_door` | Herkesin göreceği olay: levelin büyük olayı (Bekçi, tren, koşan, el, jumpscare / sönen koridor) ya da Level 6'de çarpan kabin kapısı. |
 | `/backrooms hallucination <isim>` | Sadece komutu yazanın gördüğü/duyduğu olaylar (Tab ile isimler çıkar): jumpscare, figure, steps_behind, fake_exit_note, dark_corridor, corridor_figure, wall_knock, car_alarm, roof_figure, window_face, writing, bench_figure, lamp_glare, rumble, light_row, mirror, stains, bubbles. O levelde yoksa ya da yer bulunamazsa olmaz. |
 | `/backrooms debug scare big` | Bulunduğun levelin büyük olayını hemen başlatır (Bekçi, tren, koşan, el, jumpscare...). |
 | `/backrooms debug scare <no>` | Tek bir korku: 0 jumpscare, 1 figür, 2 arkada adım, 10 sönen koridor, 11 koridor figürü, 12 duvar vuruşu, 20 araba alarmı, 30 çatı figürü, 31 camda yüz, 40 yazı, 50 bank figürü, 51 tren anonsu, 61 lamba, 62 sarsıntı, 70 kabin kapısı, 71 lamba sırası, 72 ayna, 80 leke, 81 kabarcık, -1 sahte çıkış notu. |

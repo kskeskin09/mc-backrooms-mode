@@ -20,9 +20,9 @@ import com.kskeskin.backrooms.world.Level4Layout;
 public class TrainEntity extends BackroomsCreature {
 	/** Blocks per tick (25 blocks a second). */
 	public static final double SPEED = 1.25;
-	/** Four cars of 15 blocks. */
-	public static final int CARS = 4, CAR = 15, LENGTH = CARS * CAR;
-	public static final double RUN_LENGTH = 420.0;
+	/** Eight cars of 15 blocks (Kerem 2026-12-18: longer; was four). */
+	public static final int CARS = 8, CAR = 15, LENGTH = CARS * CAR;
+	public static final double RUN_LENGTH = 480.0;
 
 	private static final EntityDataAccessor<Integer> DIR = SynchedEntityData.defineId(TrainEntity.class, EntityDataSerializers.INT);
 	private int trackWest;

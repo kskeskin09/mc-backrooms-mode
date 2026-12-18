@@ -22,7 +22,13 @@ public abstract class GameRendererBlurMixin {
 	@Shadow @Final private com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget;
 	@Shadow @Final private com.mojang.blaze3d.resource.CrossFrameResourcePool resourcePool;
 
-	/** The Old TV Camera screen (Kerem): after the HUD is drawn, so the hotbar, health and sanity are in the picture too. */
+	/** The Old TV Camera screen (Kerem), first pass: the tube over the world, right before the HUD is drawn. */
+	@Inject(method = "render()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V"), require = 0)
+	private void backrooms$oldTvWorld(CallbackInfo ci) {
+		com.kskeskin.backrooms.client.OldTv.applyWorld(mainRenderTarget, resourcePool);
+	}
+
+	/** Second pass after the HUD: the HUD gets the style too, but stays in front of the black corners. */
 	@Inject(method = "render()V", at = @At("TAIL"))
 	private void backrooms$oldTv(CallbackInfo ci) {
 		com.kskeskin.backrooms.client.OldTv.apply(mainRenderTarget, resourcePool);

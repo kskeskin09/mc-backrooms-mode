@@ -24,19 +24,59 @@ public final class OldTv {
 	}
 
 	private static boolean failed;
+	/** The world pass ran this frame (before the HUD); otherwise the end-of-frame hook runs it (HUD then gets masked). */
+	private static boolean worldDone;
 
-	/** Runs the effect over the finished frame (world and HUD). A broken shader turns it off instead of crashing. */
+	/** Before the HUD: the tube, bulge, fringes and vignette over the world only. */
+	public static void applyWorld(com.mojang.blaze3d.pipeline.RenderTarget target, com.mojang.blaze3d.resource.CrossFrameResourcePool pool) {
+		worldDone = run(effect(), target, pool);
+	}
+
+	/** After the HUD: tint, scanlines and grain over everything (HUD included), so the HUD stays in front. */
 	public static void apply(com.mojang.blaze3d.pipeline.RenderTarget target, com.mojang.blaze3d.resource.CrossFrameResourcePool pool) {
-		if (failed) return;
 		Identifier id = effect();
-		if (id == null) return;
+		if (id != null && !worldDone) run(id, target, pool);
+		worldDone = false;
+		if (id != null) run(BackroomsMod.id(id.getPath().replace("old_tv_", "old_tv_style_")), target, pool);
+	}
+
+	private static boolean run(Identifier id, com.mojang.blaze3d.pipeline.RenderTarget target, com.mojang.blaze3d.resource.CrossFrameResourcePool pool) {
+		if (failed || id == null) return false;
 		try {
 			net.minecraft.client.renderer.PostChain chain = Minecraft.getInstance().getShaderManager()
 					.getPostChain(id, net.minecraft.client.renderer.LevelTargetBundle.MAIN_TARGETS);
-			if (chain != null) chain.process(target, pool);
+			if (chain == null) return false;
+			chain.process(target, pool);
+			return true;
 		} catch (RuntimeException e) {
 			failed = true;
 			BackroomsMod.LOGGER.warn("Backrooms: Old TV screen failed, turned off", e);
+			return false;
 		}
+	}
+
+	// ---- the picture keeps flickering while the game is paused (Kerem): shader time runs on the real clock then
+
+	private static boolean paused;
+	private static long pauseGameTime, pauseStartNanos;
+
+	/** Game time for the shaders' GameTime: the real clock while paused with the Old TV on. */
+	public static long shaderGameTime(long gameTime) {
+		Minecraft client = Minecraft.getInstance();
+		if (!client.isPaused() || effect() == null) {
+			paused = false;
+			return gameTime;
+		}
+		if (!paused) {
+			paused = true;
+			pauseGameTime = gameTime;
+			pauseStartNanos = System.nanoTime();
+		}
+		return pauseGameTime + (System.nanoTime() - pauseStartNanos) / 50_000_000L;
+	}
+
+	public static float shaderPartialTick(float partial) {
+		if (!paused) return partial;
+		return ((System.nanoTime() - pauseStartNanos) % 50_000_000L) / 50_000_000.0F;
 	}
 }

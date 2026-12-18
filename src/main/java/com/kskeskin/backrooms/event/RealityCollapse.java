@@ -146,7 +146,7 @@ public final class RealityCollapse {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.dimension() == Backrooms.LEVEL_2) return Level2.useBlock(player, level, hit);
 			Block block = level.getBlockState(hit.getBlockPos()).getBlock();
-			if (level.dimension() == Backrooms.LEVEL_7 || level.dimension() == Backrooms.LEVEL_8) {
+			if (level.dimension() == Backrooms.LEVEL_6 || level.dimension() == Backrooms.LEVEL_7) {
 				if (level instanceof ServerLevel pool && Pools.closing(pool, hit.getBlockPos())) return InteractionResult.FAIL;
 				if (block instanceof DoorBlock) return InteractionResult.PASS;
 				InteractionResult torch = com.kskeskin.backrooms.flashlight.Flashlight.useInsteadOfBlock(player);
@@ -325,7 +325,9 @@ public final class RealityCollapse {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				if (!Backrooms.isInBackrooms(p)) continue;
 				p.getFoodData().setFoodLevel(20);
-				p.getFoodData().setSaturation(5.0F);
+				// no saturation (Kerem 2026-12-18): with it, health refilled at once (blood damage meant nothing);
+				// a full bar without saturation heals slowly, like vanilla (half a heart every 4 s)
+				p.getFoodData().setSaturation(0.0F);
 			}
 		}
 	}

@@ -42,7 +42,7 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 	private final boolean red;
 
 	public PoolChunkGenerator(HolderGetter<Biome> biomes, boolean red) {
-		super(new FixedBiomeSource(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, BackroomsMod.id(red ? "level8" : "level7")))));
+		super(new FixedBiomeSource(biomes.getOrThrow(ResourceKey.create(Registries.BIOME, BackroomsMod.id(red ? "level7" : "level6")))));
 		this.red = red;
 	}
 
@@ -116,7 +116,7 @@ public final class PoolChunkGenerator extends ChunkGenerator {
 	@Override
 	public void addDebugScreenInfo(java.util.List<String> list, RandomState state, net.minecraft.core.BlockPos pos,
 			net.minecraft.world.level.levelgen.densityfunction.SamplerContext context) {
-		list.add(red ? "Backrooms Level 8" : "Backrooms Level 7");
+		list.add(red ? "Backrooms Level 7" : "Backrooms Level 6");
 	}
 
 	@Override

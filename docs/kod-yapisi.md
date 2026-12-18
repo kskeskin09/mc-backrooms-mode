@@ -37,7 +37,7 @@ Kök paket: `com.kskeskin.backrooms`. Mod kimliği: `backrooms` (`BackroomsMod.i
 | `SilentCommands` | Vanilla komutlarını sessizce çalıştırır. |
 
 ## Havuzlar
-Level 7 ve 8 aynı PoolLayout ve PoolChunkGenerator sınıflarını kullanır. Boyut JSON'undaki red bayrağı görünümü seçer.
+Level 6 ve 8 aynı PoolLayout ve PoolChunkGenerator sınıflarını kullanır. Boyut JSON'undaki red bayrağı görünümü seçer.
 Pools sınıfı kabin atamasını (POOL_SLOT), ortak geçişi ve ses seviyesini (POOL_FLOW) yönetir.
 İstemcide PoolFlow ses döngüsünü oynatır. tools/make_pool_assets.py doku, model ve sesi üretir.
 

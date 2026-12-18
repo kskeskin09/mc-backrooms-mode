@@ -11,7 +11,7 @@
 - Oyunun koyduğu çıkış kapıları açılınca açık kalır. **Geri dönüş yok.**
 - Varışa yakın çıkış yoktur (her levelin kendi yarıçapı var, aşağıda).
 - Kilitli kapı: "Kapı kilitli."
-- Level 7'de doğru kabin dünya tohumuyla seçilir. Ekip, doluluğu tüm oyunculara ulaşan su sesinden anlar. Tek oyuncuda da iki saniyelik kapanış gerçekleşir.
+- Level 6'de doğru kabin dünya tohumuyla seçilir. Ekip, doluluğu tüm oyunculara ulaşan su sesinden anlar. Tek oyuncuda da iki saniyelik kapanış gerçekleşir.
 
 ## Çıkış odaları (Level 1–5)
 1. İlk kapı (yangın kapısı / STAFF kapısı) açılır → çıkış seçilir.
@@ -31,6 +31,6 @@
 | **7 → 8** | Havuzun karşı ucundaki 12 kabinden birinde grup toplanır. Su sesi en yüksek seviyeye gelir, kapı kapanır. | İki saniye sonra herkes aynı kabinin kırmızı hâlinde uyanır. |
 
 ## Doğma noktaları
-Level 7 ve 8'de oyuncunun kaydedilmiş kabini kullanılır.
+Level 6 ve 8'de oyuncunun kaydedilmiş kabini kullanılır.
 
 Level 0: ilk indiğin yer (`LEVEL0_SPAWN`); çöküşün ilk anından Level 1'e kadar. Level 1: varış odası; oda kilitlenince kapının önü (`Level1Arrival.fixSpawn`). Diğerleri: o levelin varış noktası (`LEVELn_SPAWN`). Level 3'te Ağlayan'a yakalanınca da buraya dönülür.

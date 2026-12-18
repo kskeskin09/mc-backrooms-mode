@@ -140,16 +140,16 @@ public final class BackroomsCommands {
 							ctx.getSource().sendSuccess(() -> Component.literal(LevelDebug.report(ctx.getSource().getServer())), false);
 							return 1;
 						})))
+						.then(Commands.literal("level6").executes(ctx ->
+								Pools.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), 6, -1) ? 1 : 0))
+						.then(Commands.literal("debug").then(Commands.literal("level6").executes(ctx -> {
+							ctx.getSource().sendSuccess(() -> Component.literal(Pools.report(ctx.getSource().getServer(), 6)), false);
+							return 1;
+						})))
 						.then(Commands.literal("level7").executes(ctx ->
 								Pools.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), 7, -1) ? 1 : 0))
 						.then(Commands.literal("debug").then(Commands.literal("level7").executes(ctx -> {
 							ctx.getSource().sendSuccess(() -> Component.literal(Pools.report(ctx.getSource().getServer(), 7)), false);
-							return 1;
-						})))
-						.then(Commands.literal("level8").executes(ctx ->
-								Pools.arrive(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException(), 8, -1) ? 1 : 0))
-						.then(Commands.literal("debug").then(Commands.literal("level8").executes(ctx -> {
-							ctx.getSource().sendSuccess(() -> Component.literal(Pools.report(ctx.getSource().getServer(), 8)), false);
 							return 1;
 						})))
 						.then(Commands.literal("debug").then(Commands.literal("scares").executes(ctx -> {
@@ -191,7 +191,7 @@ public final class BackroomsCommands {
 			{"car_alarm", "20"}, {"roof_figure", "30"}, {"window_face", "31"}, {"writing", "40"},
 			{"bench_figure", "50"}, {"lamp_glare", "61"}, {"rumble", "62"},
 			{"light_row", "71"}, {"mirror", "72"}, {"stains", "80"}, {"bubbles", "81"}};
-	/** Scares everybody around sees: the level's big event (chase / jumpscare) and Level 7's banging cabin door. */
+	/** Scares everybody around sees: the level's big event (chase / jumpscare) and Level 6's banging cabin door. */
 	private static final String[][] SCARES = {{"cabin_door", "70"}};
 
 	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> scareCommand() {

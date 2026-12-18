@@ -40,18 +40,18 @@ public final class Scare {
 	public static final int LAMP_GLARE = 61;
 	/** The rails shake like a small earthquake, the view too. */
 	public static final int RUMBLE = 62;
-	// ---- Level 7 / 8
+	// ---- Level 6 / 8
 	/** Lights go out in a row down the hall and come straight back. */
 	public static final int LIGHT_ROW = 71;
 	/** The next time you look into a washroom mirror, somebody stands behind you. */
 	public static final int MIRROR = 72;
 	/** A cabin door slams open and shut a few times within a second (server side). */
 	public static final int CABIN_DOOR = 70;
-	/** Level 8: more blood stains, spreading. */
+	/** Level 7: more blood stains, spreading. */
 	public static final int STAINS = 80;
-	/** Level 8: bubbles coming up through the blood. */
+	/** Level 7: bubbles coming up through the blood. */
 	public static final int BUBBLES = 81;
-	/** Level 8: the hand has you; pulls you down (client keeps pushing the player down for a moment). */
+	/** Level 7: the hand has you; pulls you down (client keeps pushing the player down for a moment). */
 	public static final int PULLED_DOWN = 82;
 
 	private Scare() {

@@ -53,6 +53,8 @@ public final class ModSounds {
 	public static final SoundEvent TRAIN_ANNOUNCE = register("train_announce");
 	/** Level 4: the real train rushing in and through the station (horn, roar, wheels). */
 	public static final SoundEvent TRAIN_PASS = register("train_pass");
+	/** Level 4: the train's deep horn as it comes in (no subtitle: "Train" already shows). */
+	public static final SoundEvent TRAIN_HORN = register("train_horn");
 	/** The jumpscare: a harsh shriek and a hit. */
 	public static final SoundEvent JUMPSCARE = register("jumpscare");
 	/** Three knocks on the wall right beside you. */
@@ -75,9 +77,9 @@ public final class ModSounds {
 	public static final SoundEvent SCARE_STING = register("scare_sting");
 	/** Hallucination: slow footsteps right behind you. */
 	public static final SoundEvent FOOTSTEPS_BEHIND = register("footsteps_behind");
-	/** Level 8: thick bubbles coming up through the blood. */
+	/** Level 7: thick bubbles coming up through the blood. */
 	public static final SoundEvent BLOOD_BUBBLES = register("blood_bubbles");
-	/** Level 8: the hand bursting out of the blood and grabbing. */
+	/** Level 7: the hand bursting out of the blood and grabbing. */
 	public static final SoundEvent HAND_GRAB = register("hand_grab");
 
 	private ModSounds() {

@@ -52,10 +52,10 @@ public final class Pools {
 	}
 
 	static boolean arrive(MinecraftServer server, ServerPlayer p, int number, int preferred) {
-		ServerLevel target = server.getLevel(number == 7 ? Backrooms.LEVEL_7 : Backrooms.LEVEL_8);
-		ServerLevel clean = server.getLevel(Backrooms.LEVEL_7);
+		ServerLevel target = server.getLevel(number == 6 ? Backrooms.LEVEL_6 : Backrooms.LEVEL_7);
+		ServerLevel clean = server.getLevel(Backrooms.LEVEL_6);
 		if (target == null || clean == null) return false;
-		int slot = number == 7 ? vacant(target, p, preferred) : PoolLayout.exit(clean.getSeed());
+		int slot = number == 6 ? vacant(target, p, preferred) : PoolLayout.exit(clean.getSeed());
 		return move(p, target, number, slot);
 	}
 
@@ -63,13 +63,13 @@ public final class Pools {
 		Integer slot = player.getAttached(ModAttachments.POOL_SLOT);
 		var server = player.level().getServer();
 		if (slot == null) arrive(server, player, number, -1);
-		else move(player, server.getLevel(number == 7 ? Backrooms.LEVEL_7 : Backrooms.LEVEL_8), number, slot);
+		else move(player, server.getLevel(number == 6 ? Backrooms.LEVEL_6 : Backrooms.LEVEL_7), number, slot);
 	}
 
 	private static boolean move(ServerPlayer p, ServerLevel target, int number, int slot) {
 		if (target == null) return false;
-		Cabin c = PoolLayout.cabin(number == 8, slot);
-		int n = number == 8 ? (int) target.players().stream().filter(q -> q != p && !q.isSpectator()).count() : 0;
+		Cabin c = PoolLayout.cabin(number == 7, slot);
+		int n = number == 7 ? (int) target.players().stream().filter(q -> q != p && !q.isSpectator()).count() : 0;
 		double x = c.x() + .5 + (n % 3 == 1 ? -.85 : n % 3 == 2 ? .85 : 0);
 		Vec3 pos = new Vec3(x, PoolLayout.FEET, c.z() + .5 + (n / 3 % 2) * c.step());
 		float yaw = c.step() > 0 ? 0 : 180;
@@ -95,7 +95,7 @@ public final class Pools {
 	}
 
 	public static boolean closing(ServerLevel level, BlockPos pos) {
-		if (fullTicks == 0 || level.dimension() != Backrooms.LEVEL_7) return false;
+		if (fullTicks == 0 || level.dimension() != Backrooms.LEVEL_6) return false;
 		BlockPos d = door(exit(level));
 		return d.equals(pos) || d.above().equals(pos);
 	}
@@ -110,7 +110,7 @@ public final class Pools {
 	private static boolean flowing;
 
 	private static void tick(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Backrooms.LEVEL_7);
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_6);
 		if (level == null || level.players().isEmpty()) {
 			if (flowing) broadcast(server, 0);
 			flowing = false;
@@ -136,23 +136,23 @@ public final class Pools {
 		}
 		if (fullTicks++ == 0) close(level, c);
 		if (fullTicks < 40) return;
-		ServerLevel red = server.getLevel(Backrooms.LEVEL_8);
+		ServerLevel red = server.getLevel(Backrooms.LEVEL_7);
 		if (red == null) { fullTicks = 0; return; }
 		broadcast(server, 0);
 		flowing = false;
 		close(red, c);
-		for (ServerPlayer p : group) arrive(server, p, 8, -1);
+		for (ServerPlayer p : group) arrive(server, p, 7, -1);
 		fullTicks = 0;
 	}
 
 	static String report(MinecraftServer server, int number) {
-		var level = server.getLevel(number == 7 ? Backrooms.LEVEL_7 : Backrooms.LEVEL_8);
+		var level = server.getLevel(number == 6 ? Backrooms.LEVEL_6 : Backrooms.LEVEL_7);
 		if (level == null) return "POOL_MISSING";
 		int y = PoolLayout.FLOOR;
 		boolean ok = level.getBlockState(new BlockPos(20, y, 40)).is(Blocks.WATER)
 				&& level.getBlockState(new BlockPos(-1, y, 40)).is(ModBlocks.POOL_GRATE)
 				&& level.getBlockState(new BlockPos(4, y-PoolLayout.DEPTH, 5)).is(ModBlocks.POOL_DRAIN)
-				&& level.getBlockState(new BlockPos(1, y+PoolLayout.TOP, 1)).is(number == 7 ? ModBlocks.POOL_LAMP : ModBlocks.POOL_RED_LAMP);
+				&& level.getBlockState(new BlockPos(1, y+PoolLayout.TOP, 1)).is(number == 6 ? ModBlocks.POOL_LAMP : ModBlocks.POOL_RED_LAMP);
 		for (int i = 0; i < 12; i++) for (boolean far : new boolean[]{false,true}) {
 			Cabin cabin = PoolLayout.cabin(far, i);
 			ok &= level.getBlockState(door(cabin)).is(Blocks.BIRCH_DOOR)

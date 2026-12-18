@@ -60,7 +60,7 @@ import com.kskeskin.backrooms.world.Level3Layout;
  * says which ({@link ScarePayload}); when it really happened we answer {@link ScareDonePayload} and the server takes
  * the sanity. Block changes made here are only on this client (nobody else sees them) and are put back afterwards.
  * Also: the Watchman's lantern light, the train's sound and headlights, the runner killing the lamps behind it,
- * slower swimming up through Level 8's blood, the jumpscare picture.
+ * slower swimming up through Level 7's blood, the jumpscare picture.
  */
 public final class ClientScares {
 	private static final Random RANDOM = new Random();
@@ -181,8 +181,8 @@ public final class ClientScares {
 		if (mirror != null) mirror.tick(level, p);
 		creatures(client, level, p);
 
-		// Level 8: swimming up through blood is slower than through water; the hand pulls you down for a moment
-		if (level.dimension() == Backrooms.LEVEL_8 && p.isInWater()) {
+		// Level 7: swimming up through blood is slower than through water; the hand pulls you down for a moment
+		if (level.dimension() == Backrooms.LEVEL_7 && p.isInWater()) {
 			Vec3 v = p.getDeltaMovement();
 			if (pulledDown > 0) {
 				pulledDown--;
@@ -917,7 +917,7 @@ public final class ClientScares {
 		return false;
 	}
 
-	// ---------------------------------------------------------------- Level 7 / 8
+	// ---------------------------------------------------------------- Level 6 / 8
 
 	private static boolean lightRow(Minecraft client) {
 		ClientLevel level = client.level;
@@ -946,7 +946,7 @@ public final class ClientScares {
 	/** Armed now: the next time you look into a mirror somebody stands behind you in it. */
 	private static boolean mirror(Minecraft client) {
 		if (mirror != null) return false;
-		mirror = new Mirror(client.level.dimension() == Backrooms.LEVEL_8 ? 2 : 1);
+		mirror = new Mirror(client.level.dimension() == Backrooms.LEVEL_7 ? 2 : 1);
 		return true;
 	}
 
@@ -1001,7 +1001,7 @@ public final class ClientScares {
 		}
 	}
 
-	/** Level 8: the blood stains spread on the tiles around you. */
+	/** Level 7: the blood stains spread on the tiles around you. */
 	private static boolean stains(Minecraft client) {
 		ClientLevel level = client.level;
 		LocalPlayer p = client.player;
@@ -1028,7 +1028,7 @@ public final class ClientScares {
 		return true;
 	}
 
-	/** Level 8: bubbles come up through the blood a few blocks out. */
+	/** Level 7: bubbles come up through the blood a few blocks out. */
 	private static boolean bubbles(Minecraft client) {
 		ClientLevel level = client.level;
 		LocalPlayer p = client.player;
@@ -1070,9 +1070,15 @@ public final class ClientScares {
 		AABB box = p.getBoundingBox().inflate(220);
 		for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> e instanceof TrainEntity || e instanceof RunnerEntity)) {
 			if (SOUNDED.add(e.getId())) {
-				boolean train = e instanceof TrainEntity;
-				client.getSoundManager().play(new EntityBoundSoundInstance(train ? ModSounds.TRAIN_PASS : ModSounds.RUNNER_RUSH, SoundSource.HOSTILE,
-						train ? 6.0F : 3.0F, 1.0F, e, RANDOM.nextLong()));
+				if (e instanceof TrainEntity t) {
+					// Kerem: the roar grows as it comes and fades as it goes; a deep horn as it comes in
+					client.getSoundManager().play(new TrainSoundInstance(t));
+					client.getSoundManager().play(new EntityBoundSoundInstance(ModSounds.TRAIN_HORN, SoundSource.HOSTILE,
+							8.0F, 1.0F, e, RANDOM.nextLong()));
+				} else {
+					client.getSoundManager().play(new EntityBoundSoundInstance(ModSounds.RUNNER_RUSH, SoundSource.HOSTILE,
+							3.0F, 1.0F, e, RANDOM.nextLong()));
+				}
 			}
 			if (e instanceof RunnerEntity r) {
 				// the lamps die behind it

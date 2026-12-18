@@ -5,7 +5,7 @@
 
 ## Genel
 - Sonsuz K-G hat; tren/insan/araba yok. Gece, gökyüzü ışığı yok. **Sürekli şiddetli yağmur** (en şiddetlinin %75'i, Kerem: biraz daha aydınlık görünsün), gök gürültüsü yok.
-- Açık gri sisli hava (#8e939b, 14..112, ambient 0.5; raylar görünsün diye 2026-12-14'te aydınlatıldı). Yanlar: y21'e kadar istinat duvarları + yeşil tel çit + karanlık sis.
+- Açık gri sisli hava (#a7acb3, 28..170, ambient 0.85; raylar görünsün diye 2026-12-14'te ve Kerem'in isteğiyle 2026-12-18'de daha da aydınlatıldı). Yanlar: y21'e kadar istinat duvarları + yeşil tel çit + karanlık sis.
 - İstasyonda hiçbir şey kullanılamaz (el feneri sağ tıkı yine çalışır).
 
 ## Peronlar ve raylar

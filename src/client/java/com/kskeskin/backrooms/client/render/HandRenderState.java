@@ -4,4 +4,5 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 
 public class HandRenderState extends LivingEntityRenderState {
 	public int phase;
+	public float reach, lift;
 }

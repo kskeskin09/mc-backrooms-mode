@@ -64,7 +64,7 @@ vanilla `box_blur` tabanlı hareket bulanıklığı (`backrooms:motion_blur_*`).
 Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...) ve ortam sesleri durur.
 
 ## Havuz geçişi
-[Level 7](levels/level7.md) çıkışında su şırıltısı tüm oyunculara aynı şiddette ulaşır. Ses içerideki oyuncu oranıyla artar. [Level 8](levels/level8.md) başladığında kesilir.
+[Level 6](levels/level6.md) çıkışında su şırıltısı tüm oyunculara aynı şiddette ulaşır. Ses içerideki oyuncu oranıyla artar. [Level 7](levels/level7.md) başladığında kesilir.
 
 ## Ayarlar, sesli sohbet, Eski TV (0.14.0)
 - **Backrooms Ayarları** düğmesi Seçenekler ekranında Telemetri Verileri'nin altında, sadece Backrooms'a düştükten sonra görünür (`client/config`); ayarlar `config/backrooms.json`'da.
@@ -72,7 +72,7 @@ Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...
   değiştirilebilir). 16 kHz mono, μ-law, sunucu 48 blok içindekilere iletir; ses uzaklıkla azalır, sağ/sol yönlü.
   Konuşanın akıl sağlığı düşükse ses cızırtılı/bozuk gelir. Ölüler konuşamaz (mikrofon kapanır). Mikrofon ve ses düzeyi ayarlı.
 - **Eski TV Kamerası** ekranı (sadece Backrooms'ta çalışır) (`client/OldTv`, `shaders/post/old_tv.fsh`, `post_effect/old_tv_0..3`): ekranı dolduran
-  Kerem'in referans görseli gibi: yuvarlak köşeli, kenarları hafif bombeli tüp, çevresi siyah, kırmızı/mavi renk kayması, gren, güçlü vinyet, kahverengimsi soluk renk, aşağı kayan dalgalı bant. HUD'dan sonra uygulanır (envanter, can, akıl da içinde; `GameRendererBlurMixin` render TAIL); akıl azaldıkça cızırtı/yırtılma artar.
+  Kerem'in referans görseli gibi: yuvarlak köşeli, kenarları hafif bombeli tüp, çevresi siyah, kırmızı/mavi renk kayması, gren, güçlü vinyet, kahverengimsi soluk renk, aşağı kayan dalgalı bant. İki geçiş (Kerem 2026-12-18): tüp/bombe/vinyet HUD'dan önce sadece dünyaya (`GuiRenderer.render` öncesi), sonra renk/tarama çizgisi/gren HUD dahil her şeye (`old_tv_style`). Böylece sohbet, altyazı, ses barı, envanter stile uyar ama siyah köşelerde kaybolmaz. Oyun durunca da titreşim sürer (`GlobalSettingsUniformMixin`: duraklatmada GameTime gerçek saatle akar). Biraz daha parlak. Akıl azaldıkça cızırtı/yırtılma artar.
 
 ## Ses barı (Kerem 2026-12-18)
 - Backrooms'ta ekranın sağ üst köşesinde 15 kademeli bar (sarıdan kırmızıya): çıkardığın ses. Eğilerek yürüme 1–2,
@@ -82,3 +82,7 @@ Oyun menüsü açıkken istemci zamanlayıcıları (anonslar, trenler, nefes ...
   tek sesten ~1.5 bar yüksek; yüksek bir sesin altındaki kısık ses neredeyse hiçbir şey değiştirmez.
 - Aynı sayı yaratıkların seni ne kadar uzaktan duyduğunu belirler (`event/Noise.blocks`): 1.5 bar = 4 blok, 3.5 = 10,
   7.5 = 18, 15 = 30. Kod: `event/Noise.java` (sunucu), `client/NoiseMeter.java` (HUD).
+
+## Can yenilenmesi (Kerem 2026-12-18)
+- Backrooms'ta açlık yok (bar akıl sağlığını gösterir) ama doygunluk artık 0: can vanilla gibi yavaş dolar (dolu açlıkla
+  ~4 sn'de yarım kalp). Önceden doygunluk 5'ti ve kaybedilen can anında geri doluyordu (havuzdaki kan bir anlam taşımıyordu).

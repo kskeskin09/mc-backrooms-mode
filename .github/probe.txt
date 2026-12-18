@@ -1,5 +1,0 @@
-grep:GuiRenderer guiRenderer
-range:net/minecraft/client/renderer/GameRenderer@440,520
-grep:class Relative
-grep:public TeleportTransition(
-grep:public float xScale

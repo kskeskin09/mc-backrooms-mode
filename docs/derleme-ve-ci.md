@@ -8,7 +8,7 @@
 | Fabric Loom | 1.19-SNAPSHOT |
 | Fabric API | 0.169.0+26.3 |
 | Java | 25 |
-| Mod sürümü | `gradle.properties` → `version` (0.14.6) |
+| Mod sürümü | `gradle.properties` → `version` (0.14.7) |
 
 `fabric.mod.json` `"minecraft": "~26.3"` der. 26.2/26.4 gibi diğer sürümler ayrı build ister.
 
@@ -35,7 +35,7 @@ Her push'ta (tüm dallar), PR'da, `v*` tag'lerinde ve yayınlanan release'lerde:
    `SMOKE_*`, `items=12` (debug meeting 3), `L0_ROOM_OK`, `L1_SPAWN/FLOOR/LAMPS/STAIRWELL_OK`,
    `L2_SPAWN/WRAP/BE/EXIT/STAIRS/LOCKS/STEPS/BARREL/FLASHLIGHT_OK`,
    `L3_SPAWN/TUNNEL/LAMPS/POWER/BARREL/WRITING/WEEPER/EXIT_FAR/EXITROOM_OK`,
-   `L4_SPAWN/TRACKS/HALL/EXITROOM_OK`, `L5_SPAWN/TUNNEL/LAMPS/EXIT_FAR/EXITROOM_OK`, `L7_POOL_OK`, `L8_POOL_OK`.
+   `L4_SPAWN/TRACKS/HALL/EXITROOM_OK`, `L5_SPAWN/TUNNEL/LAMPS/EXIT_FAR/EXITROOM_OK`, `L6_POOL_OK`, `L7_POOL_OK`.
 5. Tag `v*` ise jar release'e eklenir.
 
 Yeni level eklerken: `LevelN.report()` / `exitReport()` yaz, `BackroomsCommands`'a debug komutlarını ekle, workflow'a

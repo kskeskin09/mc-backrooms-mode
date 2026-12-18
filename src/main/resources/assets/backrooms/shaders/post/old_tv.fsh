@@ -5,8 +5,9 @@
 
 // "Old TV Camera" screen (Kerem's reference picture): a slightly bulging picture in a rounded-rectangle tube with
 // black around it, strong red/blue fringes, grain, a heavy vignette, a warm faded tint and a wavy band rolling down.
-// Applied after the HUD, so hotbar, health and sanity are inside the picture too. The lower the sanity, the more it
-// crackles (Crackle 0..1).
+// First pass, on the world only (before the HUD is drawn): the tube, bulge, fringes, rolling band, vignette.
+// The HUD is drawn after it, so chat, hotbar, subtitles and the noise meter are never lost in the black corners;
+// then old_tv_style tints, scanlines and grains everything (HUD too). The lower the sanity, the more it crackles.
 
 uniform sampler2D InSampler;
 
@@ -67,19 +68,14 @@ void main() {
     col.g = texture(InSampler, uv).g;
     col.b = texture(InSampler, uv - shift).b;
 
-    // faded, warm, a little brown
-    float grey = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(col, vec3(grey) * vec3(1.08, 1.0, 0.86), 0.45);
-    col = (col - 0.5) * 1.1 + 0.5;
-    // faint scanlines
-    col *= 0.93 + 0.07 * sin(uv.y * InSize.y * 1.5708);
     col += inBand * 0.05;
-    // grain and static
-    float n = hash(floor(uv * InSize / 1.5) + vec2(frame * 1.7, frame * 3.1));
-    col = mix(col, vec3(n), 0.07 + 0.18 * Crackle);
-    if (torn) col = mix(col, vec3(n), 0.6);
+    // tint, scanlines and grain come in the second pass (old_tv_style), after the HUD, so the HUD gets them too
+    if (torn) {
+        float n = hash(floor(uv * InSize / 1.5) + vec2(frame * 1.7, frame * 3.1));
+        col = mix(col, vec3(n), 0.6);
+    }
     // heavy vignette, and a soft dark rim along the tube
-    col *= 1.0 - 0.55 * pow(clamp(r2 / 2.0, 0.0, 1.0), 1.3);
+    col *= 1.0 - 0.42 * pow(clamp(r2 / 2.0, 0.0, 1.0), 1.3);
     col *= smoothstep(0.0, -0.06, sd);
 
     fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);

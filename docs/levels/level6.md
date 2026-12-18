@@ -1,4 +1,4 @@
-# Level 7 — Olimpik havuz
+# Level 6 — Olimpik havuz
 
 ## Giriş
 Level 5'in ortak çıkışındaki beş iç kapı, ilk odadaki beş ayrı kabine öncelik verir.
@@ -19,10 +19,10 @@ Beyaz tavanlarda floresanlar arasında iki blok boşluk bırakılır.
 Karşı uçtaki 12 kabinden biri dünya tohumuna göre seçilir. Kabine ilk oyuncu girdiğinde herkes su sesi duyar.
 Ses, kabindeki oyuncuların yaşayan ve izleyici olmayan Backrooms oyuncularına oranına göre yükselir.
 Boşalınca kesilir. Herkes girince kapı kapanır, ses iki saniye en yüksek seviyede kalır ve
-grup [Level 8](level8.md) içindeki aynı kabine geçer.
+grup [Level 7](level7.md) içindeki aynı kabine geçer.
 
 ## Test
-Tek oyuncuda /backrooms level7 ve /backrooms exit ile kapının önüne git. İçeri gir ve geçişi kontrol et.
+Tek oyuncuda /backrooms level6 ve /backrooms exit ile kapının önüne git. İçeri gir ve geçişi kontrol et.
 Çok oyuncuda aynı kapıyı tekrar kullanarak kabin atamasını dene. Bir oyuncu dışarıda beklerken
 sesin artıp azaldığını, son kişi girince kapının kapandığını ve grubun birlikte geçtiğini doğrula.
 

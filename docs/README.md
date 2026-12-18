@@ -9,7 +9,7 @@ Bu klasör hem Kerem hem de projede çalışan yapay zekâ asistanları içindir
 - [cikislar-ve-gecisler.md](cikislar-ve-gecisler.md) — çıkışlar ve level geçişleri
 - [sistemler.md](sistemler.md) — çöküş, akıl sağlığı, stamina, el feneri ...
 - [varliklar.md](varliklar.md) — Ağlayan ve hayalet tren
-- Leveller: [0](levels/level0.md) · [1](levels/level1.md) · [2](levels/level2.md) · [3](levels/level3.md) · [4](levels/level4.md) · [5](levels/level5.md) · [7](levels/level7.md) · [8](levels/level8.md)
+- Leveller: [0](levels/level0.md) · [1](levels/level1.md) · [2](levels/level2.md) · [3](levels/level3.md) · [4](levels/level4.md) · [5](levels/level5.md) · [6](levels/level6.md) · [7](levels/level7.md)
 - [fikirler.md](fikirler.md) — onaylanmamış fikirler
 
-Güncel sürüm: **0.14.6**. Bir şey değiştiğinde ilgili dosyayı da güncelle.
+Güncel sürüm: **0.14.7**. Bir şey değiştiğinde ilgili dosyayı da güncelle.

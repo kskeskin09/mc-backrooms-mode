@@ -4,12 +4,12 @@
   entity/apparition.png (+_eyes)    - scare figures: a pitch black shape with faint eyes (64x64)
   entity/apparition_face.png        - the pale face in a window / the ghost train (64x64)
   entity/train.png (+_glow)         - Level 4's train car (128x64, one pixel = half a block)
-  entity/hand.png                   - Level 8's hand (64x64)
+  entity/hand.png                   - Level 7's hand (64x64)
   gui/jumpscare.png                 - the jumpscare face (256x256)
   gui/watchman_face.png             - caught by the Watchman (jumpscare)
   gui/dark_face.png                 - Level 0 dark corridor face (Kerem's creature, transparent sides)
   block/metro_lamp_glass_glare/_dead, metro_lamp_glare/_dead models + blockstates (Level 5)
-  block/pool_lamp_off               - a pool lamp gone out (Level 7)
+  block/pool_lamp_off               - a pool lamp gone out (Level 6)
   block/mirror_0..2                 - washroom mirror: empty / white-coated figure / the same in bloody clothes
 Run: python3 tools/make_scare_textures.py   (needs Pillow and numpy)
 """

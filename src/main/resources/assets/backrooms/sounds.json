@@ -224,7 +224,6 @@
     "sounds": [
       {
         "name": "backrooms:train_pass",
-        "attenuation_distance": 96,
         "stream": true
       }
     ],
@@ -335,5 +334,14 @@
       }
     ],
     "subtitle": "subtitles.backrooms.running_steps"
+  },
+  "train_horn": {
+    "sounds": [
+      {
+        "name": "backrooms:train_horn",
+        "attenuation_distance": 160,
+        "stream": true
+      }
+    ]
   }
 }

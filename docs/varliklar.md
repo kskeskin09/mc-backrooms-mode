@@ -61,15 +61,18 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   Feneri gerçek ışık verir. Yakalayınca 0.5 sn yüzü ekranı kaplar (jumpscare), sonra ölürsün. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 3–4 sn araba alarmı.
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
 - **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
-- **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 4 vagonlu tren
-  25 blok/sn geçer, raydakini öldürür (eski anonslar da duruyor). Küçük: karşı perondaki bankta oturan, ikinci bakışta
+- **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 8 vagonlu tren
+  25 blok/sn geçer (Kerem 2026-12-18: daha uzun; ses trene en yakın noktada çalan döngü, yaklaştıkça yükselir, uzaklaşınca
+  kısılır, hafif Doppler; geliş sırasında derin, uyumsuz korna — `client/TrainSoundInstance`, `train_pass`/`train_horn`), raydakini öldürür (eski anonslar da duruyor). Küçük: karşı perondaki bankta oturan, ikinci bakışta
   ya da yaklaşınca kaybolan figür.
 - **L5: Koşan** (`RunnerEntity`): sisin içinden rayın ortasından koşar, arkasındaki lambalar söner. Merkez çizgisinden
   2.2 bloktan yakındaysan ölürsün: kenar ray/çakıl, çıkıntı ya da STAFF kapı girintisi güvenli (yorum, Kerem'e söylendi).
   Küçük: uzak lamba kırmızıdan beyaza parlayıp söner; raylar deprem gibi sarsılır; hayalet trenin camında bazen yüz.
-- **L7:** kabin kapısı 1 sn içinde birkaç kez açılıp kapanır; salonda lambalar sırayla söner ve hemen yanar; lavabo
+- **L6:** kabin kapısı 1 sn içinde birkaç kez açılıp kapanır; salonda lambalar sırayla söner ve hemen yanar; lavabo
   aynasında arkanda beyaz önlüklü biri. Jumpscare.
-- **L8: El** (`HandEntity`): kanın 3 blok yakınındaysan kandan bir el çıkar; ~1.5 sn içinde 5 blok uzaklaşırsan kurtulursun,
-  yoksa dibe çekilirsin. Kanın altında vanilla boğulma süresinde (~15 sn) can biter, yukarı yüzmek sudan yavaştır.
+- **L7: El** (`HandEntity`, Kerem 2026-12-18): kanın 3 blok yakınındaysan kandan ~2 blok genişliğinde dev bir el fırlar
+  (0.25 sn), sonra 1 sn boyunca durmadan üstüne gelir; o saniyenin sonunda ilk mesafenden 2 blok daha uzağa uzanır. O
+  2 bloğu kaçabildiysen kurtulursun. Sana değdiği an tutar, geri döner ve seni kanın 10 blok derinine çeker
+  (`Scares.grabs`). Kanın altında vanilla boğulma süresinde (~15 sn) can biter, yukarı yüzmek sudan yavaştır.
   Küçük: kan lekeleri yayılır, kabarcıklar, aynada kanlı figür.
 - Sesler: `tools/make_scare_sounds.py` (anons sesi ffmpeg flite ile), dokular: `tools/make_scare_textures.py`.

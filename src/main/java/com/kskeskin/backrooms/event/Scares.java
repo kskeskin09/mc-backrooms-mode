@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -58,11 +59,11 @@ import com.kskeskin.backrooms.world.PoolLayout;
  *   <li>Level 3: jumpscare (the Weeping is the chase); a writing changes while you look.</li>
  *   <li>Level 4: the train (after the broken announcement); a figure on a bench across the tracks.</li>
  *   <li>Level 5: the runner on the rails; a lamp flares white and dies, the rails shake.</li>
- *   <li>Level 7: jumpscare; a cabin door bangs, the lights go out down the hall and back, a figure in a white coat in the mirror.</li>
- *   <li>Level 8: the hand (pulls you to the bottom of the blood); stains spread, bubbles, the bloody figure in the mirror.</li>
+ *   <li>Level 6: jumpscare; a cabin door bangs, the lights go out down the hall and back, a figure in a white coat in the mirror.</li>
+ *   <li>Level 7: the hand (pulls you to the bottom of the blood); stains spread, bubbles, the bloody figure in the mirror.</li>
  * </ul>
  * Below half sanity, anywhere: a figure at the edge of the view, steps behind you, a fake "found an exit" note.
- * Level 8's blood: swimming up is slower (client) and under it you lose your health in the time drowning would take.
+ * Level 7's blood: swimming up is slower (client) and under it you lose your health in the time drowning would take.
  */
 public final class Scares {
 	private static final Random RANDOM = new Random();
@@ -88,16 +89,41 @@ public final class Scares {
 	/** Level 4: when the announced train comes, and for whom. */
 	private static int trainAt = -1;
 	private static UUID trainFor;
-	/** Level 8: hands and who they are holding. */
+	/** Level 7: hands and who they are holding. */
 	private static final List<Grab> GRABS = new ArrayList<>();
-	/** Level 7: doors banging. */
+	/** Level 6: doors banging. */
 	private static final List<int[]> DOOR_BANGS = new ArrayList<>();
 	private static ServerLevel doorLevel;
-	/** Level 8: ticks under the blood, per player. */
+	/** Level 7: ticks under the blood, per player. */
 	private static final Map<UUID, Integer> UNDER = new HashMap<>();
 
-	private record Grab(HandEntity hand, ServerPlayer player, int[] ticks) {
+	/** One hand going for one player (see {@link #grabs}). */
+	private static final class Grab {
+		final HandEntity hand;
+		final ServerPlayer player;
+		int ticks;
+		double reachMax;
+		/** Tick it caught the player (0 = not yet), where the player was then; tick it let go / gave up. */
+		int caughtAt, doneAt;
+		Vec3 caughtPos;
+
+		Grab(HandEntity hand, ServerPlayer player) {
+			this.hand = hand;
+			this.player = player;
+		}
+
+		HandEntity hand() {
+			return hand;
+		}
+
+		ServerPlayer player() {
+			return player;
+		}
 	}
+
+	/** Kerem 2026-12-18: it rises, then comes at you for a second; be 2 blocks farther than you were or it has you. */
+	private static final int HAND_RISE = 5, HAND_REACH = 20, HAND_PULL = 16, HAND_SINK = 12;
+	private static final double HAND_ESCAPE = 2.0, HAND_DEPTH = 10.0;
 
 	private Scares() {
 	}
@@ -205,11 +231,11 @@ public final class Scares {
 		} else if (dim == Backrooms.LEVEL_5) {
 			options.add(Scare.LAMP_GLARE);
 			options.add(Scare.RUMBLE);
-		} else if (dim == Backrooms.LEVEL_7) {
+		} else if (dim == Backrooms.LEVEL_6) {
 			options.add(Scare.CABIN_DOOR);
 			options.add(Scare.LIGHT_ROW);
 			options.add(Scare.MIRROR);
-		} else if (dim == Backrooms.LEVEL_8) {
+		} else if (dim == Backrooms.LEVEL_7) {
 			options.add(Scare.STAINS);
 			options.add(Scare.BUBBLES);
 			options.add(Scare.MIRROR);
@@ -263,7 +289,7 @@ public final class Scares {
 			send(p, RANDOM.nextInt(3) == 0 ? Scare.JUMPSCARE : Scare.DARK_CORRIDOR, 0, 0);
 			return true;
 		}
-		if (dim == Backrooms.LEVEL_2 || dim == Backrooms.LEVEL_3 || dim == Backrooms.LEVEL_7) {
+		if (dim == Backrooms.LEVEL_2 || dim == Backrooms.LEVEL_3 || dim == Backrooms.LEVEL_6) {
 			send(p, Scare.JUMPSCARE, 0, 0);
 			return true;
 		}
@@ -272,7 +298,7 @@ public final class Scares {
 		if (dim == Backrooms.LEVEL_1) started = spawnWatchman(level, p);
 		else if (dim == Backrooms.LEVEL_4) started = announceTrain(server, p);
 		else if (dim == Backrooms.LEVEL_5) started = spawnRunner(level, p);
-		else if (dim == Backrooms.LEVEL_8) started = hand(level, p);
+		else if (dim == Backrooms.LEVEL_7) started = hand(level, p);
 		if (started) CHASE_DUE.put(dim, now + CHASE_GAP * 20);
 		return started;
 	}
@@ -342,7 +368,7 @@ public final class Scares {
 	private static void chaseDrain(MinecraftServer server) {
 		java.util.Set<ServerPlayer> chased = new java.util.HashSet<>();
 		for (WatchmanEntity w : WATCHMEN) if (!w.isRemoved() && w.target() != null) chased.add(w.target());
-		for (Grab g : GRABS) chased.add(g.player());
+		for (Grab g : GRABS) if (g.doneAt == 0) chased.add(g.player());
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (!Backrooms.isInBackrooms(p) || p.isSpectator() || p.isCreative() || !p.isAlive()) continue;
 			ResourceKey<Level> dim = p.level().dimension();
@@ -409,11 +435,11 @@ public final class Scares {
 		return true;
 	}
 
-	// ---- Level 8: the hand
+	// ---- Level 7: the hand
 
-	/** Somebody within 3 blocks of the blood (Kerem) is grabbed. */
+	/** Somebody within 3 blocks of the blood (Kerem) is grabbed at. */
 	public static boolean hand(ServerLevel level, ServerPlayer p) {
-		if (level.dimension() != Backrooms.LEVEL_8 || p.isInWater()) return false;
+		if (level.dimension() != Backrooms.LEVEL_7 || p.isInWater()) return false;
 		for (Grab g : GRABS) if (g.player() == p) return false;
 		double px = p.getX(), pz = p.getZ();
 		double dx = Math.max(Math.max(-px, px - PoolLayout.WIDTH), 0), dz = Math.max(Math.max(-pz, pz - PoolLayout.LENGTH), 0);
@@ -421,55 +447,101 @@ public final class Scares {
 		if (dist > 3.0 || Math.abs(p.getY() - PoolLayout.FEET) > 1.5) return false;
 		int wx = Mth.clamp(Mth.floor(px), 1, PoolLayout.WIDTH - 2), wz = Mth.clamp(Mth.floor(pz), 1, PoolLayout.LENGTH - 2);
 		HandEntity hand = new HandEntity(ModEntities.HAND, level);
-		float yaw = (float) (Mth.atan2(pz - (wz + 0.5), px - (wx + 0.5)) * (180.0 / Math.PI)) - 90.0F;
-		hand.snapTo(wx + 0.5, PoolLayout.FLOOR - 1.2, wz + 0.5, yaw, 0.0F);
+		// the arm's root sits in the blood's surface; the hand is aimed from there
+		hand.snapTo(wx + 0.5, PoolLayout.FLOOR + 0.5, wz + 0.5, yawTo(wx + 0.5, wz + 0.5, p), 0.0F);
+		hand.aim(hand.getYRot(), 0.0, 0.0);
 		level.addFreshEntity(hand);
 		level.playSound(null, wx + 0.5, PoolLayout.FEET, wz + 0.5, ModSounds.HAND_GRAB, SoundSource.HOSTILE, 2.5F, 1.0F);
-		GRABS.add(new Grab(hand, p, new int[]{0}));
+		GRABS.add(new Grab(hand, p));
 		return true;
 	}
 
-	/** Rising (10 ticks), then 30 ticks to get away (be 5 blocks off), else pulled to the bottom. */
+	private static float yawTo(double x, double z, Entity e) {
+		return (float) (Mth.atan2(e.getZ() - z, e.getX() - x) * (180.0 / Math.PI)) - 90.0F;
+	}
+
+	/**
+	 * Kerem 2026-12-18: the hand bursts out ({@link #HAND_RISE} ticks), then comes at you without stopping for one
+	 * second; by then it reaches {@link #HAND_ESCAPE} blocks farther than you were. The moment it touches you it has
+	 * you and goes back, dragging you {@link #HAND_DEPTH} blocks down into the blood (where the blood drowns you).
+	 */
 	private static void grabs(MinecraftServer server) {
 		for (Iterator<Grab> it = GRABS.iterator(); it.hasNext(); ) {
 			Grab g = it.next();
-			HandEntity hand = g.hand();
-			ServerPlayer p = g.player();
-			int t = ++g.ticks()[0];
-			if (hand.isRemoved() || p.isRemoved() || !p.isAlive() || p.level() != hand.level()) {
+			HandEntity hand = g.hand;
+			ServerPlayer p = g.player;
+			int t = ++g.ticks;
+			if (hand.isRemoved() || (g.doneAt == 0 && (p.isRemoved() || !p.isAlive() || p.level() != hand.level()))) {
 				hand.discard();
 				it.remove();
 				continue;
 			}
-			if (t <= 10) {
-				hand.setPos(hand.getX(), PoolLayout.FLOOR - 1.2 + 1.5 * t / 10.0, hand.getZ());
-				continue;
-			}
-			hand.setPhase(1);
-			double d = Math.sqrt(Math.pow(p.getX() - hand.getX(), 2) + Math.pow(p.getZ() - hand.getZ(), 2));
-			if (t < 40) {
-				if (d > 5.0) {
-					// got away
-					hand.setPhase(2);
-					scareSanity(p, 0.3F);
+			double rx = p.getX() - hand.getX(), rz = p.getZ() - hand.getZ();
+			double flat = Math.sqrt(rx * rx + rz * rz);
+			double chest = p.getY() + 1.0 - hand.getY();
+			if (g.doneAt > 0) {
+				// letting go / giving up: back into the blood
+				double f = 1.0 - (t - g.doneAt) / (double) HAND_SINK;
+				hand.aim(hand.getYRot(), hand.reach() * f, Math.max(-1.0, hand.lift() * f - 0.3));
+				if (t - g.doneAt >= HAND_SINK) {
 					hand.discard();
 					it.remove();
 				}
 				continue;
 			}
-			// too late: into the blood, all the way down
-			p.teleport(new net.minecraft.world.level.portal.TeleportTransition((ServerLevel) p.level(), new Vec3(hand.getX(), PoolLayout.FLOOR - 1.0, hand.getZ()),
-					Vec3.ZERO, p.getYRot(), 70.0F, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
-			send(p, Scare.PULLED_DOWN, 0, 0);
-			scareSanity(p, 0.6F);
-			hand.discard();
-			it.remove();
+			if (t <= HAND_RISE) {
+				// bursting out, straight up
+				hand.aim(yawTo(hand.getX(), hand.getZ(), p), 0.0, 2.2 * t / HAND_RISE);
+				continue;
+			}
+			if (g.caughtAt == 0) {
+				if (t == HAND_RISE + 1) g.reachMax = flat + HAND_ESCAPE;
+				// coming at you, the whole second, wherever you go
+				double out = g.reachMax * Math.min(1.0, (t - HAND_RISE) / (double) HAND_REACH);
+				hand.aim(yawTo(hand.getX(), hand.getZ(), p), out, Mth.lerp(Math.min(1.0, out / Math.max(1.0, flat)), 2.2, chest));
+				hand.setPhase(0);
+				// the hand is ~2 blocks wide: it touches you when its end is within about a block of you
+				if (flat <= out + 0.5 && Math.abs(chest - hand.lift()) < 2.5 && !p.isCreative() && !p.isSpectator()) {
+					g.caughtAt = t;
+					g.caughtPos = p.position();
+					hand.setPhase(1);
+					level(hand).playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.HAND_GRAB, SoundSource.HOSTILE, 2.0F, 0.8F);
+					send(p, Scare.PULLED_DOWN, 0, 0);
+					scareSanity(p, 0.6F);
+				} else if (t >= HAND_RISE + HAND_REACH) {
+					// got away
+					hand.setPhase(2);
+					scareSanity(p, 0.3F);
+					g.doneAt = t;
+				}
+				continue;
+			}
+			// it has you: back over the blood, then down into it
+			double f = Math.min(1.0, (t - g.caughtAt) / (double) HAND_PULL);
+			double back = Math.min(1.0, f * 2.0), down = Math.max(0.0, f * 2.0 - 1.0);
+			Vec3 over = new Vec3(hand.getX(), PoolLayout.FEET + 0.2, hand.getZ());
+			Vec3 to = g.caughtPos.lerp(over, back * back * (3 - 2 * back));
+			to = new Vec3(to.x, Mth.lerp(down, to.y, PoolLayout.FLOOR + 1.0 - HAND_DEPTH), to.z);
+			p.teleport(new net.minecraft.world.level.portal.TeleportTransition((ServerLevel) p.level(), to, Vec3.ZERO, p.getYRot(), p.getXRot(),
+					net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+			p.setDeltaMovement(Vec3.ZERO);
+			p.hurtMarked = true;
+			double hx = to.x - hand.getX(), hz = to.z - hand.getZ();
+			hand.aim(hand.getYRot(), Math.sqrt(hx * hx + hz * hz), to.y + 1.0 - hand.getY());
+			if (f >= 1.0) {
+				hand.setPhase(2);
+				g.doneAt = t;
+			}
 		}
 	}
 
-	/** Level 8: under the blood you lose your health in the time vanilla drowning takes (15 s), no air bubbles. */
+	private static ServerLevel level(Entity e) {
+		return (ServerLevel) e.level();
+	}
+
+	/** Level 7: under the blood you lose your health in the time vanilla drowning takes (15 s), no air bubbles. */
 	private static void blood(MinecraftServer server) {
-		ServerLevel level = server.getLevel(Backrooms.LEVEL_8);
+		ServerLevel level = server.getLevel(Backrooms.LEVEL_7);
 		if (level == null) return;
 		for (ServerPlayer p : level.players()) {
 			if (!p.isAlive() || p.isSpectator() || p.isCreative() || !p.isUnderWater()) {
@@ -482,10 +554,10 @@ public final class Scares {
 		}
 	}
 
-	// ---- Level 7: a cabin door bangs
+	// ---- Level 6: a cabin door bangs
 
 	private static boolean cabinDoor(ServerPlayer p) {
-		if (p.level().dimension() != Backrooms.LEVEL_7) return false;
+		if (p.level().dimension() != Backrooms.LEVEL_6) return false;
 		ServerLevel level = (ServerLevel) p.level();
 		List<BlockPos> doors = new ArrayList<>();
 		BlockPos c = p.blockPosition();

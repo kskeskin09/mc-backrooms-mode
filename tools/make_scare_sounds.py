@@ -1,7 +1,9 @@
 """Synthesises the scare / chase sounds (Kerem's plan, 2026-12-17) -> src/main/resources/assets/backrooms/sounds/*.ogg
   train_announce    - Level 4: chime, then a broken, crackling PA voice: "Attention. The train is coming." (twice)
                       (the voice is ffmpeg's flite speech synthesiser, then ruined: horn speaker, dropouts, stutter, static)
-  train_pass        - Level 4: the real train: horn, roar and wheels at speed
+  train_pass        - Level 4: the real train at speed, a seamless loop (roar, wheels, screech, rattle); the client
+                      sets its loudness by the distance to the nearest car (Kerem 2026-12-18: louder as it comes)
+  train_horn        - Level 4: the train's horn, a deep dissonant blast, twice, with the station's echo
   jumpscare         - a harsh shriek over a hit
   wall_knock        - three knocks on the wall beside you
   running_steps     - Level 0: something running on the wet carpet in the dark
@@ -13,8 +15,8 @@
   rail_rumble       - Level 5: the ground shakes, the rails ring
   scare_sting       - a short dissonant swell
   footsteps_behind  - slow steps right behind you
-  blood_bubbles     - Level 8: thick bubbles in the blood
-  hand_grab         - Level 8: the hand bursting out of the blood
+  blood_bubbles     - Level 7: thick bubbles in the blood
+  hand_grab         - Level 7: the hand bursting out of the blood
 Run: python3 tools/make_scare_sounds.py   (needs numpy and ffmpeg with libvorbis and flite)
 """
 import os, subprocess, sys, wave
@@ -112,24 +114,65 @@ def train_announce():
     return wet
 
 
+def loop_crossfade(sig, length, fade):
+    """Makes sig[:length] loop seamlessly by blending its start with what follows the end."""
+    L, X = int(length * SR), int(fade * SR)
+    out = sig[:L].copy()
+    w = np.linspace(0, 1, X)
+    out[:X] = sig[:X] * np.sqrt(w) + sig[L:L + X] * np.sqrt(1 - w)
+    return out
+
+
 def train_pass():
     rng = np.random.default_rng(8)
-    dur = 11.0
+    length, fade = 6.0, 1.0
+    dur = length + fade
     n = int(SR * dur)
     t = t_axis(dur)
-    # the roar: low rumble + wind, swelling as it comes and dying as it goes (the engine places it in the world)
-    shape = np.minimum(1, t / 1.5) * np.minimum(1, (dur - t) / 2.5)
-    roar = band(rng.normal(0, 1, n), 30, 400) * 1.2 + band(rng.normal(0, 1, n), 400, 3500) * 0.35
-    roar *= shape
-    wheels = clacks(dur, lambda u: 13.0, rng) * 0.9 * shape
-    screech = np.sin(2 * np.pi * (2400 + 300 * np.sin(2 * np.pi * 0.3 * t)) * t) * 0.06 * shape
-    horn = np.zeros(n)
-    ht = t_axis(1.6)
-    tone = sum(np.sign(np.sin(2 * np.pi * f * ht)) for f in (311, 370, 466)) / 3
-    tone = band(tone, 200, 2500) * env(len(ht), 0.03, 0.3)
-    place(horn, tone * 0.8, 0.2)
-    place(horn, tone * 0.8, 2.1)
-    return roar + wheels + screech + horn
+    # deep, heavy rumble of a big train at full speed, breathing a little
+    rumble = band(rng.normal(0, 1, n), 22, 110) * (1.0 + 0.25 * np.sin(2 * np.pi * 0.5 * t))
+    motor = sum(np.sin(2 * np.pi * f * t + rng.random() * 6) * a for f, a in ((46, 0.5), (92, 0.3), (138, 0.18), (207, 0.1)))
+    motor *= 1.0 + 0.3 * band(rng.normal(0, 1, n), 2, 12) / 0.05
+    # wheels slamming the rail joints fast: heavy "da-dum da-dum", a low thud under each click
+    wheels = clacks(dur, lambda u: 7.5, rng, lo=250, hi=6000) * 2.2
+    thud_t = t_axis(0.09)
+    thud = np.sin(2 * np.pi * 70 * thud_t) * np.exp(-thud_t * 45)
+    th = np.zeros(n)
+    at = 0.05
+    while at < dur:
+        for g in (0.0, 0.065):
+            place(th, thud * (0.8 + 0.4 * rng.random()), at + g)
+        at += 1 / 7.5 * (0.9 + 0.2 * rng.random())
+    # air torn apart, gusting
+    air = band(rng.normal(0, 1, n), 400, 7000) * (0.6 + 0.4 * np.abs(band(rng.normal(0, 1, n), 0.5, 3)) / 0.02)
+    # steel on steel: an uneasy, wavering screech coming and going
+    sweep = 3100 + 260 * np.sin(2 * np.pi * 0.37 * t) + 90 * np.sin(2 * np.pi * 2.3 * t)
+    ph = 2 * np.pi * np.cumsum(sweep) / SR
+    screech = (np.sin(ph) + 0.5 * np.sin(1.503 * ph)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.21 * t + 1)) ** 3 * 0.35
+    # loose metal rattling
+    rattle = np.zeros(n)
+    for _ in range(int(dur * 14)):
+        ct = t_axis(0.03)
+        c = rng.normal(0, 1, len(ct)) * np.exp(-ct * 150)
+        place(rattle, c * rng.random(), rng.random() * dur)
+    rattle = band(rattle, 1500, 8000) * 0.8
+    mix = rumble * 1.6 + motor * 0.9 + wheels + th * 1.3 + air * 0.5 + screech + rattle
+    mix = np.tanh(1.6 * mix / (np.max(np.abs(mix)) + 1e-9))
+    return loop_crossfade(mix, length, fade)
+
+
+def train_horn():
+    rng = np.random.default_rng(81)
+    ht = t_axis(1.9)
+    # a deep, out-of-tune chord (low, dissonant): far scarier than a toy whistle
+    tone = sum(((ht * f * (1 + 0.004 * np.sin(2 * np.pi * 5.5 * ht)) + rng.random()) % 1 * 2 - 1) for f in (103.0, 146.0, 155.5, 218.0)) / 4
+    tone = band(tone, 70, 3000)
+    tone = np.tanh(2.5 * tone / (np.max(np.abs(tone)) + 1e-9)) * env(len(ht), 0.06, 0.25)
+    dry = np.zeros(int(5.5 * SR))
+    place(dry, tone, 0.1)
+    place(dry, tone[: int(1.2 * SR)] * env(int(1.2 * SR), 0.0, 0.2), 2.25)
+    wet = reverb(dry, rng, rt=2.8, wet=0.5, tone=2500)
+    return wet
 
 
 def jumpscare():
@@ -318,6 +361,7 @@ def hand_grab():
 if __name__ == "__main__":
     save("train_announce", train_announce(), 0.9)
     save("train_pass", train_pass(), 0.95)
+    save("train_horn", train_horn(), 0.95)
     save("jumpscare", jumpscare(), 0.95)
     save("wall_knock", wall_knock(), 0.9)
     save("running_steps", running_steps(), 0.85)

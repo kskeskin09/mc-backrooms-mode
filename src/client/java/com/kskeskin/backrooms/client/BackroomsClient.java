@@ -56,15 +56,29 @@ public class BackroomsClient implements ClientModInitializer {
 			if (!(screen instanceof net.minecraft.client.gui.screens.options.OptionsScreen)) return;
 			if (client.level == null || !Backrooms.isBackrooms(client.level.dimension())) return;
 			java.util.List<net.minecraft.client.gui.components.AbstractWidget> widgets = net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen);
-			net.minecraft.network.chat.Component telemetry = net.minecraft.network.chat.Component.translatable("options.telemetry");
-			for (net.minecraft.client.gui.components.AbstractWidget w : java.util.List.copyOf(widgets)) {
-				if (!w.getMessage().equals(telemetry)) continue;
-				widgets.add(net.minecraft.client.gui.components.Button.builder(
-								net.minecraft.network.chat.Component.translatable("backrooms.settings.button"),
-								b -> client.gui.setScreen(new com.kskeskin.backrooms.client.config.BackroomsSettingsScreen(screen)))
-						.bounds(w.getX(), w.getY() + w.getHeight() + 4, w.getWidth(), 20).build());
-				return;
+			net.minecraft.client.gui.components.AbstractWidget telemetry = null, done = null;
+			for (net.minecraft.client.gui.components.AbstractWidget w : widgets) {
+				String key = translationKey(w.getMessage());
+				if ("options.telemetry".equals(key)) telemetry = w;
+				else if ("gui.done".equals(key)) done = w;
 			}
+			int x, y, w;
+			if (telemetry != null) {
+				x = telemetry.getX();
+				y = telemetry.getY() + telemetry.getHeight() + 4;
+				w = telemetry.getWidth();
+				// never under the Done button / off the screen
+				if (done != null && y + 20 > done.getY() - 2) y = done.getY() - 24;
+			} else {
+				// Telemetry not found (another mod changed the screen): above Done, or in the top-left corner
+				w = 150;
+				x = done != null ? done.getX() + (done.getWidth() - w) / 2 : 6;
+				y = done != null ? done.getY() - 24 : 6;
+			}
+			net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
+							net.minecraft.network.chat.Component.translatable("backrooms.settings.button"),
+							b -> client.gui.setScreen(new com.kskeskin.backrooms.client.config.BackroomsSettingsScreen(screen)))
+					.bounds(x, y, w, 20).build());
 		});
 		ClientPlayNetworking.registerGlobalReceiver(TransitionPayload.TYPE, (payload, context) -> {
 			if (payload.phase() == 0) TransitionOverlay.startRise();
@@ -142,7 +156,7 @@ public class BackroomsClient implements ClientModInitializer {
 		boolean inLevel3 = dim == Backrooms.LEVEL_3;
 		boolean inLevel4 = dim == Backrooms.LEVEL_4;
 		boolean inLevel5 = dim == Backrooms.LEVEL_5;
-		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || inLevel4 || inLevel5 || dim == Backrooms.LEVEL_7 || dim == Backrooms.LEVEL_8 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
+		if (GlitchEffect.isActive() || inLevel0 || inLevel1 || inLevel2 || inLevel3 || inLevel4 || inLevel5 || dim == Backrooms.LEVEL_6 || dim == Backrooms.LEVEL_7 || WakeUpOverlay.isClosed()) client.getMusicManager().stopPlaying();
 		if (!inLevel0 && !client.player.isAlive() && GlitchEffect.recentlyCollapsed()) WakeUpOverlay.holdClosed();
 		lastDimension = dim;
 
@@ -163,5 +177,9 @@ public class BackroomsClient implements ClientModInitializer {
 			client.level.setThunderLevel(0.0F);
 		}
 		SirenSoundInstance.tickSiren(client, inLevel2);
+	}
+
+	private static String translationKey(net.minecraft.network.chat.Component c) {
+		return c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : null;
 	}
 }

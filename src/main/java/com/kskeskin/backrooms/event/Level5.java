@@ -36,7 +36,7 @@ import com.kskeskin.backrooms.world.Level5Layout;
  *       That door stays shut behind them.</li>
  *   <li><b>Exit:</b> STAFF doors with a green EXIT light above, in some tunnels. Same rules as before: the first one
  *       opened is everyone's ("x bir çıkış buldu"), x/n inside, the door locks after the last one, then all five
- *       inner doors unlock. Each leads to a changing stall in Level 7.</li>
+ *       inner doors unlock. Each leads to a changing stall in Level 6.</li>
  *   <li><b>Ghost trains</b> (Kerem): first after 1-2 min, then every 4-6 min, near players in a tunnel or at a junction, a headlight comes out of
  *       the fog with a rising train noise, and at its loudest, right before it would hit, light and sound cut out.</li>
  * </ul>
@@ -184,7 +184,7 @@ public final class Level5 {
 				var exit = layout.exitWithDoor(top.getX(), top.getZ());
 				for (ServerPlayer p : group) {
 					int slot = exit.destination(p.getBlockX(), p.getBlockZ());
-					if (slot >= 0) Pools.arrive(server, p, 7, slot);
+					if (slot >= 0) Pools.arrive(server, p, 6, slot);
 				}
 			}
 		}
