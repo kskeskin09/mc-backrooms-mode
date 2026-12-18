@@ -142,6 +142,7 @@ public final class Backrooms {
 		}
 		player.teleport(new TeleportTransition(level1, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());
@@ -172,6 +173,7 @@ public final class Backrooms {
 		}
 		player.teleport(new TeleportTransition(level2, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());
@@ -201,6 +203,7 @@ public final class Backrooms {
 		}
 		player.teleport(new TeleportTransition(level3, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());
@@ -230,6 +233,7 @@ public final class Backrooms {
 		}
 		player.teleport(new TeleportTransition(level4, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());
@@ -259,6 +263,7 @@ public final class Backrooms {
 		}
 		player.teleport(new TeleportTransition(level5, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());
@@ -368,6 +373,7 @@ public final class Backrooms {
 		}
 		player.teleport(new TeleportTransition(level0, pos, Vec3.ZERO, yaw, 0.0F, TeleportTransition.DO_NOTHING));
 		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.setAirSupply(player.getMaxAirSupply());

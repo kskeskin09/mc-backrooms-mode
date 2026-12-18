@@ -72,6 +72,11 @@ public final class RealityCollapse {
 	private static final Map<UUID, Integer> LATE = new HashMap<>();
 	/** Respawned players who are not in Level 0 yet: uuid -> ticks left to keep trying. */
 	private static final Map<UUID, Integer> PENDING_TELEPORT = new HashMap<>();
+	/** Last dimension each player was seen in, to notice arrivals in a new level. */
+	private static final Map<UUID, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> LAST_DIMENSION = new HashMap<>();
+	/** uuid -> server tick until which fall damage is ignored (just arrived in a level; the fall that got them there doesn't count). */
+	private static final Map<UUID, Integer> NO_FALL_UNTIL = new HashMap<>();
+	private static final int ARRIVAL_FALL_GRACE = 100;
 	/** Where each player of a collapse wakes up (near the shared meeting room). */
 	private static final Map<UUID, MeetingPoint.Spot> ASSIGNED_SPOT = new HashMap<>();
 
@@ -113,13 +118,26 @@ public final class RealityCollapse {
 			LATE.clear();
 			PENDING_TELEPORT.clear();
 			ASSIGNED_SPOT.clear();
+			LAST_DIMENSION.clear();
+			NO_FALL_UNTIL.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(RealityCollapse::tick);
 		ServerTickEvents.END_SERVER_TICK.register(FlickerDriver::tick);
 		// During the collapse the void hurts slowly (see Collapse.drain) instead of the vanilla 4 per hit.
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-				!(entity instanceof ServerPlayer player && Backrooms.isBound(player) && !Backrooms.isInBackrooms(player)
-						&& source.is(DamageTypes.FELL_OUT_OF_WORLD)));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (!(entity instanceof ServerPlayer player) || !Backrooms.isBound(player)) return true;
+			if (!Backrooms.isInBackrooms(player) && source.is(DamageTypes.FELL_OUT_OF_WORLD)) return false;
+			// arriving in a level (after the void fall of the collapse, or any teleport) never ends in a fall death
+			if (source.is(DamageTypes.FALL) && Backrooms.isInBackrooms(player)) {
+				Integer until = NO_FALL_UNTIL.get(player.getUUID());
+				MinecraftServer server = player.level().getServer();
+				if (until != null && server != null && server.getTickCount() <= until) {
+					player.resetFallDistance();
+					return false;
+				}
+			}
+			return true;
+		});
 		// Nothing in the Backrooms can even be hit/mined (no break animation, no client-side ghost break),
 		// survival and creative alike. Everything is unbreakable unless stated otherwise.
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
@@ -170,16 +188,23 @@ public final class RealityCollapse {
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Backrooms.isBackrooms(level.dimension()));
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			if (!Backrooms.isBound(newPlayer)) return;
-			boolean died = Level3.restoreKept(newPlayer) | unstash(newPlayer);
-			// the others went on without them meanwhile: wake up next to them in their level (Kerem)
-			if (Backrooms.catchUp(newPlayer.level().getServer(), newPlayer)) return;
-			if (died && Backrooms.isInBackrooms(newPlayer)) ServerPlayNetworking.send(newPlayer, new com.kskeskin.backrooms.net.WakeUpPayload());
-			if (Backrooms.isInBackrooms(newPlayer)) {
-				ASSIGNED_SPOT.remove(newPlayer.getUUID());
-				Backrooms.onArrive(newPlayer.level().getServer(), newPlayer);
-			} else {
-				PENDING_TELEPORT.put(newPlayer.getUUID(), 60);
+			MinecraftServer server = newPlayer.level().getServer();
+			// Never back in the normal world (Kerem): if the vanilla respawn missed the level's spawn point, take
+			// them there right away, before their items come back (entering from outside would clear them).
+			boolean caughtUp = Backrooms.catchUp(server, newPlayer);
+			if (!caughtUp && !Backrooms.isInBackrooms(newPlayer)) {
+				BackroomsMod.LOGGER.warn("{} respawned outside the Backrooms; taking them back to level {}",
+						newPlayer.getName().getString(), Backrooms.currentLevel(newPlayer));
+				Backrooms.returnToCurrentLevel(server, newPlayer, ASSIGNED_SPOT.remove(newPlayer.getUUID()));
+				// still not there (should not happen): keep trying for a few seconds
+				if (!Backrooms.isInBackrooms(newPlayer)) PENDING_TELEPORT.put(newPlayer.getUUID(), 60);
 			}
+			boolean died = Level3.restoreKept(newPlayer) | unstash(newPlayer);
+			// the others went on without them meanwhile: they woke up next to them in their level (Kerem)
+			if (caughtUp || !Backrooms.isInBackrooms(newPlayer)) return;
+			if (died) ServerPlayNetworking.send(newPlayer, new com.kskeskin.backrooms.net.WakeUpPayload());
+			ASSIGNED_SPOT.remove(newPlayer.getUUID());
+			Backrooms.onArrive(server, newPlayer);
 		});
 		ServerPlayerEvents.JOIN.register(player -> {
 			MinecraftServer server = player.level().getServer();
@@ -259,6 +284,16 @@ public final class RealityCollapse {
 			if (c.tick(server)) it.remove();
 		}
 
+		// arrivals in a new level: the fall (or speed) that brought them there is forgotten
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim = p.level().dimension();
+			net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> before = LAST_DIMENSION.put(p.getUUID(), dim);
+			if (before != dim && Backrooms.isBackrooms(dim)) {
+				p.resetFallDistance();
+				NO_FALL_UNTIL.put(p.getUUID(), server.getTickCount() + ARRIVAL_FALL_GRACE);
+			}
+		}
+
 		// 4) respawned players go (back) to Level 0
 		// (normally they respawn there directly; this is the safety net, retried for a few seconds)
 		if (!PENDING_TELEPORT.isEmpty()) {
@@ -300,7 +335,8 @@ public final class RealityCollapse {
 		/** @return true when finished */
 		boolean tick(MinecraftServer server) {
 			t++;
-			if (t == DURATION) assignSpots(server);
+			// right away: from the first moment of the collapse their respawn point is their Level 0 spot (Kerem)
+			if (t == 1) assignSpots(server);
 			for (UUID id : players) {
 				ServerPlayer p = server.getPlayerList().getPlayer(id);
 				if (p == null || !p.isAlive() || Backrooms.isInBackrooms(p)) continue;
