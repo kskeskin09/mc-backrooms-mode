@@ -44,7 +44,6 @@ import com.kskeskin.backrooms.ModBlocks;
 import com.kskeskin.backrooms.ModEntities;
 import com.kskeskin.backrooms.ModSounds;
 import com.kskeskin.backrooms.block.BunkerWritingBlock;
-import com.kskeskin.backrooms.block.MirrorBlock;
 import com.kskeskin.backrooms.entity.ApparitionEntity;
 import com.kskeskin.backrooms.entity.RunnerEntity;
 import com.kskeskin.backrooms.entity.TrainEntity;
@@ -54,6 +53,8 @@ import com.kskeskin.backrooms.net.ScareDonePayload;
 import com.kskeskin.backrooms.net.ScarePayload;
 import com.kskeskin.backrooms.scare.Scare;
 import com.kskeskin.backrooms.world.Level3Layout;
+import com.kskeskin.backrooms.world.Level3WritingFrames;
+import com.kskeskin.backrooms.world.PoolLayout;
 
 /**
  * The client half of the scares (Kerem's plan, 2026-12-17): everything only the one player sees or hears. The server
@@ -203,6 +204,7 @@ public final class ClientScares {
 		STEPS.clear();
 		SOUNDED.clear();
 		writing = null;
+		if (mirror != null) mirror.end(Minecraft.getInstance().level);
 		mirror = null;
 		if (runLoop != null) runLoop.end();
 		runLoop = null;
@@ -256,6 +258,12 @@ public final class ClientScares {
 	}
 
 	private static void swap(ClientLevel level, BlockPos pos, BlockState to, int forTicks) {
+		swapOne(level, pos, to, forTicks);
+		BlockPos twin = twinOf(level, pos);
+		if (twin != null) swapOne(level, twin, to, forTicks);
+	}
+
+	private static void swapOne(ClientLevel level, BlockPos pos, BlockState to, int forTicks) {
 		BlockState was = level.getBlockState(pos);
 		for (Swap s : SWAPS) if (s.pos().equals(pos)) {
 			// already changed by us: keep the first original
@@ -268,10 +276,24 @@ public final class ClientScares {
 	}
 
 	private static void restore(ClientLevel level, BlockPos pos) {
+		restoreOne(pos);
+		BlockPos twin = twinOf(level, pos);
+		if (twin != null) restoreOne(twin);
+	}
+
+	private static void restoreOne(BlockPos pos) {
 		for (Swap s : SWAPS) if (s.pos().equals(pos)) {
 			s.at()[0] = clock;
 			return;
 		}
+	}
+
+	/** Pool levels: the same block in the mirrored room behind the washroom mirror (null elsewhere). */
+	private static BlockPos twinOf(ClientLevel level, BlockPos pos) {
+		if (level.dimension() != Backrooms.LEVEL_6 && level.dimension() != Backrooms.LEVEL_7) return null;
+		int v = PoolLayout.row(pos.getZ());
+		if (v < 0 || v >= PoolLayout.MIRROR_V) return null;
+		return new BlockPos(pos.getX(), pos.getY(), PoolLayout.mirrorZ(pos.getZ()));
 	}
 
 	// ---------------------------------------------------------------- sounds
@@ -742,9 +764,14 @@ public final class ClientScares {
 	}
 
 	private static final class Writing {
+		/** Kerem (2026-12-18): the writing changes letter by letter, not at once, in about 1.5 s. */
+		static final int CHANGE_TICKS = 30;
 		final int hidden;
 		final int born = clock;
 		List<BlockPos> run;
+		List<BlockState> base;
+		int[][] frames;
+		int step;
 		int looked;
 		int away;
 		boolean changed;
@@ -766,20 +793,34 @@ public final class ClientScares {
 					return;
 				}
 				if (++looked < 30) return;
-				// while you read it: it says something else
-				run = r;
-				int start = Level3Layout.hiddenTileStart(hidden);
-				for (int i = 0; i < run.size(); i++) {
-					BlockPos b = run.get(i);
-					BlockState s = level.getBlockState(b);
-					BlockState to = i < 3 ? s.setValue(BunkerWritingBlock.TILE, start + i) : plainWall(level, b);
-					swap(level, b, to, 20 * 60);
+				// only a whole writing (all of its tiles loaded and in a row)
+				int first = level.getBlockState(r.get(0)).getValue(BunkerWritingBlock.TILE);
+				int text = Level3Layout.textOfTile(first);
+				if (text < 0 || first != Level3Layout.tileStart(text) || r.size() != Level3Layout.textTiles(text)) {
+					looked = 0;
+					return;
 				}
+				// while you read it: it says something else, one letter after the other
+				run = r;
+				base = new ArrayList<>();
+				for (BlockPos b : run) base.add(level.getBlockState(b));
+				frames = Level3WritingFrames.FRAMES[text][hidden];
+				step = 0;
 				changed = true;
 				changedAt = clock;
 				done(Scare.WRITING);
 				return;
 			}
+			int want = Math.min(frames.length, (clock - changedAt + 1) * frames.length / CHANGE_TICKS);
+			while (step < want) {
+				int[] frame = frames[step++];
+				for (int i = 0; i < run.size() && i < frame.length; i++) {
+					BlockPos b = run.get(i);
+					BlockState to = frame[i] < 0 ? plainWall(level, b) : base.get(i).setValue(BunkerWritingBlock.TILE, frame[i]);
+					if (level.getBlockState(b) != to) swap(level, b, to, 20 * 60);
+				}
+			}
+			if (step < frames.length) return;
 			// once you look away for a moment (or after half a minute) it is back as it was
 			BlockPos mid = run.get(Math.min(1, run.size() - 1));
 			if (angleTo(p, Vec3.atCenterOf(mid)) > 50) away++;
@@ -810,7 +851,7 @@ public final class ClientScares {
 			Direction along = facing.getClockWise();
 			BlockPos b = hit.getBlockPos();
 			int tile = s.getValue(BunkerWritingBlock.TILE);
-			if (tile >= Level3Layout.TOTAL_TILES) return null;
+			if (tile >= Level3Layout.TOTAL_TILES) return null;   // a scare frame, not a placed writing
 			if (!isTile(level, b.relative(along), tile + 1, facing) && !isTile(level, b.relative(along.getOpposite()), tile - 1, facing)) {
 				along = along.getOpposite();
 			}
@@ -925,7 +966,8 @@ public final class ClientScares {
 		BlockPos c = p.blockPosition();
 		List<BlockPos> lamps = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-32, -2, -32), c.offset(32, 8, 32))) {
-			if (level.getBlockState(pos).is(ModBlocks.POOL_LAMP)) lamps.add(pos.immutable());
+			// the lamps in the mirror go out with their real ones (swap)
+			if (level.getBlockState(pos).is(ModBlocks.POOL_LAMP) && !PoolLayout.isTwin(pos.getZ())) lamps.add(pos.immutable());
 		}
 		if (lamps.size() < 4) return false;
 		Vec3 look = flat(p.getViewVector(1.0F));
@@ -946,41 +988,73 @@ public final class ClientScares {
 	/** Armed now: the next time you look into a mirror somebody stands behind you in it. */
 	private static boolean mirror(Minecraft client) {
 		if (mirror != null) return false;
-		mirror = new Mirror(client.level.dimension() == Backrooms.LEVEL_7 ? 2 : 1);
+		mirror = new Mirror(client.level.dimension() == Backrooms.LEVEL_7 ? ApparitionEntity.COAT_BLOODY : ApparitionEntity.COAT);
 		return true;
 	}
 
+	/**
+	 * Kerem (2026-12-18): the mirrors reflect for real, so the figure really stands in the mirrored room: where
+	 * somebody right behind you would be seen. He shows up while you are not looking at the mirror, stays at your
+	 * back until you see him, and is gone (from the mirror too) once you turn round.
+	 */
 	private static final class Mirror {
-		final int figure;
+		final int variant;
 		final int born = clock;
-		BlockPos at;
+		ApparitionEntity figure;
+		BlockPos glass;
 		int looked, away;
 
-		Mirror(int figure) {
-			this.figure = figure;
+		Mirror(int variant) {
+			this.variant = variant;
+		}
+
+		void end(ClientLevel level) {
+			if (figure != null && level != null) level.removeEntity(figure.getId(), Entity.RemovalReason.DISCARDED);
+			figure = null;
+			mirror = null;
+		}
+
+		/** Where somebody 1.2 blocks behind you (seen from the mirror) stands in the mirrored room. */
+		private static Vec3 behind(LocalPlayer p, boolean far) {
+			double plane = PoolLayout.mirrorPlaneZ(far);
+			double room = far ? -1 : 1;
+			double z = p.getZ() + room * 1.2;
+			return new Vec3(p.getX() + flat(p.getViewVector(1.0F)).x * -0.3, p.getY(), 2 * plane - z);
 		}
 
 		void tick(ClientLevel level, LocalPlayer p) {
-			if (at == null) {
+			int v = PoolLayout.row(p.getBlockZ());
+			boolean far = p.getZ() >= PoolLayout.LENGTH;
+			if (figure == null) {
 				if (clock - born > 20 * 120) {
-					mirror = null;
+					end(level);
 					return;
 				}
-				// put him into a mirror near you that you are not looking at
+				// in front of the sinks, not looking at the mirror (yet)
+				if (v < 3 || v >= PoolLayout.MIRROR_V) return;
 				BlockPos c = p.blockPosition();
-				for (BlockPos pos : BlockPos.betweenClosed(c.offset(-8, -2, -8), c.offset(8, 3, 8))) {
-					BlockState s = level.getBlockState(pos);
-					if (!s.is(ModBlocks.MIRROR) || s.getValue(MirrorBlock.FIGURE) != 0) continue;
-					if (angleTo(p, Vec3.atCenterOf(pos)) < 70) continue;
-					at = pos.immutable();
-					swap(level, at, s.setValue(MirrorBlock.FIGURE, figure), 20 * 120);
-					break;
+				glass = null;
+				for (BlockPos pos : BlockPos.betweenClosed(c.offset(-6, -1, -8), c.offset(6, 3, 8))) {
+					if (level.getBlockState(pos).is(ModBlocks.MIRROR)) {
+						glass = pos.immutable();
+						break;
+					}
 				}
+				if (glass == null || angleTo(p, Vec3.atCenterOf(glass)) < 70) return;
+				Vec3 at = behind(p, far);
+				figure = apparition(level, variant, at, yawTowards(at, new Vec3(at.x, at.y, PoolLayout.mirrorPlaneZ(far))));
 				return;
 			}
-			Vec3 c = Vec3.atCenterOf(at);
-			boolean looking = angleTo(p, c) < 25 && p.getEyePosition().distanceTo(c) < 7
-					&& !level.clip(new ClipContext(p.getEyePosition(), c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType().equals(HitResult.Type.MISS);
+			if (looked < 10) {
+				// he keeps right behind you until you see him
+				Vec3 at = behind(p, far);
+				float yaw = yawTowards(at, new Vec3(at.x, at.y, PoolLayout.mirrorPlaneZ(far)));
+				figure.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+				figure.setYHeadRot(yaw);
+				figure.setYBodyRot(yaw);
+			}
+			Vec3 c = Vec3.atCenterOf(glass);
+			boolean looking = angleTo(p, c) < 30 && p.getEyePosition().distanceTo(c) < 8;
 			if (looking) {
 				if (++looked == 10) {
 					done(Scare.MIRROR);
@@ -989,15 +1063,9 @@ public final class ClientScares {
 				away = 0;
 			} else if (looked >= 10) {
 				// you turned round: nobody there; and he is gone from the mirror too
-				if (++away > 6) {
-					restore(level, at);
-					mirror = null;
-				}
+				if (++away > 6) end(level);
 			}
-			if (p.position().distanceTo(c) > 20) {
-				restore(level, at);
-				mirror = null;
-			}
+			if (figure != null && (p.position().distanceTo(c) > 20 || v < 0 || v >= PoolLayout.MIRROR_V)) end(level);
 		}
 	}
 
@@ -1009,7 +1077,7 @@ public final class ClientScares {
 		List<BlockPos> tiles = new ArrayList<>();
 		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-7, -1, -7), c.offset(7, 3, 7))) {
 			BlockState s = level.getBlockState(pos);
-			if ((s.is(ModBlocks.POOL_TILE) || s.is(ModBlocks.POOL_STAIN)) && passable(level, pos.above())) tiles.add(pos.immutable());
+			if ((s.is(ModBlocks.POOL_TILE) || s.is(ModBlocks.POOL_STAIN)) && passable(level, pos.above()) && !PoolLayout.isTwin(pos.getZ())) tiles.add(pos.immutable());
 		}
 		if (tiles.isEmpty()) return false;
 		BlockPos seed = tiles.get(RANDOM.nextInt(tiles.size()));
@@ -1020,8 +1088,10 @@ public final class ClientScares {
 			later(i * 4, () -> {
 				BlockState s = level.getBlockState(b);
 				BlockState to = s.is(ModBlocks.POOL_STAIN) ? ModBlocks.POOL_STAIN_DARK.defaultBlockState() : ModBlocks.POOL_STAIN.defaultBlockState();
-				// it stays (only here): it really spreads
+				// it stays (only here): it really spreads (and in the mirror)
 				level.setBlock(b, to, 3);
+				BlockPos t = twinOf(level, b);
+				if (t != null) level.setBlock(t, to, 3);
 			});
 		}
 		done(Scare.STAINS);

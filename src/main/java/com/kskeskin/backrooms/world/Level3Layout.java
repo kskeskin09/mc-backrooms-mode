@@ -13,7 +13,7 @@ import java.util.Random;
  * {@link #JITTER}). Where a row meets a column is a <b>node</b>. The stretch of a row between two neighbouring nodes is
  * an H edge, the stretch of a column a V edge; an edge is a tunnel or solid rock. Every node has at least two tunnels,
  * so there are no dead ends: a node is a turn, a T (fork), a crossing (4 ways, now and then) or, rarely, just a
- * straight tunnel. So you meet a fork or a turn about every 150 blocks.
+ * straight tunnel. So you meet a fork or a turn about every 92 blocks (68..116).
  * <p>
  * A tunnel is {@link #WIDTH} wide (interior) and 5 high (y = FLOOR_Y + 1 .. CEILING_Y - 1). On the ceiling, every 4
  * blocks a fluorescent fitting 3 tubes wide across the tunnel (1 lamp, 3 dark).
@@ -27,8 +27,13 @@ import java.util.Random;
  * Weeping (the entity), standing somewhere in one of those two tunnels.
  */
 public final class Level3Layout {
-	public static final int CELL = 150;
-	public static final int JITTER = 25;
+	/**
+	 * Kerem (2026-12-18): a fork or turn every 90-odd blocks. CELL and the jitter are whole lamp steps, so every tunnel
+	 * between two nodes is a multiple of LAMP_STEP long and the fittings stay evenly spaced through the crossings.
+	 */
+	public static final int CELL = 92;
+	/** Each row/column is shifted by -JITTER..+JITTER in steps of LAMP_STEP. */
+	public static final int JITTER = 12;
 	public static final int WIDTH = 5;
 	/** Half the width: the interior is centre - HALF .. centre + HALF. */
 	public static final int HALF = 2;
@@ -38,11 +43,11 @@ public final class Level3Layout {
 	/** Chance that the tunnel between two neighbouring nodes is there. */
 	public static final double OPEN = 0.65;
 	/** Chance that a tunnel has an exit door (outside the exit-free square). */
-	public static final double EXIT_CHANCE = 0.04;   // Kerem: 4% of the tunnels
+	public static final double EXIT_CHANCE = 0.025;   // Kerem: 4% of the 150-block tunnels; scaled to 92 so doors stay as far apart
 	/** No exit door within +-400 blocks of the arrival point (an 800x800 square). */
 	public static final int EXIT_FREE_HALF = 400;
-	/** Chance that a region is home to one of the Weeping (none in the 3x3 regions around the arrival). */
-	public static final double WEEPER_CHANCE = 0.4;
+	/** Chance that a region is home to one of the Weeping (none in the 5x5 regions around the arrival). */
+	public static final double WEEPER_CHANCE = 0.25;   // was 0.4 with 150-block cells: same Weeping per block of tunnel
 
 	/**
 	 * Exit corridor (Kerem: a straight corridor instead of stairs): door in the tunnel wall, 3 wide, ROOM_DEPTH long,
@@ -81,11 +86,11 @@ public final class Level3Layout {
 	// ---------------------------------------------------------------- grid
 
 	public int rowZ(long j) {
-		return (int) (j * CELL) + (int) Math.floorMod(hash(j, 0, 1), 2 * JITTER + 1) - JITTER;
+		return (int) (j * CELL) + LAMP_STEP * ((int) Math.floorMod(hash(j, 0, 1), 2 * JITTER / LAMP_STEP + 1) - JITTER / LAMP_STEP);
 	}
 
 	public int colX(long i) {
-		return (int) (i * CELL) + (int) Math.floorMod(hash(i, 0, 2), 2 * JITTER + 1) - JITTER;
+		return (int) (i * CELL) + LAMP_STEP * ((int) Math.floorMod(hash(i, 0, 2), 2 * JITTER / LAMP_STEP + 1) - JITTER / LAMP_STEP);
 	}
 
 	/** Edge kinds. */
@@ -404,7 +409,7 @@ public final class Level3Layout {
 	};
 	public static final int SPAWN_TEXT = TEXTS.length - 1;
 	/** Writings per tunnel on average far from any exit (about every second tunnel)... */
-	public static final double TEXT_CHANCE = 0.5;
+	public static final double TEXT_CHANCE = 0.3;   // was 0.5 with 150-block tunnels: same writing per block of tunnel
 	/** ... three times as many right at an exit door, fading back to normal this far (blocks) away from it. */
 	public static final double TEXT_EXIT_BOOST = 3.0;
 	public static final double TEXT_EXIT_REACH = 120.0;
@@ -427,13 +432,15 @@ public final class Level3Layout {
 
 	public static final int TOTAL_TILES = tileStart(TEXTS.length);
 	/**
-	 * Scare (never placed by the layout): what a writing turns into while you look at it. Their tiles come right after
-	 * the normal ones; each is 3 tiles. Keep in sync with tools/make_level3_writing.py.
+	 * Scare (never placed by the layout): what a writing turns into while you look at it, letter by letter
+	 * (frames in {@link Level3WritingFrames}, after the placed tiles). Keep in sync with tools/make_level3_writing.py.
 	 */
 	public static final String[] HIDDEN_TEXTS = {"BEHIND YOU", "IT SEES YOU"};
 
-	public static int hiddenTileStart(int hidden) {
-		return TOTAL_TILES + 3 * hidden;
+	/** Which text a placed tile belongs to (-1 if it is not a placed tile). */
+	public static int textOfTile(int tile) {
+		for (int t = 0; t < TEXTS.length; t++) if (tile >= tileStart(t) && tile < tileStart(t) + textTiles(t)) return t;
+		return -1;
 	}
 
 	/** Writings of a tunnel, worked out once (chunk generation asks for every wall block). */
@@ -554,7 +561,8 @@ public final class Level3Layout {
 
 	/** Where region (i, j)'s Weeping first stands, or null if the region has none. */
 	public int[] weeperHome(long i, long j) {
-		if (Math.abs(i) <= 1 && Math.abs(j) <= 1) return null;
+		// none in the 5x5 regions around the arrival (about as far as the old 3x3 of 150-block regions)
+		if (Math.abs(i) <= 2 && Math.abs(j) <= 2) return null;
 		if (chance(i, j, 31) >= WEEPER_CHANCE) return null;
 		Random rnd = new Random(hash(i, j, 32));
 		boolean h = open(H, i, j), v = open(V, i, j);

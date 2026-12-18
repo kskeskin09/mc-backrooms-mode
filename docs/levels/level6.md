@@ -15,6 +15,16 @@ Havuz 40×80 blok, derinlik 48 blok. Taban çizgileri arasında üç blok vardı
 Suyun etrafında bir blok taşma ızgarası ve beş blok fayans bulunur. Salon beş, soyunma odaları dört, kabinler üç blok yüksekliğinde (Kerem, 2026-12-17; `PoolLayout.HALL_H/ROOM_H/CABIN_H`).
 Beyaz tavanlarda floresanlar arasında iki blok boşluk bırakılır.
 
+## Aynalar
+Kerem (2026-12-18): aynalar gerçekten yansıtır, 4 geniş × 2 yüksek (lavaboların üstü). Ayna, arka duvarın oda tarafındaki
+yüzünde ince bir camdır (`MirrorBlock`, hafif soğuk ton + ince çerçeve). Arkasında dünya üreticisi odayı o düzleme göre
+ayna görüntüsü olarak kurar (`PoolLayout`: satır v ≥ 10, v ↔ 19 − v; kapalı, girilemez). Aynanın çevresindeki duvar sadece
+oda tarafında fayans yüzü olan bloklardır (`pool_tile_skin`), lavabonun arkasında da aynalı lavabo (`pool_sink[backed=true]`);
+böylece cam her açıdan ayna-odayı gösterir. Oyuncuların yansıması istemcide çizilir (`client/Mirrors` + `ReflectionEntity`
++ `ReflectionRenderer`: oyuncunun kendi modeli, sağ-sol çevrilmiş, elindekiler ve zırhıyla). Ayna-odadaki kapılar gerçek
+kapılarla birlikte açılıp kapanır (`Pools.mirrorDoors`); korku lambaları ve lekeleri ayna-odada da aynı anda değişir.
+Not: eski dünyalarda önceden oluşmuş havuz chunk'larında ayna-oda yoktur (yeni dünya gerekir).
+
 ## Ortak çıkış
 Karşı uçtaki 12 kabinden biri dünya tohumuna göre seçilir. Kabine ilk oyuncu girdiğinde herkes su sesi duyar.
 Ses, kabindeki oyuncuların yaşayan ve izleyici olmayan Backrooms oyuncularına oranına göre yükselir.

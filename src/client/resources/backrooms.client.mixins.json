@@ -4,6 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AvatarRendererMixin",
+    "AvatarRendererMirrorMixin",
+    "AvatarRenderStateMixin",
     "CameraHeadMixin",
     "EntityRendererLightMixin",
     "FogRendererMixin",

@@ -14,6 +14,8 @@ import com.kskeskin.backrooms.entity.ApparitionEntity;
 public class ApparitionRenderer extends HumanoidMobRenderer<ApparitionEntity, ApparitionRenderState, ApparitionModel> {
 	private static final Identifier SHADOW = BackroomsMod.id("textures/entity/apparition.png");
 	private static final Identifier FACE = BackroomsMod.id("textures/entity/apparition_face.png");
+	private static final Identifier COAT = BackroomsMod.id("textures/entity/apparition_coat.png");
+	private static final Identifier COAT_BLOODY = BackroomsMod.id("textures/entity/apparition_coat_bloody.png");
 	private static final RenderType EYES = RenderTypes.eyes(BackroomsMod.id("textures/entity/apparition_eyes.png"));
 
 	public ApparitionRenderer(EntityRendererProvider.Context context) {
@@ -33,7 +35,12 @@ public class ApparitionRenderer extends HumanoidMobRenderer<ApparitionEntity, Ap
 
 	@Override
 	public Identifier getTextureLocation(ApparitionRenderState state) {
-		return state.variant == ApparitionEntity.FACE ? FACE : SHADOW;
+		return switch (state.variant) {
+			case ApparitionEntity.FACE -> FACE;
+			case ApparitionEntity.COAT -> COAT;
+			case ApparitionEntity.COAT_BLOODY -> COAT_BLOODY;
+			default -> SHADOW;
+		};
 	}
 
 	@Override

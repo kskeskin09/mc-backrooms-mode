@@ -10,7 +10,6 @@
   gui/dark_face.png                 - Level 0 dark corridor face (Kerem's creature, transparent sides)
   block/metro_lamp_glass_glare/_dead, metro_lamp_glare/_dead models + blockstates (Level 5)
   block/pool_lamp_off               - a pool lamp gone out (Level 6)
-  block/mirror_0..2                 - washroom mirror: empty / white-coated figure / the same in bloody clothes
 Run: python3 tools/make_scare_textures.py   (needs Pillow and numpy)
 """
 import json, os
@@ -359,57 +358,6 @@ def pool_lamp_off():
     print("pool_lamp_off")
 
 
-def mirrors():
-    s = 32
-    for fig in range(3):
-        a = np.zeros((s, s, 3), dtype=np.float32)
-        # the room behind you in the glass: pale tiles, a lamp glow at the top, a soft gradient
-        yy, xx = np.mgrid[0:s, 0:s]
-        a[...] = np.array([168, 182, 186]) - yy[..., None] * 0.9
-        a[(yy % 8 == 0) | (xx % 8 == 0)] -= 18
-        a[0:3, 10:22] = (235, 240, 240)
-        if fig:
-            # head and shoulders of somebody standing right behind you
-            coat = np.array([228, 228, 222]) if fig == 1 else np.array([200, 190, 186])
-            img = Image.new("RGB", (s, s))
-            img.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
-            d = ImageDraw.Draw(img)
-            d.rectangle((7, 20, 25, 31), fill=tuple(int(c) for c in coat))
-            d.polygon([(13, 20), (19, 20), (16, 26)], fill=(40, 40, 44))
-            d.ellipse((11, 6, 21, 20), fill=(150, 140, 132))
-            d.rectangle((12, 11, 14, 13), fill=(5, 5, 5))
-            d.rectangle((18, 11, 20, 13), fill=(5, 5, 5))
-            d.line((14, 17, 18, 17), fill=(60, 30, 30))
-            if fig == 2:
-                for _ in range(26):
-                    x, y = int(rng.integers(7, 26)), int(rng.integers(19, 32))
-                    d.point((x, y), fill=(120 + int(rng.integers(0, 50)), 8, 10))
-                d.line((12, 20, 11, 30), fill=(130, 10, 12), width=2)
-                d.line((22, 21, 23, 31), fill=(110, 8, 10), width=2)
-                d.line((15, 19, 15, 21), fill=(130, 10, 12))
-            a = np.asarray(img).astype(np.float32)
-        # a glassy sheen and a thin frame
-        a += (np.clip(1 - np.abs(xx - yy - 6) / 4, 0, 1) * 18)[..., None]
-        a[0, :] = a[-1, :] = np.array([200, 200, 198])
-        a[:, 0] = a[:, -1] = np.array([200, 200, 198])
-        a += rng.normal(0, 2.5, a.shape)
-        Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(path("textures", "block", "mirror_%d.png" % fig))
-        write_json({"parent": "minecraft:block/cube", "textures": {
-            "north": "backrooms:block/mirror_%d" % fig, "south": "backrooms:block/pool_tile", "east": "backrooms:block/pool_tile",
-            "west": "backrooms:block/pool_tile", "up": "backrooms:block/pool_tile", "down": "backrooms:block/pool_tile",
-            "particle": "backrooms:block/pool_tile"}}, "models", "block", "mirror_%d.json" % fig)
-    variants = {}
-    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-        for fig in range(3):
-            v = {"model": "backrooms:block/mirror_%d" % fig}
-            if y:
-                v["y"] = y
-            variants["facing=%s,figure=%d" % (facing, fig)] = v
-    write_json({"variants": variants}, "blockstates", "mirror.json")
-    write_json({"model": {"type": "minecraft:model", "model": "backrooms:block/mirror_0"}}, "items", "mirror.json")
-    print("mirror_0..2")
-
-
 if __name__ == "__main__":
     watchman()
     runner()
@@ -421,4 +369,3 @@ if __name__ == "__main__":
     watchman_face()
     metro_lamp_variants()
     pool_lamp_off()
-    mirrors()

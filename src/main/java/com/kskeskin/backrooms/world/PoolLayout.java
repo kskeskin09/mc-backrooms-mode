@@ -13,7 +13,42 @@ public final class PoolLayout {
 
 	public enum Cell {
 		AIR, TILE, MOSAIC, LINE, DRAIN, GRATE, WATER, WHITE, LIGHT, GLASS,
-		NORTH_DOOR, SOUTH_DOOR, NORTH_SINK, SOUTH_SINK, STAIN, DARK, NORTH_MIRROR, SOUTH_MIRROR
+		NORTH_DOOR, SOUTH_DOOR, NORTH_SINK, SOUTH_SINK, STAIN, DARK, NORTH_MIRROR, SOUTH_MIRROR,
+		/** Just the tile face of a wall (facing the room), so the mirrored room shows behind it through the glass. */
+		NORTH_SKIN, SOUTH_SKIN,
+		/** The mirrored sink right behind a real one, with the wall face on its back (facing the room). */
+		NORTH_SINK_BACK, SOUTH_SINK_BACK
+	}
+
+	/**
+	 * Kerem (2026-12-18): the washroom mirrors reflect for real. The glass is the face of the back wall (v = MIRROR_V)
+	 * towards the room; behind it, rows MIRROR_V .. TWIN_END hold the changing room mirrored at that plane (row v shows
+	 * row 2 * MIRROR_V - 1 - v), sealed and never reachable. Players and figures are drawn in it by the client.
+	 */
+	public static final int MIRROR_V = 10, TWIN_END = 2 * MIRROR_V - 1;
+	/** The glass: 4 wide over the sinks, 2 high (Kerem). */
+	public static final int MIRROR_U0 = 15, MIRROR_U1 = 18, MIRROR_H0 = 2, MIRROR_H1 = 3;
+
+	/** z of the mirror plane on the far (true) or near side. */
+	public static double mirrorPlaneZ(boolean far) {
+		return far ? LENGTH + DECK + MIRROR_V : -DECK - MIRROR_V;
+	}
+
+	/** Row v (from the deck, as in plan) of block z, or -1 on the deck / in the hall. */
+	public static int row(int z) {
+		int dz = Math.max(-z, z - LENGTH + 1);
+		return dz <= DECK ? -1 : dz - DECK - 1;
+	}
+
+	/** Is block z in the mirrored copy behind a washroom mirror? */
+	public static boolean isTwin(int z) {
+		int v = row(z);
+		return v >= MIRROR_V && v <= TWIN_END;
+	}
+
+	/** The block z mirrored at the washroom mirror plane of its side (for blocks of a changing room or its copy). */
+	public static int mirrorZ(int z) {
+		return z >= LENGTH ? 2 * (LENGTH + DECK + MIRROR_V) - 1 - z : -2 * (DECK + MIRROR_V) - 1 - z;
 	}
 
 	private PoolLayout() {}
@@ -41,7 +76,9 @@ public final class PoolLayout {
 	public static Cell cell(int x, int y, int z, boolean red) {
 		Cell c = plan(x, y, z);
 		if (!red || (c != Cell.TILE && c != Cell.MOSAIC && c != Cell.WHITE)) return c;
-		int hash = x * 73471 ^ z * 39133 ^ y * 11939;
+		// the mirrored room has the same stains as the real one
+		int hz = isTwin(z) ? mirrorZ(z) : z;
+		int hash = x * 73471 ^ hz * 39133 ^ y * 11939;
 		hash = (hash ^ hash >>> 13) * 0x45d9f3b;
 		int roll = (hash ^ hash >>> 16) & 15;
 		if (roll < (c == Cell.WHITE ? 2 : 6)) return roll < 2 ? Cell.DARK : Cell.STAIN;
@@ -75,7 +112,31 @@ public final class PoolLayout {
 		}
 		boolean far = z >= LENGTH;
 		int u = Math.min(x+1, WIDTH-x), v = dz-DECK-1;
-		if (v > 10) return Cell.AIR;
+		if (v > TWIN_END) return Cell.AIR;
+		if (v >= MIRROR_V) return twin(u, v, h, far);
+		return room(u, v, h, far);
+	}
+
+	/** Row v >= MIRROR_V: the mirror wall (glass, wall faces) and the mirrored room behind it. */
+	private static Cell twin(int u, int v, int h, boolean far) {
+		Cell c = room(u, TWIN_END - v, h, far);
+		if (v == MIRROR_V && u >= 0 && h >= 1 && h <= ROOM_H) {
+			// a mirror over the sinks, in the back wall
+			if (u >= MIRROR_U0 && u <= MIRROR_U1 && h >= MIRROR_H0 && h <= MIRROR_H1) return far ? Cell.NORTH_MIRROR : Cell.SOUTH_MIRROR;
+			if (c == Cell.AIR) return far ? Cell.NORTH_SKIN : Cell.SOUTH_SKIN;
+			if (c == Cell.NORTH_SINK || c == Cell.SOUTH_SINK) return far ? Cell.NORTH_SINK_BACK : Cell.SOUTH_SINK_BACK;
+		}
+		return switch (c) {
+			case NORTH_DOOR -> Cell.SOUTH_DOOR;
+			case SOUTH_DOOR -> Cell.NORTH_DOOR;
+			case NORTH_SINK -> Cell.SOUTH_SINK;
+			case SOUTH_SINK -> Cell.NORTH_SINK;
+			default -> c;
+		};
+	}
+
+	/** The changing room itself, rows 0..MIRROR_V - 1. */
+	private static Cell room(int u, int v, int h, boolean far) {
 		if (u < 0) return v == 0 ? Cell.TILE : Cell.AIR;
 		if (h == 0) return Cell.TILE;
 		if (h > ROOM_H + 1) return v == 0 ? Cell.TILE : Cell.AIR;
@@ -85,12 +146,10 @@ public final class PoolLayout {
 		if (v == 0 && u == 18 && h <= 2) return far ? Cell.NORTH_DOOR : Cell.SOUTH_DOOR;
 		// Kerem: a small 3-wide opening in the middle wall where the two rooms' pool doors meet
 		if (u == 20 && v >= 1 && v <= 3 && h <= 3) return Cell.AIR;
-		// a mirror over each sink, in the back wall
-		if (v == 10 && h == 2 && u >= 15 && u <= 18) return far ? Cell.NORTH_MIRROR : Cell.SOUTH_MIRROR;
-		if (u == 0 || u == 20 || v == 0 || v == 10) return Cell.TILE;
+		if (u == 0 || u == 20 || v == 0) return Cell.TILE;
 		if (u == 13) return v >= 4 && v <= 6 ? Cell.AIR : Cell.TILE;
 		if (u > 13) {
-			if (v == 9 && h == 1 && u >= 15 && u <= 18) return far ? Cell.NORTH_SINK : Cell.SOUTH_SINK;
+			if (v == 9 && h == 1 && u >= MIRROR_U0 && u <= MIRROR_U1) return far ? Cell.NORTH_SINK : Cell.SOUTH_SINK;
 			return Cell.AIR;
 		}
 		if (v >= 4 && v <= 6) return Cell.AIR;

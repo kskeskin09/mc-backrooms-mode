@@ -50,6 +50,8 @@ public class BackroomsClient implements ClientModInitializer {
 				com.kskeskin.backrooms.client.render.HandRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.APPARITION,
 				com.kskeskin.backrooms.client.render.ApparitionRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.kskeskin.backrooms.ModEntities.REFLECTION,
+				com.kskeskin.backrooms.client.render.ReflectionRenderer::new);
 		com.kskeskin.backrooms.client.voice.VoiceChat.init();
 		// Kerem: "Backrooms Settings" in the Options screen, right under Telemetry Data; only once you are in the Backrooms
 		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -143,6 +145,7 @@ public class BackroomsClient implements ClientModInitializer {
 		NoiseMeter.tick(client);
 		FlashlightLight.tick(client);
 		PoolFlow.tick(client);
+		Mirrors.tick(client);
 		if (client.player == null || client.level == null) {
 			lastDimension = null;
 			return;

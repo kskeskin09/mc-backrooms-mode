@@ -71,7 +71,7 @@ box([7,10,7],[9,10.2,9],"metal")
 box([7,13,1],[9,16,3],"metal")
 box([7,15,3],[9,16,7],"metal")
 write("models/block/pool_sink.json", {"textures":{"particle":"minecraft:block/quartz_block_side","bowl":"minecraft:block/quartz_block_side","metal":"minecraft:block/iron_block"},"elements":parts})
-write("blockstates/pool_sink.json", {"variants":{f"facing={v}":{"model":"backrooms:block/pool_sink","y":i*90} for i,v in enumerate(("south","west","north","east"))}})
+# blockstates/pool_sink.json (with the mirrored, backed variant) comes from make_mirror_assets.py
 write("items/pool_sink.json", {"model":{"type":"minecraft:model","model":"backrooms:block/pool_sink"}})
 
 # Periodic filtered noise with overlapping rising bubble resonances and short room reflections.

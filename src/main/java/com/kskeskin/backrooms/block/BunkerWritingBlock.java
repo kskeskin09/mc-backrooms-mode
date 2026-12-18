@@ -9,10 +9,11 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
  * Level 3: a piece of shelter wall with red painted writing (and paint drips) on its front face ({@code facing}).
- * {@code tile} picks the 16-pixel slice of one of the messages, see {@code Level3Layout.TEXTS}.
+ * {@code tile} picks the 16-pixel slice of one of the messages, see {@code Level3Layout.TEXTS}; the tiles after
+ * {@code Level3WritingFrames.PLACED_TILES} are the frames of the writing scare (generated, tools/make_level3_writing.py).
  */
 public class BunkerWritingBlock extends Block {
-	public static final IntegerProperty TILE = IntegerProperty.create("tile", 0, 45);
+	public static final IntegerProperty TILE = IntegerProperty.create("tile", 0, com.kskeskin.backrooms.world.Level3WritingFrames.TILE_COUNT - 1);
 
 	public BunkerWritingBlock(Properties properties) {
 		super(properties);

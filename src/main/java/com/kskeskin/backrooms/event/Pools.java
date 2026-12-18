@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,7 +29,47 @@ public final class Pools {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Pools::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Pools::mirrorDoors);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> { fullTicks = 0; flowing = false; });
+	}
+
+	/** Lower halves of the real changing room doors (both ends, both rooms). */
+	private static List<BlockPos> realDoors;
+
+	private static List<BlockPos> realDoors() {
+		if (realDoors == null) {
+			List<BlockPos> out = new ArrayList<>();
+			for (int x = -PoolLayout.DECK - 1; x <= PoolLayout.WIDTH + PoolLayout.DECK; x++) {
+				for (int v = 0; v < PoolLayout.MIRROR_V; v++) {
+					for (int z : new int[]{v + PoolLayout.LENGTH + PoolLayout.DECK, -v - PoolLayout.DECK - 1}) {
+						var c = PoolLayout.cell(x, PoolLayout.FEET, z, false);
+						if (c == PoolLayout.Cell.NORTH_DOOR || c == PoolLayout.Cell.SOUTH_DOOR) out.add(new BlockPos(x, PoolLayout.FEET, z));
+					}
+				}
+			}
+			realDoors = out;
+		}
+		return realDoors;
+	}
+
+	/** The doors in the mirrored rooms behind the washroom mirrors open and shut with the real ones. */
+	private static void mirrorDoors(MinecraftServer server) {
+		if ((server.getTickCount() & 1) != 0) return;
+		for (var key : List.of(Backrooms.LEVEL_6, Backrooms.LEVEL_7)) {
+			ServerLevel level = server.getLevel(key);
+			if (level == null || level.players().isEmpty()) continue;
+			for (BlockPos real : realDoors()) {
+				BlockPos twin = new BlockPos(real.getX(), real.getY(), PoolLayout.mirrorZ(real.getZ()));
+				if (!level.isLoaded(real) || !level.isLoaded(twin)) continue;
+				BlockState r = level.getBlockState(real), t = level.getBlockState(twin);
+				if (!(r.getBlock() instanceof DoorBlock) || !(t.getBlock() instanceof DoorBlock)) continue;
+				boolean open = r.getValue(DoorBlock.OPEN);
+				if (t.getValue(DoorBlock.OPEN) == open) continue;
+				level.setBlock(twin, t.setValue(DoorBlock.OPEN, open), 18);
+				BlockState upper = level.getBlockState(twin.above());
+				if (upper.getBlock() instanceof DoorBlock) level.setBlock(twin.above(), upper.setValue(DoorBlock.OPEN, open), 18);
+			}
+		}
 	}
 
 	static Cabin exit(ServerLevel level) {
@@ -158,6 +199,14 @@ public final class Pools {
 			ok &= level.getBlockState(door(cabin)).is(Blocks.BIRCH_DOOR)
 					&& level.getBlockState(new BlockPos(cabin.x(), PoolLayout.FEET, cabin.z())).isAir();
 		}
+		// the real mirror: glass in the back wall, the mirrored sink and door behind it
+		int mz = PoolLayout.LENGTH + PoolLayout.DECK + PoolLayout.MIRROR_V;
+		ok &= level.getBlockState(new BlockPos(15, y + PoolLayout.MIRROR_H0, mz)).is(ModBlocks.MIRROR)
+				&& level.getBlockState(new BlockPos(15, y + PoolLayout.MIRROR_H1, mz)).is(ModBlocks.MIRROR)
+				&& level.getBlockState(new BlockPos(15, PoolLayout.FEET, mz)).is(ModBlocks.POOL_SINK)
+				&& level.getBlockState(new BlockPos(15, PoolLayout.FEET, mz - 1)).is(ModBlocks.POOL_SINK)
+				&& level.getBlockState(new BlockPos(13, PoolLayout.FEET, mz)).is(ModBlocks.POOL_TILE_SKIN)
+				&& level.getBlockState(new BlockPos(17, PoolLayout.FEET, PoolLayout.mirrorZ(mz - PoolLayout.MIRROR_V))).is(Blocks.BIRCH_DOOR);
 		return "L" + number + (ok ? "_POOL_OK" : "_POOL_BAD");
 	}
 }

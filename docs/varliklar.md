@@ -16,7 +16,7 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
 - **Duyma:** koşan 28, yürüyen 16, eğilerek yürüyen 8 blok; duran oyuncuyu hiç duymaz (ama 2 blok içindeyse yine yakalar).
   Duyduğu en yakın oyuncuya gider; yoksa tünelden tünele dolaşır (geri dönmez).
 - **Ağlama:** 4–5 sn, 80 bloktan duyulur; 15 blok içinde biri varken ağlamaz. **Adımlar:** kuru dal çıtırtısı, 24 blok.
-- **Yerleşim:** bölgelerin (grid hücreleri) %40'ında bir tane; varışın 3x3 bölgesinde yok. Hasar almaz, itilmez, dünyayla
+- **Yerleşim:** bölgelerin (grid hücreleri) %25'inde bir tane (92 blokluk hücrelerle; 150'likte %40'tı); varışın 5x5 bölgesinde yok. Hasar almaz, itilmez, dünyayla
   kaydedilmez (`Level3` takip eder). Çıkış koridoruna giremez (kapı aralığına bile); içerideki hiçbir şey onu etkilemez.
 - Karanlıkta yüzüne bakan bir Ağlayan'a 10 blok içinde görüş hattı varsa sis açılır (gözleri görünsün diye).
 
@@ -60,7 +60,7 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   uzaktaysa sesin geldiği noktaya yürür (30 sn'de ulaşamazsa vazgeçer). Sesi müzik değil, hırıltı (kovalarken arada bir). Hareket sensörlü ışıklar onu da görür.
   Feneri gerçek ışık verir. Yakalayınca 0.5 sn yüzü ekranı kaplar (jumpscare), sonra ölürsün. 5 dk sonra / herkes uzaktaysa görünmeden kaybolur. Küçük: uzakta 7–8 sn araba alarmı (Kerem 2026-12-18).
 - **L2:** çatıda bakınca kaybolan figür, camda yüz, jumpscare.
-- **L3:** baktığın yazı okurken değişir ("BEHIND YOU" / "IT SEES YOU"), başını çevirince eski haline döner. Jumpscare.
+- **L3:** baktığın yazı okurken soldan sağa **harf harf** ~1.5 sn'de değişir ("BEHIND YOU" / "IT SEES YOU"; Kerem 2026-12-18), başını çevirince eski haline döner. Kareler `tools/make_level3_writing.py` → `Level3WritingFrames`. Jumpscare.
 - **L4: Tren** (`TrainEntity`): bozuk, cızırtılı "the train is coming" anonsu, ~7 sn sonra en yakın raydan 18 vagonlu (270 blok; 3 vagonluk 6 varlık, saate göre birlikte ilerler) tren
   90 blok/sn geçer (Kerem 2026-12-18: 3–4 kat hızlı, rayın örslerin dışındaki en kenar şeritleri güvenli; daha uzun; ses trene en yakın noktada çalan döngü, yaklaştıkça yükselir, uzaklaşınca
   kısılır, hafif Doppler; geliş sırasında derin, uyumsuz korna — `client/TrainSoundInstance`, `train_pass`/`train_horn`), raydakini öldürür (eski anonslar da duruyor). Küçük: karşı perondaki bankta oturan, ikinci bakışta
@@ -69,7 +69,9 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
   2.2 bloktan yakındaysan ölürsün: kenar ray/çakıl, çıkıntı ya da STAFF kapı girintisi güvenli (yorum, Kerem'e söylendi).
   Küçük: uzak lamba kırmızıdan beyaza parlayıp söner; raylar deprem gibi sarsılır; hayalet trenin camında bazen yüz.
 - **L6:** kabin kapısı 1 sn içinde birkaç kez açılıp kapanır; salonda lambalar sırayla söner ve hemen yanar; lavabo
-  aynasında arkanda beyaz önlüklü biri. Jumpscare.
+  aynasında arkanda beyaz önlüklü biri: aynalar gerçek (bkz. [levels/level6.md](levels/level6.md#aynalar)), figür aynanın
+  arkasındaki ayna-odada, arkanda duran birinin yansıması olarak durur (`ApparitionEntity.COAT`, L7'de `COAT_BLOODY`);
+  aynaya bakana kadar arkanda kalır, görünce sting, dönünce kaybolur. Jumpscare.
 - **L7: El** (`HandEntity`, Kerem 2026-12-18): kanın 3 blok yakınındaysan kandan ~2 blok genişliğinde dev bir el fırlar
   (0.25 sn), sonra 1 sn boyunca durmadan üstüne gelir; o saniyenin sonunda ilk mesafenden 2 blok daha uzağa uzanır. O
   2 bloğu kaçabildiysen kurtulursun. Sana değdiği an tutar, geri döner ve seni kanın 10 blok derinine çeker
