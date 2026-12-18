@@ -129,5 +129,6 @@
   "subtitles.backrooms.scare_sting": "Orada bir şey var",
   "subtitles.backrooms.footsteps_behind": "Arkanda ayak sesleri",
   "subtitles.backrooms.blood_bubbles": "Kanda kabarcıklar",
-  "subtitles.backrooms.hand_grab": "Kanın içinden bir şey yakalıyor"
+  "subtitles.backrooms.hand_grab": "Kanın içinden bir şey yakalıyor",
+  "backrooms.sanity.set": "%s oyuncunun akıl sağlığı %%%s yapıldı"
 }

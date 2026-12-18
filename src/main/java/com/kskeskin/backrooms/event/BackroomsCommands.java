@@ -30,6 +30,13 @@ public final class BackroomsCommands {
 							ctx.getSource().sendFailure(Component.translatable("backrooms.exit.unavailable"));
 							return 0;
 						}))
+						// Kerem: set sanity to a percentage (it keeps changing as usual afterwards)
+						.then(Commands.literal("sanity").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+								.executes(ctx -> setSanity(ctx.getSource(), java.util.List.of(ctx.getSource().getPlayerOrException()),
+										IntegerArgumentType.getInteger(ctx, "percent")))
+								.then(Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
+										.executes(ctx -> setSanity(ctx.getSource(), net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets"),
+												IntegerArgumentType.getInteger(ctx, "percent"))))))
 						.then(Commands.literal("collapse").executes(ctx -> {
 							RealityCollapse.triggerNow(ctx.getSource().getServer());
 							ctx.getSource().sendSuccess(() -> Component.literal("Reality is collapsing..."), true);
@@ -166,5 +173,11 @@ public final class BackroomsCommands {
 							return 1;
 						}))
 		));
+	}
+
+	private static int setSanity(net.minecraft.commands.CommandSourceStack source, java.util.Collection<ServerPlayer> players, int percent) {
+		for (ServerPlayer p : players) p.setAttached(com.kskeskin.backrooms.ModAttachments.SANITY, 20.0F * percent / 100.0F);
+		source.sendSuccess(() -> Component.translatable("backrooms.sanity.set", players.size(), percent), true);
+		return players.size();
 	}
 }

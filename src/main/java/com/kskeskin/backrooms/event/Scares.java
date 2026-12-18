@@ -134,7 +134,13 @@ public final class Scares {
 
 	private static void done(ServerPlayer p, int kind) {
 		if (p == null || !Backrooms.isInBackrooms(p)) return;
-		addSanity(p, -Scare.sanityCost(kind));
+		scareSanity(p, Scare.sanityCost(kind));
+	}
+
+	/** Scares take a little sanity, but never below Scare.FLOOR on their own. */
+	private static void scareSanity(ServerPlayer p, float cost) {
+		float s = sanity(p);
+		if (s > Scare.FLOOR) addSanity(p, -Math.min(cost, s - Scare.FLOOR));
 	}
 
 	private static int seconds(int full, int none, float sanity, boolean alone) {
@@ -418,7 +424,7 @@ public final class Scares {
 				if (d > 5.0) {
 					// got away
 					hand.setPhase(2);
-					addSanity(p, -1.0F);
+					scareSanity(p, 0.3F);
 					hand.discard();
 					it.remove();
 				}
@@ -428,7 +434,7 @@ public final class Scares {
 			p.teleport(new net.minecraft.world.level.portal.TeleportTransition((ServerLevel) p.level(), new Vec3(hand.getX(), PoolLayout.FLOOR - 1.0, hand.getZ()),
 					Vec3.ZERO, p.getYRot(), 70.0F, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
 			send(p, Scare.PULLED_DOWN, 0, 0);
-			addSanity(p, -2.0F);
+			scareSanity(p, 0.6F);
 			hand.discard();
 			it.remove();
 		}

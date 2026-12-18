@@ -55,13 +55,19 @@ public final class Scare {
 	private Scare() {
 	}
 
-	/** Sanity (out of 20) a scare takes when it happened. */
+	/**
+	 * Sanity (out of 20) a scare takes when it happened. Kept small (Kerem, 2026-12-18): scares nibble at sanity but
+	 * don't use it up; with a small scare every ~1.5 min that is ~2-4 points (10-20 %) an hour.
+	 */
 	public static float sanityCost(int kind) {
 		return switch (kind) {
-			case JUMPSCARE -> 2.0F;
-			case DARK_CORRIDOR -> 1.5F;
-			case SILHOUETTE, CORRIDOR_FIGURE, ROOF_FIGURE, WINDOW_FACE, BENCH_FIGURE, MIRROR, WRITING -> 1.0F;
-			default -> 0.5F;
+			case JUMPSCARE -> 0.5F;
+			case DARK_CORRIDOR -> 0.4F;
+			case SILHOUETTE, CORRIDOR_FIGURE, ROOF_FIGURE, WINDOW_FACE, BENCH_FIGURE, MIRROR, WRITING -> 0.2F;
+			default -> 0.1F;
 		};
 	}
+
+	/** Scares alone never take sanity below this (a quarter): the rest is up to the levels' own drain. */
+	public static final float FLOOR = 5.0F;
 }

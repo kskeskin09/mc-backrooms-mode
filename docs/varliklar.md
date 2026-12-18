@@ -43,7 +43,7 @@ Tasarım görselleri proje klasöründe: `weeper/weeping-tasarim.png`, `weeper/w
 Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/Ms1vbuXqzEU9KjcB17vf4H
 - **Yönetici:** `event/Scares` her oyuncu için iki saat tutar: küçük korkular (~95 sn tam akılda, ~40 sn sıfır akılda) ve
   büyük olay (~330/190 sn). Yalnız gezen oyuncuya %25 daha sık. Levele girince ilk 60 sn küçük, 120 sn büyük yok.
-  Aynı levelde iki kovalamaca arası en az 170 sn. Gerçekleşen her korku akıl sağlığı düşürür (`scare/Scare.sanityCost`).
+  Aynı levelde iki kovalamaca arası en az 170 sn. Gerçekleşen her korku akıl sağlığını biraz düşürür (`scare/Scare.sanityCost`: küçükler %0.5–1, jumpscare %2.5; saatte ~%10–20). Kerem (2026-12-18): abartmasın, korkular tek başına aklı %25'in altına indirmez (`Scare.FLOOR`); badem suyu ileride eklenecek.
 - **İstemci tarafı:** çoğu korku sadece o oyuncunun ekranında olur (`client/ClientScares`), bloklar sadece onun
   istemcisinde değişir ve geri konur; bitince sunucuya `ScareDonePayload` gider, akıl sağlığı orada düşer.
 - **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Akıl %50 altında: görüş kenarında bakınca

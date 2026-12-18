@@ -28,6 +28,7 @@ Hepsi `/backrooms` altında ve **op yetkisi** ister (`Commands.LEVEL_GAMEMASTERS
 | `/backrooms debug level4` / `level4exit` / `level4where` | Level 4 için aynısı (`L4_EXIT_AT x z`). |
 | `/backrooms debug level5` / `level5exit` / `level5where` | Level 5 için aynısı (`L5_EXIT_AT x z`). |
 | `/backrooms debug train` | Level 5'te hemen bir hayalet tren gönderir. |
+| `/backrooms sanity <0-100> [oyuncular]` | Akıl sağlığını yüzde olarak ayarlar (op); sonra normal şekilde değişmeye devam eder. |
 | `/backrooms debug scares` | Yeni varlıklar oluşturulabiliyor mu (`SCARES_OK`, CI duman testi). |
 | `/backrooms debug scare big` | Bulunduğun levelin büyük olayını hemen başlatır (Bekçi, tren, koşan, el, jumpscare...). |
 | `/backrooms debug scare <no>` | Tek bir korku: 0 jumpscare, 1 figür, 2 arkada adım, 10 sönen koridor, 11 koridor figürü, 12 duvar vuruşu, 20 araba alarmı, 30 çatı figürü, 31 camda yüz, 40 yazı, 50 bank figürü, 51 tren anonsu, 61 lamba, 62 sarsıntı, 70 kabin kapısı, 71 lamba sırası, 72 ayna, 80 leke, 81 kabarcık, -1 sahte çıkış notu. |
