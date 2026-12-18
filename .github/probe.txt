@@ -1,0 +1,10 @@
+asset:shaders/include/globals.glsl
+asset:shaders/post/box_blur.fsh
+asset:shaders/post/blur.fsh
+assetls:shaders/post/
+assetls:post_effect/
+asset:post_effect/blur.json
+grep:SamplerInfo
+grep:options.telemetry
+range:net/minecraft/client/renderer/PostPass@1,200
+range:net/minecraft/client/gui/screens/options/OptionsScreen@1,140
