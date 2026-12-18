@@ -579,7 +579,9 @@ public final class ClientScares {
 
 	/** The dark corridor running now: its lamps, how many went out, the running loop. */
 	private static List<BlockPos> darkLamps;
-	private static int darkOff;
+	private static int darkOff, darkFar;
+	/** The lamps right over you have gone out too (just before the light comes back). */
+	private static boolean darkNearOff;
 	private static RunLoop runLoop;
 	private static int darkFace;
 	private static final Identifier DARK_FACE = BackroomsMod.id("textures/gui/dark_face.png");
@@ -604,11 +606,19 @@ public final class ClientScares {
 		lamps.sort(Comparator.comparingDouble((BlockPos b) -> -Math.hypot(b.getX() + 0.5 - px, b.getZ() + 0.5 - pz)));
 		darkLamps = lamps;
 		darkOff = 0;
+		darkFar = 0;
+		darkNearOff = false;
+		List<BlockPos> near = new ArrayList<>();
 		int last = 0;
 		BlockState off = ModBlocks.BROKEN_FLUORESCENT_LIGHT.defaultBlockState();
 		for (BlockPos b : lamps) {
 			double d = Math.hypot(b.getX() + 0.5 - px, b.getZ() + 0.5 - pz);
-			if (d < 2.6) continue;   // the ones over you stay
+			if (d < 2.6) {
+				// the ones over you stay lit through the dark, and only go out for a moment at the very end
+				near.add(b);
+				continue;
+			}
+			darkFar++;
 			int at = 2 + (int) ((26 - Math.min(26, d)) * 0.8);
 			last = Math.max(last, at);
 			later(at, () -> {
@@ -626,6 +636,14 @@ public final class ClientScares {
 			Minecraft.getInstance().getSoundManager().play(runLoop);
 		});
 		int back = last + 150;   // ~7 s of dark once they are all out
+		// Kerem: the lamp right over you goes out last, only for a second; the hum dies with it
+		later(back - 20, () -> {
+			ClientLevel l = Minecraft.getInstance().level;
+			if (l == null) return;
+			for (BlockPos b : near) swap(l, b, off, 600);
+			darkNearOff = true;
+			if (!near.isEmpty()) near(ModSounds.LIGHT_FLICKER_OFF, 0.5F, 1.0F, 0, 2, 0);
+		});
 		boolean face = RANDOM.nextInt(4) == 0;
 		if (face) later(back - 6, () -> {
 			darkFace = 6;   // 0.3 s
@@ -637,21 +655,28 @@ public final class ClientScares {
 			if (runLoop != null) runLoop.end();
 			runLoop = null;
 			darkLamps = null;
+			darkNearOff = false;
 			near(ModSounds.LIGHT_FLICKER_ON, 0.6F, 1.0F, 0, 2, 0);
 			done(Scare.DARK_CORRIDOR);
 		});
 		return true;
 	}
 
-	/** 0..1: how much of the dark corridor's lamps are out (0 when none is running). */
+	/** 0..1: how much of the dark corridor's lamps are out (0 when none is running; 1 once the one over you is out). */
 	private static float darkness() {
 		if (darkLamps == null || darkLamps.isEmpty()) return 0.0F;
-		return Math.min(1.0F, darkOff / (float) darkLamps.size());
+		if (darkNearOff) return 1.0F;
+		return 0.92F * Math.min(1.0F, darkOff / (float) Math.max(1, darkFar));
 	}
 
-	/** The hum, scaled by how many of the lamps around are still lit. */
+	/**
+	 * The hum (Kerem 2026-12-18): it fades as the lamps around die, but only goes silent when the lamp right over you
+	 * goes out too (for a moment, at the end).
+	 */
 	static float humScale() {
-		return 1.0F - darkness();
+		if (darkLamps == null || darkLamps.isEmpty()) return 1.0F;
+		if (darkNearOff) return 0.0F;
+		return 1.0F - 0.7F * Math.min(1.0F, darkOff / (float) Math.max(1, darkFar));
 	}
 
 	/** The running in the dark: quiet and slow at first, faster and louder the darker it gets. */

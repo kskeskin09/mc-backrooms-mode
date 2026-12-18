@@ -49,7 +49,7 @@ Plan dokümanı (Kerem düzenledi, şartname odur): https://claude.ai/artifact/M
 - **Her yerde:** jumpscare (tam ekran yüz 0.35–0.5 sn, çığlık, sarsıntı). Kovalanırken akıl ayrıca saniyede 0.1 (10 sn'de %5)
   düşer (Bekçi, tren, koşan, el, hareket eden Ağlayan). Siyah figürler (Kerem 2026-12-18): hep ekranın sağ/sol kenarında
   belirir, en çok 4 sn kalır; kadrajdan çıkınca ya da kamerayı ona çevirince hemen kaybolur. Akıl %50 altında: kenardaki figür, arkada ayak sesleri, sahte "<oyuncu> bir çıkış buldu".
-- **L0:** sönen koridor (Kerem 2026-12-18: lambalar uzaktan sana doğru hızla söner, uğultu sönen lamba oranında azalır; ilk lambalarla
+- **L0:** sönen koridor (Kerem 2026-12-18: lambalar uzaktan sana doğru hızla söner, uğultu sönen lamba oranında %30a kadar azalır, tam üstündeki lamba en sonda 1 sn sönünce kesilir; ilk lambalarla
   kısık ve yavaş bir koşu başlar, karardıkça hızlanır/yükselir/yaklaşır; sadece üstündekiler kalınca ~7 sn karanlık; %25 ihtimalle
   0.3 sn yüz (siyah maskeli, parlayan gözlü, tilki-tavşan kulaklı, kırık altın dişli; ekranın yanları açık); ışıklar yanınca koşu
   biter; zarar vermez, başkaları görmez) veya jumpscare; koridor sonunda figür; yandaki duvara vuruş.
